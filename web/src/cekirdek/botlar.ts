@@ -11,6 +11,8 @@ export interface Huy {
   hiz: number
   /** Yelek rengi ve ses perdesi (Hz). */
   renk: string; ses: number
+  /** Huyunu ele veren aksesuarın modeli. */
+  aksesuar: string
   /** Sallama olasılığı ve aynı eşyayı yeniden sallama olasılığı. */
   salla: number; tekrar: number
   /** Kıpırdayanı fark etme, sesi değerlendirme, eşya yerlerini hatırlama. */
@@ -21,10 +23,10 @@ export interface Huy {
   pusu: number
 }
 export const HUYLAR: Huy[] = [
-  { kod: 'aceleci', renk: '#f2621b', ses: 175, ad: 'Aceleci Cemal', soz: 'Hadi hadi, akşam oldu!', ipucu: 'Kapıya yakın olanı kapar, az sallar.', hiz: 1.14, salla: 0.42, tekrar: 0.08, dikkat: 0.75, kulak: 0.35, bellek: 0.08, esik: 1.05, kapi: 0.55, pusu: 0 },
-  { kod: 'evhamli', renk: '#d9b81c', ses: 225, ad: 'Evhamlı Nuri', soz: 'Bu koltuk bana mı baktı?', ipucu: 'Her şeyi defalarca sallar, çabuk çiviler.', hiz: 0.95, salla: 0.92, tekrar: 0.42, dikkat: 1.05, kulak: 0.8, bellek: 0.12, esik: 0.85, kapi: 0.05, pusu: 0.05 },
-  { kod: 'hafiz', renk: '#2f7fc4', ses: 130, ad: 'Hafız Recep', soz: 'Bu çaydanlık orada değildi.', ipucu: 'Eşyaların yerini aklında tutar.', hiz: 1, salla: 0.7, tekrar: 0.25, dikkat: 1, kulak: 0.55, bellek: 0.45, esik: 0.95, kapi: 0.1, pusu: 0 },
-  { kod: 'kurnaz', renk: '#8a4bb5', ses: 155, ad: 'Kurnaz Şaban', soz: 'Ben çıkıyorum… çıktım sayılır.', ipucu: 'Çıkar gibi yapıp birden döner.', hiz: 1.05, salla: 0.78, tekrar: 0.34, dikkat: 1.2, kulak: 0.7, bellek: 0.36, esik: 0.95, kapi: 0.15, pusu: 0.42 },
+  { kod: 'aceleci', aksesuar: 'kulaklik', renk: '#f2621b', ses: 175, ad: 'Aceleci Cemal', soz: 'Hadi hadi, akşam oldu!', ipucu: 'Kapıya yakın olanı kapar, az sallar.', hiz: 1.14, salla: 0.42, tekrar: 0.08, dikkat: 0.75, kulak: 0.35, bellek: 0.08, esik: 1.05, kapi: 0.55, pusu: 0 },
+  { kod: 'evhamli', aksesuar: 'baret', renk: '#d9b81c', ses: 225, ad: 'Evhamlı Nuri', soz: 'Bu koltuk bana mı baktı?', ipucu: 'Her şeyi defalarca sallar, çabuk çiviler.', hiz: 0.95, salla: 0.92, tekrar: 0.42, dikkat: 1.05, kulak: 0.8, bellek: 0.12, esik: 0.85, kapi: 0.05, pusu: 0.05 },
+  { kod: 'hafiz', aksesuar: 'gozluk', renk: '#2f7fc4', ses: 130, ad: 'Hafız Recep', soz: 'Bu çaydanlık orada değildi.', ipucu: 'Eşyaların yerini aklında tutar.', hiz: 1, salla: 0.7, tekrar: 0.25, dikkat: 1, kulak: 0.55, bellek: 0.45, esik: 0.95, kapi: 0.1, pusu: 0 },
+  { kod: 'kurnaz', aksesuar: 'gunes_gozlugu', renk: '#8a4bb5', ses: 155, ad: 'Kurnaz Şaban', soz: 'Ben çıkıyorum… çıktım sayılır.', ipucu: 'Çıkar gibi yapıp birden döner.', hiz: 1.05, salla: 0.78, tekrar: 0.34, dikkat: 1.2, kulak: 0.7, bellek: 0.36, esik: 0.95, kapi: 0.15, pusu: 0.42 },
 ]
 const gorurNokta = (n: { x: number; z: number; yon: number }, k: { x: number; z: number }): boolean => Math.abs(aci(n.yon, Math.atan2(k.x - n.x, k.z - n.z))) < 0.9
 type Hal = 'sec' | 'git' | 'kapi' | 'gerin' | 'tart' | 'avla' | 'don' | 'geri' | 'pusu' | 'bak'

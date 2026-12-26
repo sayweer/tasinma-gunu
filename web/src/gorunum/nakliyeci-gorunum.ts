@@ -3,6 +3,7 @@ import * as T from 'three'
 import { yalpaAci } from '../cekirdek/esya.ts'
 import type { Nakliyeci } from '../cekirdek/nakliyeci.ts'
 import { kis, sonum, yum } from '../cekirdek/sayi.ts'
+import { esya as kalip } from './dunya.js'
 import type { EsyaGorunum } from './esya-gorunum.ts'
 
 const V = (x: number, y: number, z: number): T.Vector3 => new T.Vector3(x, y, z)
@@ -30,6 +31,18 @@ export class NakliyeciGorunum {
   private G: any
   private Y: any
   constructor(kok: T.Group, G: any, Y: any) { this.kok = kok; this.G = G; this.Y = Y }
+  private aks: T.Group | null = null
+  /** Aksesuar model uzayında başın yerinde pişirilmiştir; baş kemiğiyle birlikte taşınır. */
+  tak(ad: string | null): void {
+    this.aks?.removeFromParent(); this.aks = null
+    if (!ad) return
+    const g = (kalip as Record<string, T.Group>)[ad]!.clone(true); g.visible = true; g.traverse(o => { if (o.name == 'golge') o.visible = false }); this.aks = g; this.kok.add(g)
+  }
+  private aksYer(): void {
+    if (!this.aks) return
+    const b = this.G.k.bas as { p: T.Vector3; p0: T.Vector3; D: T.Quaternion }
+    this.aks.quaternion.copy(b.D); this.aks.position.copy(b.p0).applyQuaternion(b.D).negate().add(b.p)
+  }
   bagla(n: Nakliyeci): void { this.n = n; this.poz = ''; this.bakis = null; this.sup = 0; this.otur() }
   otur(): void { const { n, Y } = this; Y.yer.set(n.x, n.y, n.z); Y.yon = n.yon; Y.hiz = Y.donHiz = 0; Y.otur() }
 
@@ -90,6 +103,6 @@ export class NakliyeciGorunum {
         k.d.slerp(_q, w); k.kutup.lerp(_v.set(i * 0.75, -0.65, -0.25), w)
       }
     }
-    this.tepme = Math.max(0, this.tepme - dt * 5); g.coz()
+    this.tepme = Math.max(0, this.tepme - dt * 5); g.coz(); this.aksYer()
   }
 }

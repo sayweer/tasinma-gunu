@@ -44,7 +44,8 @@ const benMi = (e: Esya): boolean => ben != null && ben.esya === e
 function temizle(): void { bekle = []; kediNo = -1; for (const k of kediG) k.sil(); kediG.length = 0; for (const g of gorunum.values()) g.sil(); gorunum.clear(); ef.temizle(); yaziSil(); tusBirak(); $('#ok').dataset.yon = '' }
 function elKur(k: Kurulum, huy: number): void {
   temizle(); sonSonuc = null; kapanisTemizle(); karart(k.gun == 'gece')
-  bugun = HUYLAR[huy]!; yelek.value.set(k.nakKim ? '#f2621b' : bugun.renk)
+  bugun = HUYLAR[huy]!; const kilik = k.nakKim ? HUYLAR[k.tohum % HUYLAR.length]! : bugun // insan nakliyeci de her elde başka görünür
+  yelek.value.set(kilik.renk); nakG.tak(kilik.aksesuar)
   const uzakta = bag != null && k.nakKim != null && k.nakKim != KIM
   hakem = null
   el = uzakta ? new UzakEl(k, dinleyici, bag!) : new El(k, o => { hakem?.olay(o); dinleyici(o) })

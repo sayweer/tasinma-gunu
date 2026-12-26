@@ -32,7 +32,11 @@ Telefon açamıyorsa macOS güvenlik duvarı Node'a izin istiyordur: çıkan pen
 
 Evde bir de **kedi** var: gezer, eşyaları iter, devirir. Yeri değişen her eşya canlı değildir. Çok oyunculuda yakalanan oyuncu kediye dönüşüp oyuna devam eder; miyavlayınca eski eşyası gibi öter.
 
-Tek başına dört nakliyeciye karşı oynanır (Aceleci Cemal, Evhamlı Nuri, Hafız Recep, Kurnaz Şaban). Arkadaşlarla 2-6 cihaz: herkes sırayla nakliyeci olur, boş yerleri botlar doldurur.
+Tek başına dört nakliyeciye karşı oynanır: kulaklığıyla az duyan **Aceleci Cemal**, baretli **Evhamlı Nuri**, her eşyanın yerini bilen gözlüklü **Hafız Recep**, çıkar gibi yapıp dönen güneş gözlüklü **Kurnaz Şaban**.
+
+![Dört nakliyeci](web/ekran/nakliyeciler.jpg)
+
+ Arkadaşlarla 2-6 cihaz: herkes sırayla nakliyeci olur, boş yerleri botlar doldurur.
 
 | | Telefon | Bilgisayar |
 |---|---|---|
