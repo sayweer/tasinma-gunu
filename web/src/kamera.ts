@@ -6,6 +6,7 @@ import { KAPI_X } from './cekirdek/oda.ts'
 import { aci, sonum, yum } from './cekirdek/sayi.ts'
 import { gir } from './arayuz.ts'
 import type { EsyaGorunum } from './gorunum/esya-gorunum.ts'
+import type { Solan } from './gorunum/solan.ts'
 import { K, R, disi, duvarOn } from './gorunum/dunya.js'
 
 export type Bakis = 'acilis' | 'hazirlik' | 'nak' | 'sak' | 'izle' | 'kedi' | 'yakalandi' | 'kapanis'
@@ -22,6 +23,10 @@ const koridor = (p: T.Vector3, z: number): void => {
   if (p.z < 3.75) { p.x = kelepce(p.x, KAPI_X - 0.55, KAPI_X + 0.55); p.y = Math.min(2.1, p.y); p.z = Math.max(-2.3, p.z) } else if (p.z > 6.2) { p.x = kelepce(p.x, -1.05, 0.85); p.z = Math.min(9.4, p.z); p.y = Math.min(3, p.y) } else p.x = kelepce(p.x, -2.2, 2)
   void z
 }
+
+/** Yerinden oynamayan mobilyanın çizimi ve kapladığı kutu. */
+export interface SabitGorunum { kok: T.Object3D; solan: Solan; x: number; z: number; yon: number; hx: number; hz: number; ust: number }
+const sol = (g: Solan, hedef: number, dt: number): void => { g.solma += (hedef - g.solma) * sonum(12, dt); if (g.solma > 0.985) g.solma = 1 }
 
 export class Kamera {
   yaw = Math.PI
@@ -56,7 +61,7 @@ export class Kamera {
     return n
   }
   /** Kamera ile hedef arasında kalan eşyayı saydamlaştırır. */
-  solma(L: Iterable<EsyaGorunum>, haric: Esya | null, dt: number): void {
+  solma(L: Iterable<EsyaGorunum>, sabit: readonly SabitGorunum[], haric: Esya | null, dt: number): void {
     const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || this.bakis == 'yakalandi', p = this.p, h = this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1
     for (const g of L) {
       const e = g.e; let hedef = 1
@@ -64,7 +69,16 @@ export class Kamera {
         const t = kelepce(((e.x - p.x) * dx + (e.z - p.z) * dz) / u, 0, 1), m = Math.hypot(p.x + dx * t - e.x, p.z + dz * t - e.z), y = p.y + (h.y - p.y) * t
         if (t < 0.8 && m < e.tur.yar + 0.16 && y < e.y + e.tur.h + 0.1 && y > e.y - 0.1) hedef = t < 0.3 ? 0.08 : 0.3
       }
-      g.solma += (hedef - g.solma) * sonum(12, dt); if (g.solma > 0.985) g.solma = 1
+      sol(g.solan, hedef, dt)
+    }
+    const ty = haric && this.bakis == 'sak' ? haric.y + 0.1 : h.y // kendi eşyanın dibi görünsün
+    for (const g of sabit) { // sabit mobilya kutuludur: bakış çizgisi üstünden geçiyorsa solmaz
+      let hedef = 1
+      if (ac) for (let i = 0; i < 11; i++) {
+        const t = i * 0.088, x = p.x + dx * t - g.x, z = p.z + dz * t - g.z, c = Math.cos(g.yon), s = Math.sin(g.yon)
+        if (Math.abs(x * c - z * s) < g.hx + 0.07 && Math.abs(x * s + z * c) < g.hz + 0.07 && p.y + (ty - p.y) * t < g.ust + 0.02) { hedef = 0.24; break }
+      }
+      sol(g.solan, hedef, dt); g.solan.ciz(g.kok)
     }
   }
   /** Sırtı duvara gelen kamera açık tarafa döner ve kısalan mesafeyi yükselerek kapatır. */

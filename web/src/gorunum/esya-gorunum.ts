@@ -2,6 +2,7 @@
 import * as T from 'three'
 import olculer from '../cekirdek/olculer.json' with { type: 'json' }
 import type { Esya } from '../cekirdek/esya.ts'
+import { Solan } from './solan.ts'
 import { TUR, TURLER } from '../cekirdek/katalog.ts'
 import { zemin } from '../cekirdek/oda.ts'
 import { aci, kis, sonum, yum } from '../cekirdek/sayi.ts'
@@ -87,15 +88,14 @@ export class EsyaGorunum {
   canli = false
   saskin = 0
   civili = false
-  /** 1 görünür, 0 saydam: kamerayı kapatan eşya. */
-  solma = 1
+  solan = new Solan()
   private kirikT = 0
   private yon: number
   e: Esya
   constructor(e: Esya) {
     this.e = e; this.yon = e.yon; this.kok.add(this.govde); S.add(this.kok); this.tak(e.gor); this.ciz(0.016, null)
   }
-  sil(): void { this.solukSil(); S.remove(this.kok); this.golgeSil() }
+  sil(): void { this.solan.sil(); S.remove(this.kok); this.golgeSil() }
   private golgeSil(): void {
     if (!this.golge) return
     S.remove(this.golge); const i = yan.gizle.indexOf(this.golge); if (i >= 0) yan.gizle.splice(i, 1)
@@ -105,21 +105,9 @@ export class EsyaGorunum {
     if (ad == this.gor) return
     this.gor = ad; this.model?.removeFromParent(); this.golgeSil()
     const m = modelKopya(ad); this.model = m.g; this.govde.add(m.g); this.golge = m.golge
-this.solukSil()
+    this.solan.sil()
     if (m.golge) { S.add(m.golge); yan.gizle.push(m.golge) }
     this.gozler?.yerlestir(ad)
-  }
-  private soluk: { m: T.Mesh; asil: T.Material; kopya: T.Material }[] = []
-  private solukSil(): void { for (const q of this.soluk) { q.m.material = q.asil; q.kopya.dispose() } this.soluk = [] }
-  /** Solan örnek, malzemenin kendi kopyasıyla çizilir; öbür eşler etkilenmez. */
-  private solukCiz(): void {
-    if (this.solma >= 1) { if (this.soluk.length) this.solukSil(); return }
-    if (!this.soluk.length) this.model.traverse(o => {
-      const m = o as T.Mesh, a = m.material as T.Material
-      if (!m.isMesh || !(a as T.MeshStandardMaterial).isMeshStandardMaterial) return
-      const k = a.clone(); k.userData.solma = { value: 1 }; k.onBeforeCompile = a.onBeforeCompile; k.customProgramCacheKey = a.customProgramCacheKey; m.material = k; this.soluk.push({ m, asil: a, kopya: k })
-    })
-    for (const q of this.soluk) (q.kopya.userData.solma as { value: number }).value = this.solma
   }
   private canliKur(): void {
     if (this.gozler) return
@@ -170,7 +158,7 @@ this.solukSil()
         a.rotation.x = -Math.cos(q) * 0.35 * this.ayakA
       })
     }
-    this.solukCiz()
+    this.solan.ciz(this.model)
     if (this.golge) {
       const y = e.serbest || e.kamyonda ? (e.yerde ? e.y : zemin(e.x, e.z, e.y, e.kucuk)) : 0, h = this.kok.position.y - y - kalk, b = this.golge.userData.yer ??= this.golge.position.clone()
       const cs = Math.cos(this.kok.rotation.y), sn = Math.sin(this.kok.rotation.y)

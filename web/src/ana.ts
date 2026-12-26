@@ -15,10 +15,11 @@ import { KediGorunum } from './gorunum/kedi-gorunum.ts'
 import { NakliyeciGorunum } from './gorunum/nakliyeci-gorunum.ts'
 import { AY, G, K, P, R, S, Y, adam, bekleyen, disi, duvarOn, esya as kalip, gl, kal, karart, kor, kur, pr0, yan, yelek, zaman } from './gorunum/dunya.js'
 import { Bag, Hakem, KIM, UzakEl, kodUret, type Mesaj } from './ag.ts'
-import { Kamera } from './kamera.ts'
+import { Kamera, type SabitGorunum } from './kamera.ts'
 import { oku, yazD } from './depo.ts'
 import { albumeYaz, kayit, sakla } from './kayit.ts'
 import { Lamba } from './gorunum/lamba.ts'
+import { Solan } from './gorunum/solan.ts'
 import { gece } from './gorunum/malzeme.js'
 import { sozSec } from './sozler.ts'
 import { dinle, muzik, ses, sesDegis, titret, acik as sesAcik } from './ses.ts'
@@ -33,6 +34,7 @@ let mod: Mod = 'acilis', rol: Rol = 'sak', el: El | null = null, ben: Saklanan |
 let nakG: NakliyeciGorunum, ef: Efekt, lamba: Lamba, dersT = 0, sesYonT = 0, sesYonK = { x: 0, z: 0 }, hizlan = 0
 let kediNo = -1
 const kediG: KediGorunum[] = [], KEDI_RENK = [null, '#8f9aa8', '#5d524c', '#ffe9c8', '#c9a0a0'] // tekir, duman, kömür, krem, gül
+const sabitG: SabitGorunum[] = []
 const kam = new Kamera(), gorunum = new Map<Esya, EsyaGorunum>(), bakilan = V()
 const ders = (ad: string): boolean => { if ((kayit.ders[ad] ?? 0) >= 2) return false; kayit.ders[ad] = (kayit.ders[ad] ?? 0) + 1; sakla(); return true }
 const benMi = (e: Esya): boolean => ben != null && ben.esya === e
@@ -388,7 +390,7 @@ function adim(): void {
   if (mod == 'el') ekran(); else ef.halka = ef.benim = null
   balonCiz()
   kam.sonucta = mod == 'sonuc'
-  ef.adim(dt); sonT += dt; kam.adim(dt, el, ben, sonT); kam.solma(gorunum.values(), ben?.esya ?? n.yuk, dt); dinle(K.position.x, K.position.z, kam.yon())
+  ef.adim(dt); sonT += dt; kam.adim(dt, el, ben, sonT); kam.solma(gorunum.values(), sabitG, ben?.esya ?? n.yuk, dt); dinle(K.position.x, K.position.z, kam.yon())
 }
 let adimT = 0
 function ekran(): void {
@@ -471,7 +473,7 @@ function resimCek(): Record<string, string> {
 async function ac(): Promise<void> {
   await MeshoptDecoder.ready; await kur(); await Promise.all(bekleyen)
   if (kal == 'dusuk') { for (const g of [...Object.values(kalipler), adam as T.Group]) g.traverse(o => { o.castShadow = false }); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true } // zayıf cihaz: pencere gölgesi bir kez çizilir
-  for (const s of SABITLER) { const g = kalipler[s.model]!.clone(true); g.visible = true; g.position.set(s.x, 0, s.z); g.rotation.y = s.yon; g.traverse(o => { if (o.name == 'golge') yan.gizle.push(o) }); S.add(g) }
+  for (const s of SABITLER) { const g = kalipler[s.model]!.clone(true); g.visible = true; g.position.set(s.x, 0, s.z); g.rotation.y = s.yon; g.traverse(o => { if (o.name == 'golge') yan.gizle.push(o) }); S.add(g); const b = new T.Box3(); kalipler[s.model]!.traverse(o => { if ((o as T.Mesh).isMesh && o.name != 'golge') b.expandByObject(o) }); sabitG.push({ kok: g, solan: new Solan(), x: s.x, z: s.z, yon: s.yon, hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2, ust: b.max.y }) }
   nakG = new NakliyeciGorunum(adam, G, Y); ef = new Efekt(); lamba = new Lamba(); acilis()
   const r = P.get('rol') as Rol | null, oda = (P.get('oda') ?? '').toUpperCase()
   if (/^[A-Z0-9]{4}$/.test(oda)) lobi(oda); else if (r) basla(r)
