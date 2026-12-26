@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2a1a10"><link rel="icon" href="/ikon.svg"><title>Taşınma Günü</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#2a1a10;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:#fff6e4;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#vinyet{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 55%,rgba(38,16,4,.42) 118%)}
+#yukle{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#2a1a10;transition:opacity .7s;z-index:5}
+#yukle.bitti{opacity:0;pointer-events:none}#yukle b{font-size:clamp(28px,6vw,46px);letter-spacing:-.02em;font-weight:800}
+#cubuk{width:210px;height:8px;border-radius:9px;background:#ffffff1c;overflow:hidden}#cubuk i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:#f3b822;border-radius:9px;transition:transform .25s}
+#alt{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;z-index:3;pointer-events:none}
+button{pointer-events:auto;font:700 15px/1 inherit;font-family:inherit;color:#3a1f0d;background:#fff3dc;border:0;border-radius:999px;padding:14px 20px;min-height:46px;box-shadow:0 3px 0 #d9b98a,0 10px 24px #1b0c0455;cursor:pointer;transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(3px);box-shadow:0 0 0 #d9b98a,0 4px 12px #1b0c0455}button:focus-visible{outline:3px solid #f3b822;outline-offset:3px}
+#olcu{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;font:600 12px/1.3 ui-monospace,Menlo,monospace;color:#fff6e4cc;text-shadow:0 1px 3px #0009;z-index:3;pointer-events:none;text-align:right}
+#hata{color:#ffd0b0;max-width:300px;text-align:center;line-height:1.4}
+@media (prefers-reduced-motion:reduce){#yukle,button{transition:none}}
+</style></head><body><canvas id="c" aria-label="Güneşli bir salonda koltuk taşıyan nakliyeci"></canvas><div id="vinyet"></div><div id="olcu"></div>
+<div id="alt"><button id="kam">Nakliyeciyi izle</button><button id="salla">Koltuğu salla</button></div>
+<div id="yukle"><b>Taşınma Günü</b><div id="cubuk"><i></i></div><div id="hata"></div></div>
+<script type="module" src="/src/ana.js"></script></body></html>
