@@ -4,6 +4,8 @@ import { kis, yum } from './sayi.ts'
 const D = Math.PI / 180
 export interface Sabit { model: string; x: number; z: number; yon: number }
 /** Yerinden oynamayan mobilya; üstleri küçük eşyalara saklanma yeridir. */
+/** Salondaki halının üstü. */
+export const halida = (q: { x: number; y: number; z: number }): boolean => q.y < 0.1 && Math.abs(q.x + 0.35) < 1.65 && Math.abs(q.z - 0.45) < 1.1
 export const SABITLER: Sabit[] = [
   { model: 'kanepe', x: -0.45, z: -1.45, yon: 0 },
   { model: 'sehpa', x: -0.55, z: 0.3, yon: 0 },
