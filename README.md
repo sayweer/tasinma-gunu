@@ -4,6 +4,7 @@ Evin bütün eşyası salona yığılmış, kamyon kapıda. Bazı eşyalar canl�
 
 ![Salon](web/ekran/acilis.jpg)
 ![Kapanış](web/ekran/kapanis.jpg)
+![Elektrik kesildi](web/ekran/gece.jpg)
 
 ## Oyna
 ```sh
@@ -22,6 +23,14 @@ Telefon açamıyorsa macOS güvenlik duvarı Node'a izin istiyordur: çıkan pen
 - **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 8 saniye götürür.
 - **Puan:** Kamyona binen saklanan +5, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
 
+## Günün hâli
+İlk iki elden sonra eller ara ara özel bir günle gelir:
+- **Zar çıldırdı:** Her 16 saniyede bir saklananlar ve gerçek eşyaların bir bölümü birden dönüşür.
+- **İstila:** Oda tek bir eşyayla dolar (kitap, ördek, tuvalet pompası…), herkes onlardan biridir.
+- **Elektrik kesildi:** Işık yalnız nakliyecinin kafa lambasından ve şömineden gelir. Lambanın dışındaki gözler arada parlar.
+
+Evde bir de **kedi** var: gezer, eşyaları iter, devirir. Yeri değişen her eşya canlı değildir. Çok oyunculuda yakalanan oyuncu kediye dönüşüp oyuna devam eder.
+
 Tek başına dört nakliyeciye karşı oynanır (Aceleci Cemal, Evhamlı Nuri, Hafız Recep, Kurnaz Şaban). Arkadaşlarla 2-6 cihaz: herkes sırayla nakliyeci olur, boş yerleri botlar doldurur.
 
 | | Telefon | Bilgisayar |
@@ -35,7 +44,7 @@ Tek başına dört nakliyeciye karşı oynanır (Aceleci Cemal, Evhamlı Nuri, H
 ```sh
 pnpm dev     # canlı geliştirme (5199: pnpm dev --port 5199)
 pnpm sina    # tip denetimi, kural testleri, dokunma, üç cihazla tam el, kopma (~1 dk)
-pnpm lig     # botlar tarayıcısız yüzlerce el oynar, denge tablosu
+pnpm lig     # botlar tarayıcısız yüzlerce el oynar, denge tablosu (tek hâl için: node test/lig.ts 40 gece)
 ```
 - `web/src/cekirdek/` kurallar, fizik ve botlar: tarayıcısız çalışır, testleri `web/test/`.
 - `web/src/gorunum/` three.js görünümü; `web/src/ana.ts` akış; `web/src/ag.ts` ağ (nakliyecinin cihazı hakemdir); `web/sunucu.mjs` yalnız mesaj taşır.
