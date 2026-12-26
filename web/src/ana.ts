@@ -42,7 +42,9 @@ let kediNo = -1
 const kediG: KediGorunum[] = [], KEDI_RENK = [null, '#8f9aa8', '#5d524c', '#ffe9c8', '#c9a0a0'] // tekir, duman, kömür, krem, gül
 const sabitG: SabitGorunum[] = []
 const kam = new Kamera(), gorunum = new Map<Esya, EsyaGorunum>(), bakilan = V()
-const ders = (ad: string): boolean => { if ((kayit.ders[ad] ?? 0) >= 2) return false; kayit.ders[ad] = (kayit.ders[ad] ?? 0) + 1; sakla(); return true }
+/** Bu elde gösterilen dersler: her ders iki ayrı elde birer kez çıkar. */
+const buEl = new Set<string>()
+const ders = (ad: string): boolean => { if (buEl.has(ad) || (kayit.ders[ad] ?? 0) >= 2) return false; buEl.add(ad); kayit.ders[ad] = (kayit.ders[ad] ?? 0) + 1; sakla(); return true }
 const benMi = (e: Esya): boolean => ben != null && ben.esya === e
 
 // ---------- el kurma ----------
@@ -75,12 +77,12 @@ function elKur(k: Kurulum, huy: number): void {
 /** Oyun zamanına bağlı gecikmeli iş; el değişince silinir. */
 let bekle: { t: number; f: () => void }[] = []
 const sonra = (sn: number, f: () => void): void => { bekle.push({ t: sn, f }) }
-/** İlk iki el sade; sonra yaklaşık iki elden biri günün hâliyle gelir, aynısı üst üste gelmez. */
+/** İlk üç el sade; sonra yaklaşık iki elden biri günün hâliyle gelir, aynısı üst üste gelmez. */
 let sonGun: GunHali | undefined
 function gunSec(el: number): GunHali | undefined {
   const istenen = P.get('gun') as GunHali | null
   if (istenen && istenen in GUNLER) return istenen
-  if (el <= 2 || Math.random() > 0.55) { sonGun = undefined; return undefined }
+  if (el <= 3 || Math.random() > 0.55) { sonGun = undefined; return undefined }
   const l = (Object.keys(GUNLER) as GunHali[]).filter(g => g != sonGun); sonGun = l[Math.floor(Math.random() * l.length)]; return sonGun
 }
 const tohum = (): number => Math.floor(Math.random() * 2 ** 31)
@@ -114,9 +116,9 @@ function basla(r: Rol): void {
 /** Elin ekranını role göre açar: tek kişilik ve çok oyunculu aynı yoldan geçer. */
 function sahneAc(r: Rol, b: Saklanan | null): void {
   rol = r; ben = b; mod = 'el'; ayar.denge = false; document.body.dataset.mod = r; goster('lobi', false); goster('kopuk', false)
-  goster('acilis', false); goster('sonuc', false); goster('hud', true); goster('nakTus', r == 'nak'); goster('sakTus', r == 'sak'); goster('karar', false); goster('civiler', r != 'sak'); goster('goz', r == 'sak'); goster('degis', true)
+  goster('acilis', false); goster('sonuc', false); goster('hud', true); goster('nakTus', r == 'nak'); goster('sakTus', r == 'sak'); goster('karar', false); goster('gorev', false); goster('huner', false); goster('civiler', r != 'sak'); buEl.clear(); goster('goz', r == 'sak'); goster('degis', true)
   civiler(el!.civi, KURAL.civi); dersT = 0
-  if (ben) { kam.yaw = ben.esya.yon + Math.PI; kam.gec('sak', true); gorunum.get(ben.esya)!.donusGoster(1.25); albumeYaz(ben.esya.tur.kod, 'gor'); sonra(1.25, () => { if (ben) { afis(ben.esya.tur.ad + ' oldun!', kayit.el > 3 ? HUNER[ben.esya.tur.huner].soz : 'Görünür bir yerde dur. Seni gerçek sanıp taşısın!', 2.6); ses.oturdu() } }); gunAfis(3.9); if (!bag) sonra(el!.k.gun ? 7 : 4, () => afis(bugun.ad, bugun.ipucu, 2.6)) }
+  if (ben) { kam.yaw = ben.esya.yon + Math.PI; kam.gec('sak', true); gorunum.get(ben.esya)!.donusGoster(1.25); albumeYaz(ben.esya.tur.kod, 'gor'); sonra(1.25, () => { if (ben) { afis(ben.esya.tur.ad + ' oldun!', kayit.el > 3 ? HUNER[ben.esya.tur.huner].soz : 'Görünür bir yerde dur. Seni gerçek sanıp taşısın!', 2.6); ses.oturdu() } }); gunAfis(3.9); if (!bag) sonra(el!.k.gun || kayit.el < 3 ? 7.4 : 4, () => afis(bugun.ad, bugun.ipucu, 2.6)) }
   else { kam.yaw = Math.PI; kam.gec('hazirlik', true); nakG.poz = 'bekle'; if (r == 'nak') afis('Nakliyeci sensin', 'Listedekileri kamyona taşı. İçlerinden bazıları canlı.', 3.2); else afis('İzliyorsun', 'Sonraki elde sen de varsın.', 2.4); gunAfis(r == 'nak' ? 3.4 : 2.6) }
 }
 function gunAfis(sn: number): void {
@@ -487,7 +489,8 @@ function ekran(): void {
     $('#kenar').classList.toggle('g', g && (e.hiz > 0.3 || !e.yerde)); const kasada = s.durum == 'kamyonda' && bag != null && o.evre == 'tasi', secer = o.geriOlur(s) && kediNo < 0; goster('karar', secer); if (secer) { goster('kalB', !bag); yaz('geriY', `+${KURAL.seferPuan}, yakalanırsan hepsi yanar`); yaz('kalY', `${topla(s)} puan cebinde`); $('#karar').style.setProperty('--k', String(Math.min(s.karar, o.sure - KURAL.geriSon) / KURAL.karar)) } goster('sakTus', serbest || kediNo >= 0 || kasada); goster('bZip', !kasada); goster('bSes', !kasada); goster('bZar', kediNo < 0); $('#bZar').dataset.n = String(Math.min(KURAL.donusPuan, s.donus)); etkin('bZar', s.zarT <= 0); halka('bZar', 1 - s.zarT / KURAL.zar); halka('bSes', Math.max(0, s.sesT / KURAL.ses)); $('#bSes').classList.toggle('acil', s.sesT < 5 && o.evre == 'tasi'); ef.benim = serbest && !gorunum.get(e)!.donuyor ? e : null; ef.benimBakiliyor = g; $('#bSes').classList.toggle('arti', serbest && !s.cesaret && o.evre == 'tasi' && sesHazir(s) && e.tur.huner != 'yanki' && n.z < 3.4 && Math.hypot(n.x - e.x, n.z - e.z) < KURAL.sesMenzil); etkin('bSes', kediNo >= 0 || (o.evre == 'tasi' && sesHazir(s))); if (kediNo >= 0) { halka('bSes', 1); $('#bSes').classList.remove('acil'); yaz('gozY', 'Kedisin'); $('#goz').dataset.g = '2' }
     if (serbest) {
       if (dersT > 3.6 && ders('yuru')) ipucu(dokunmatik ? 'Solda sürükle: yürü. Sağda sürükle: çevrene bak.' : 'WASD ile yürü, fareyle sürükleyip çevrene bak.', 3.6)
-      if (o.evre == 'tasi' && dersT > KURAL.hazirlik + 3 && ders('don')) ipucu('Sana bakarken KIPIRDAMA. Listedeki eşyalardan birisin, seni taşıyacak.', 4)
+      if (o.evre == 'saklan' && o.hazirlik < 3.4 && ders('don')) ipucu('Sana bakarken KIPIRDAMA. Listedeki eşyalardan birisin, seni taşıyacak.', 4.5)
+      if (kayit.el > 1 && s.zarT <= 0 && o.evre == 'tasi' && o.sure < KURAL.sure - 5 && n.z > 4.6 && !g && ders('zar')) ipucu('Dışarıdayken zar at: başka eşya olursun. Kaçarsan her zar +1!', 4)
       if (s.sesT < 7 && o.evre == 'tasi' && ders('sesTut')) ipucu('Halka bitince istemsiz ses çıkarırsın. Uzaktayken kendin çıkar!', 3.8)
       if (e.yuruyor > 0.5 && (adimT += dt) > 0.17) { adimT = 0; ses.pat(null, e.tur.boy == 'buyuk' ? 1.5 : 0.8) }
     }

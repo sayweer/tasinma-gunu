@@ -201,20 +201,21 @@ test('uzaktaki oyuncu cevap vermezse her eşyada geç kalmış sayılır', () =>
   }
 })
 
-test('gizli görev kamyona binince +2; yakalanan ve evde kalan alamaz; istilada boy görevi çıkmaz', () => {
+test('gizli görev kamyona binince +2; evde kalan alamaz; imkânsız ve bedava görev çıkmaz', () => {
   const no = GOREVLER.findIndex(g => g.soz.startsWith('8 saniye')), { o, s, olay, ilerle } = kur(8, 2); s.gorev = no; karsi(o, s.esya, 1.4); ilerle(7); assert.ok(!s.gorevOldu); ilerle(1.5); assert.ok(s.gorevOldu)
   assert.equal(olay.filter(q => q.t == 'gorev').length, 1); assert.deepEqual(puanla(s), [], 'daha kamyonda değil')
   for (const l of o.liste) if (l.tur == s.esya.tur.kod) l.tamam = false
   o.kaldir(s.esya); ilerle(1.2); o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(2.5, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); assert.equal(s.durum, 'kamyonda'); assert.equal(puanla(s).find(q => q.ad == 'Görev')?.p, KURAL.gorevPuan)
-  for (let t = 0; t < 200; t++) assert.ok(!/hüner|Büyük|Küçük/.test(GOREVLER[gorevSec('istila', () => (t % 97) / 97)]!.soz))
+  const sec = (L: string[]): string[] => Array.from({ length: 97 }, (_, t) => GOREVLER[gorevSec(L.map(k => TUR[k]!), () => t / 97)]!.soz)
+  assert.ok(sec(['ordek']).every(g => !/hüner|Büyük|Küçük/.test(g)), 'tek tür: boy ve hüner görevi çıkmaz'); assert.ok(sec(['klozet', 'koli']).every(g => !/Mobilya|Küçük|hüner/.test(g))); assert.ok(sec(['klozet', 'ordek', 'radyo']).some(g => /hüner/.test(g)))
 })
 test('her görev yapılabilir', () => {
   const dene: Record<string, (q: ReturnType<typeof kur>) => void> = {
     Kedi: q => { for (let i = 0; i < 4 * 60; i++) { const k = q.o.kediler[0]!; k.x = q.s.esya.x + 0.4; k.z = q.s.esya.z; k.y = 0; q.ilerle(DT) } },
-    Mobilya: q => { q.s.esya.donus('ordek'); q.s.esya.x = -0.5; q.s.esya.z = 0.3; q.s.esya.y = 0.44; q.o.nak.yerlestir(-0.5, 1, Math.PI); q.o.kaldir(q.s.esya); q.ilerle(1.5) },
+    Mobilya: q => { q.s.esya.donus('ordek'); q.s.esya.x = -0.5; q.s.esya.z = 0.3; q.s.esya.y = 0.44; q.ilerle(0.1); q.o.nak.yerlestir(-0.5, 1, Math.PI); q.o.kaldir(q.s.esya); q.ilerle(1.5) },
     Kapıya: q => { q.s.esya.x = 3.4; q.s.esya.z = -2; q.s.esya.y = 0; q.o.nak.yerlestir(3.2, -1, Math.PI); q.o.kaldir(q.s.esya); q.ilerle(1.5) },
     Sallanınca: q => { karsi(q.o, q.s.esya); q.o.kaldir(q.s.esya); q.ilerle(1.6); q.o.salla(1); for (let i = 0; i < 60 && q.s.tepki != 'bekle'; i++) q.ilerle(DT); q.o.dengele(q.s, -1) },
-    Üç: q => { for (const k of ['top', 'radyo', 'kaktus']) { q.s.esya.donus(k); q.ilerle(0.2) } },
+    Üç: q => { for (const k of ['top', 'radyo', 'kaktus']) { q.s.esya.donus(k); q.ilerle(0.4); assert.ok(!q.s.gorevOldu); q.s.istek = { x: 1, z: 0 }; q.ilerle(0.3); q.s.istek = { x: 0, z: 0 }; q.ilerle(0.4) } },
   }
   for (const [ad, f] of Object.entries(dene)) { const q = kur(8, 2); q.s.gorev = GOREVLER.findIndex(g => g.soz.startsWith(ad)); assert.ok(q.s.gorev >= 0, ad); f(q); assert.ok(q.s.gorevOldu, ad) }
   for (const [bas, kod, sure] of [['İlk', 'ordek', 100], ['Son', 'ordek', 30], ['Büyük', 'klozet', 60], ['Küçük', 'ordek', 60]] as const) {

@@ -219,13 +219,14 @@ export class UzakEl extends El {
     if (m.t == 'niyet') this.nak.geril = 0.01
     if (m.t == 'denge' && s) { if (s.kim == KIM) return; const ek = m.ek as EkYalpa | null; if (ek && s.esya.yalpa) s.esya.yalpa.ek.push({ ...ek, t: s.esya.yalpa.t }) }
     if (m.t == 'ses' && e) { if (e.tur.huner == 'buhar') e.kurum = KURAL.buhar; if (m.kor) this.nak.kor = KURAL.kor }
+    if (m.t == 'gorev' && s) s.gorevOldu = true
     if (m.t == 'dalga') this.dalgaT = (m.kalan as number) || KURAL.dalga
     if (m.t == 'geri' && s && m.g && m.p) { const q = s.esya, t = TURLER[m.g[0]]!; q.kamyonda = false; q.git = null; q.yalpa = null; q.donus(t, TUR[t]!.gor[m.g[1]]); q.x = m.p[0]!; q.y = m.p[1]!; q.z = m.p[2]!; q.yon = m.p[3]!; q.vy = 0; q.kurum = KURAL.kurum; s.durum = 'serbest'; s.tepki = 'yok'; this.hed.delete(q.id) }
     if (m.t == 'degisti' && e && m.g) { const t = TURLER[m.g[0]]!; e.donus(t, TUR[t]!.gor[m.g[1]]) }
     if (m.t == 'donustu' && s && m.g) { const t = TURLER[m.g[0]]!; s.esya.donus(t, TUR[t]!.gor[m.g[1]]) }
     if (e && m.t == 'indi') { const q = this.sahip(e); e.tasiniyor = false; e.yalpa = null; if (this.nak.yuk === e) this.nak.yuk = null; if (q) { q.durum = 'serbest'; q.tepki = 'yok' } if (m.p) { e.x = m.p[0]!; e.y = m.p[1]!; e.z = m.p[2]!; this.hed.delete(e.id) } }
     if (e && m.t == 'kalkti') { const q = this.sahip(e); if (q) q.durum = 'kucakta' }
-    if (e && m.t == 'yuklendi') { e.kamyonda = true; const q = this.sahip(e); if (q) { q.durum = 'kamyonda'; q.sefer++; q.zarCep = q.donus } } // puan hemen görünsün; kesini görüntüyle gelir
+    if (e && m.t == 'yuklendi') { e.kamyonda = true; const q = this.sahip(e); if (q) { q.durum = 'kamyonda'; q.sefer++; q.zarCep = q.donus; if (q.gorevOldu) { q.gorevCep++; q.gorev = -1; q.gorevOldu = false } } } // puan hemen görünsün; kesini görüntüyle gelir
     if (e && m.t == 'civi' && m.isabet) { const q = this.sahip(e); if (q) q.durum = 'yakalandi'; e.donuk = true }
     const { e: _e, s: _s, p: _p, g: _g, ek: _k, ...kalan } = m
     this.dinle({ ...kalan, ...(e ? { e } : {}), ...(s ? { s } : {}) } as unknown as Olay)

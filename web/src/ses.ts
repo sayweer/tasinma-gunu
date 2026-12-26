@@ -23,16 +23,16 @@ export function sesAc(): void {
   if (c.state != 'running') c.resume().catch(() => {})
 }
 document.addEventListener('visibilitychange', () => { if (!c) return; if (document.hidden) c.suspend().catch(() => {}); else c.resume().catch(() => {}) })
-let yagmurK: GainNode | null = null, yagmurIst = false
-/** Yağmurlu elin sürekli hışırtısı: iki ayrı hızda dönen gürültü, tekrar ettiği duyulmaz. */
+let yagmurIst = false, yagmurDur: (() => void) | null = null
+/** Yağmurlu elin sürekli hışırtısı: iki ayrı hızda dönen gürültü, tekrar ettiği duyulmaz. Yağmur bitince kaynaklar kapanır. */
 export function yagmurSesi(v: boolean): void {
   yagmurIst = v
-  if (!c || !gur || !ana || (!v && !yagmurK)) return
-  if (!yagmurK) {
-    yagmurK = c.createGain(); yagmurK.gain.value = 0; yagmurK.connect(ana)
-    for (const [hiz, f, guc] of [[0.83, 900, 0.5], [1.13, 3400, 0.22]] as const) { const n = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); n.buffer = gur; n.loop = true; n.playbackRate.value = hiz; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 0.5; g.gain.value = guc; n.connect(b).connect(g).connect(yagmurK); n.start() }
-  }
-  yagmurK.gain.setTargetAtTime(v ? 0.11 : 0, c.currentTime, 0.7)
+  if (!v) { yagmurDur?.(); yagmurDur = null; return }
+  if (!c || !gur || !ana || yagmurDur) return
+  const x = c, k = x.createGain(), L: AudioBufferSourceNode[] = []; k.gain.value = 0; k.connect(ana)
+  for (const [hiz, f, guc] of [[0.83, 900, 0.5], [1.13, 3400, 0.22]] as const) { const n = x.createBufferSource(), b = x.createBiquadFilter(), g = x.createGain(); n.buffer = gur; n.loop = true; n.playbackRate.value = hiz; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 0.5; g.gain.value = guc; n.connect(b).connect(g).connect(k); n.start(); L.push(n) }
+  k.gain.setTargetAtTime(0.11, x.currentTime, 0.7)
+  yagmurDur = () => { k.gain.setTargetAtTime(0, x.currentTime, 0.4); for (const n of L) n.stop(x.currentTime + 2); L[0]!.onended = () => k.disconnect() }
 }
 export function sesDegis(): boolean { acik = !acik; yazD('tg:ses', acik ? '1' : '0'); if (ana) ana.gain.value = acik ? ANA_SES : 0; return acik }
 export function dinle(x: number, z: number, yon: number): void { kulak.x = x; kulak.z = z; kulak.yon = yon; kulak.icerde = z < 3.4 }

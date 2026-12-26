@@ -42,7 +42,7 @@ export interface Saklanan {
   /** Görev sayaçları: biriken süre, görev verildiğindeki bakılma süresi, dolaşılan hünerler, kaldırıldığı yer. */
   sayac: number
   bakBas: number
-  hunerler: number
+  hunerler: Set<string>
   kalk: { x: number; y: number; z: number }
   cesaret: boolean
   tepki: 'yok' | 'bekle' | 'verdi'
@@ -143,7 +143,7 @@ export class El {
   k: Kurulum
   private ol: (o: Olay) => void
   constructor(k: Kurulum, ol: (o: Olay) => void) {
-    this.k = k; this.r3 = tohumla(k.tohum ^ 0x5bd1); this.ol = o => { ol(o); this.gorevOlay(o) }
+    this.k = k; this.r3 = tohumla(k.tohum ^ 0x5bd1); this.ol = o => { this.gorevOlay(o); ol(o) } // önce görev: yükleme yazısındaki puan onu da saysın
     this.r = tohumla(k.tohum); this.zor = k.zor ?? 0; this.sure = k.sure ?? KURAL.sure; this.hazirlik = k.hazirlik ?? KURAL.hazirlik
     const n = k.liste ?? KURAL.liste, tur = karistir(TURLER, this.r), listeTur: string[] = []
     // Listede 5-6 tür: bazısı iki kez; her listelenen türden evde fazladan bir gerçek eşya vardır.
@@ -164,7 +164,7 @@ export class El {
       this.L.push(e)
     })
     k.saklananlar.forEach((s, i) => this.saklananlar.push({
-      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, donus: 0, zarCep: 0, karar: 0, sefer: 0, geriT: -1, gorev: k.gorevsiz ? -1 : gorevSec(k.gun, this.r3), gorevOldu: false, gorevCep: 0, sayac: 0, bakBas: 0, hunerler: 0, kalk: { x: 0, y: 0, z: 0 }, sesT: KURAL.hazirlik + 8 + this.r() * 12,
+      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, donus: 0, zarCep: 0, karar: 0, sefer: 0, geriT: -1, gorev: k.gorevsiz ? -1 : gorevSec([...new Set(listeTur)].map(t => TUR[t]!), this.r3), gorevOldu: false, gorevCep: 0, sayac: 0, bakBas: 0, hunerler: new Set(), kalk: { x: 0, y: 0, z: 0 }, sesT: KURAL.hazirlik + 8 + this.r() * 12,
       cesaret: false, tepki: 'yok', erken: 0, yakinT: 0, metre: 0, bakildi: 0, kacinci: 0, tepkiPay: 0, uzak: null, bot: null,
     }))
     this.kediler.push(this.yeniKedi())
@@ -213,7 +213,7 @@ export class El {
     if (e.donuk || !e.serbest) return
     this.ol({ t: 'kalkiyor', e }); const s = this.sahip(e)
     this.nak.yap(this.nak.kaldir(e, () => { if (s) { s.durum = 'kucakta'; s.istek = { x: 0, z: 0 } } this.ol({ t: 'kalkti', e }) }))
-    if (s) { s.yakinT = 0; s.kalk = { x: e.x, y: e.y, z: e.z } }
+    if (s) { s.yakinT = 0; s.kalk = { x: e.x, y: e.yerde ? e.y : 0, z: e.z } }
   }
   private indi(e: Esya): void { const s = this.sahip(e); if (s) { s.durum = 'serbest'; s.tepki = 'yok'; s.erken = 0 } e.yerde = false; this.ol({ t: 'indi', e }) }
   indir(): void { this.nak.yap(this.nak.indir(e => this.indi(e))) }
@@ -298,7 +298,6 @@ export class El {
     if (!this.geriOlur(s)) return
     const e = s.esya, t = sec(this.kalanTurler(), this.r)
     e.kamyonda = false; e.git = null; e.yalpa = null; e.hiz = 0; e.vy = 0; e.donus(t, sec(TUR[t]!.gor, this.r)); e.x = 1.2 + this.r() * 0.3; e.z = -1.95; e.y = 1.2; e.yon = 0; e.kurum = KURAL.kurum
-    if (!this.k.gorevsiz) { s.gorev = gorevSec(this.k.gun, this.r3, s.gorev); s.gorevOldu = false; s.sayac = 0; s.bakBas = s.bakildi; s.hunerler = 0 } // yeni sefer, yeni görev
     s.durum = 'serbest'; s.tepki = 'yok'; s.erken = 0; s.zarT = 4; s.sesT = KURAL.ses; this.nakBot?.unut(e)
     this.ol({ t: 'geri', s, e })
   }
