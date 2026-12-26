@@ -1,0 +1,7 @@
+// pnpm sina : derler, geçici sunucuda üç sınamayı aynı anda koşar (dokunma+klavye, iki cihaz, kopma+rövanş). ~70 sn. Chrome ister.
+import { spawn, execFileSync } from 'node:child_process'; import os from 'node:os'; import path from 'node:path'
+const PORT='5197', g=path.join(os.tmpdir(),'sina-'); execFileSync('npx',['vite','build','--logLevel','error'],{stdio:'inherit'}); const s=spawn('node',['sunucu.mjs',PORT],{stdio:'ignore'}); await new Promise(r=>setTimeout(r,700))
+const kos=(ad,a,iyi)=>new Promise(r=>{ let c=''; const p=spawn('node',a,{env:{...process.env,PORT}}); p.stdout.on('data',d=>c+=d); p.stderr.on('data',d=>c+=d); p.on('close',k=>{ const ok=k===0&&iyi(c); console.log((ok?'gecti  ':'KALDI  ')+ad); if(!ok) console.log(c.split('\n').slice(-25).join('\n')); r(ok) }) })
+const say=(c,ad)=>+(c.match(new RegExp(ad+' ([\\d.]+)'))||[])[1]
+const S=await Promise.all([ kos('dokunma ve klavye',['dokun.mjs',g+'d'],c=>c.includes('HEPSI GECTI')), kos('iki cihaz ayni eli gorur',['iki.mjs',g+'i','45'],c=>/hata A\s*\n?\s*hata B\s*$/.test(c.trim())&&say(c,'nakliyeci')<.8&&say(c,'esya\\(sonda\\)')<.1), kos('kopma, geri donus, rovans',['iki-kopma.mjs',g+'k'],c=>{ const r=c.split('\n').find(l=>l.startsWith('2 sn sonra'))||''; const d=c.split('\n').find(l=>l.startsWith('A dondu'))||''; return r.includes('"m":"nak"')&&r.includes('"m":"sak"')&&!d.includes('"kop":true')&&/hata\s*$/.test(c.trim()) }) ])
+s.kill(); process.exit(S.every(Boolean)?0:1)

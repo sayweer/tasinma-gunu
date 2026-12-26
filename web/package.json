@@ -6,7 +6,8 @@
     "dev": "vite --host",
     "build": "vite build",
     "varlik": "node varlik.mjs",
-    "oyna": "vite build && node sunucu.mjs"
+    "oyna": "vite build && node sunucu.mjs",
+    "sina": "node sina.mjs"
   },
   "dependencies": {
     "three": "^0.188.0",

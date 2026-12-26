@@ -6,7 +6,7 @@ Sen evdeki bir koltuksun. Nakliyeciler evi boşaltıyor; seni fark etmeden kamyo
 
 Tuşlar: WASD/oklar yürü · Boşluk kaldır/indir · Q/E salla · F çivile · 1-2-3 kılık değiştir · kucaktayken A/D denge. Telefonda ekrandaki düğmeler ve kaydırma.
 
-`pnpm dev` yalnız geliştirme içindir; iki cihaz modu `pnpm oyna` ister.
+`pnpm dev` yalnız geliştirme içindir; iki cihaz modu `pnpm oyna` ister. `pnpm sina` bütün sınamaları koşar (~1 dk, Chrome ister).
 
 ## Çalıştırma
 ```sh
