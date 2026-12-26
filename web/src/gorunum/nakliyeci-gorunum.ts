@@ -32,16 +32,18 @@ export class NakliyeciGorunum {
   private Y: any
   constructor(kok: T.Group, G: any, Y: any) { this.kok = kok; this.G = G; this.Y = Y }
   private aks: T.Group | null = null
+  private fener: T.Group | null = null
   /** Aksesuar model uzayında başın yerinde pişirilmiştir; baş kemiğiyle birlikte taşınır. */
   tak(ad: string | null): void {
     this.aks?.removeFromParent(); this.aks = null
     if (!ad) return
     const g = (kalip as Record<string, T.Group>)[ad]!.clone(true); g.visible = true; g.traverse(o => { if (o.name == 'golge') o.visible = false }); this.aks = g; this.kok.add(g)
+    this.fener?.scale.set(ad == 'baret' ? 1.22 : 1, 1, ad == 'baret' ? 1.22 : 1)
   }
+  fenerTak(g: T.Group): void { this.fener = g; this.kok.add(g) }
   private aksYer(): void {
-    if (!this.aks) return
     const b = this.G.k.bas as { p: T.Vector3; p0: T.Vector3; D: T.Quaternion }
-    this.aks.quaternion.copy(b.D); this.aks.position.copy(b.p0).applyQuaternion(b.D).negate().add(b.p)
+    for (const g of [this.aks, this.fener]) if (g) { g.quaternion.copy(b.D); g.position.copy(b.p0).applyQuaternion(b.D).negate().add(b.p) }
   }
   bagla(n: Nakliyeci): void { this.n = n; this.poz = ''; this.bakis = null; this.sup = 0; this.otur() }
   otur(): void { const { n, Y } = this; Y.yer.set(n.x, n.y, n.z); Y.yon = n.yon; Y.hiz = Y.donHiz = 0; Y.otur() }

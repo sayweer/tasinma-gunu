@@ -90,12 +90,18 @@ body.dokunmatik:not([data-mod=acilis]) #sesB,body.dokunmatik #cikB{opacity:.72;t
 #hafta{display:flex;gap:6px;margin:auto 0 14px;pointer-events:auto}
 #hafta button{all:unset;box-sizing:border-box;width:52px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#fff3dc;color:#3a1f0d;font-weight:800;font-size:14px;box-shadow:0 4px 0 #cdb58c;cursor:pointer;touch-action:manipulation}
 #hafta button.sec{background:var(--sa);box-shadow:0 4px 0 #b9820c}
-#hafta button:disabled{background:#fff3dc40;color:#fff3dcb0;box-shadow:none;cursor:default}
+#hafta button:disabled{background:#2f1e13e6;color:#d9bd94;box-shadow:none;cursor:default}
 #hafta button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hafta i{display:flex;gap:3px}#hafta i b{width:8px;height:8px;border-radius:50%;background:#3a1f0d30}#hafta i b.var{background:#e8890c}#hafta .sec i b.var{background:#7a3d05}
 #hafta button:disabled i{display:none}
 @media (max-width:620px){#hafta{gap:5px;width:100%}#hafta button{flex:1 1 0;min-width:0;width:auto;border-radius:12px;font-size:13px}}
 @media (max-height:420px){#hafta{margin-bottom:8px}#hafta button{height:44px;gap:3px}}
+/* kapalı ana düğme: arkasındaki sahne yazının içinden geçmesin */
+#nakTus button[data-kapali]{opacity:1;background:#d8c6a4;color:#7d6a50;box-shadow:0 5px 0 #a8946f}
+/* albüm: düğmenin yeri ayrı, listenin üstüne binmez */
+#album>button{position:static;margin:2px 0 calc(var(--alt) + 8px)}#album::after{display:none}#albumI{padding-bottom:14px}
+/* yatayda karar düğmeleri en altta: üstlerinde kamyondaki eşyan görünür */
+@media (orientation:landscape){#karar.tus{bottom:calc(var(--alt) + 4px)}}
 </style></head><body data-mod="acilis"><canvas id="c" aria-label="Taşınma günü: eşya dolu salon ve nakliyeci"></canvas><div id="vinyet"></div><div id="kamas"></div>
 <div id="acilis" class="yok"><header><h1>Taşınma Günü</h1><p id="altY">Eşyaya dönüş. Kendini kamyona taşıt.</p></header><div id="hafta" class="yok" role="group" aria-label="Haftanın günleri"><button data-is="gunAc" data-n="0"></button><button data-is="gunAc" data-n="1"></button><button data-is="gunAc" data-n="2"></button><button data-is="gunAc" data-n="3"></button><button data-is="gunAc" data-n="4"></button><button data-is="gunAc" data-n="5"></button><button data-is="gunAc" data-n="6"></button></div><div class="secim"><button class="ana" data-is="oynaSak">Eşyaya dönüş</button><button data-is="oynaNak">Nakliyeci ol</button><button data-is="arkadas">Arkadaşlarla oyna</button><button class="yazi" data-is="album" id="albumB">Albüm</button></div></div>
 <div id="lobi" class="yok"><div class="kart"><div id="lobiKod">----</div><div id="lobiQr" role="img" aria-label="Odaya giriş karekodu"></div><div id="lobiLink"></div><label id="lobiAdK">Adın <input id="lobiAd" maxlength="12" autocomplete="off" spellcheck="false"></label><div id="lobiKisi"></div><div id="lobiY" role="status"></div><div class="secim"><button id="lobiBasla" class="ana" data-is="lobiBasla">Başlat</button><button id="lobiPay" data-is="paylas">Linki paylaş</button><button data-is="lobiCik">Vazgeç</button></div></div></div>

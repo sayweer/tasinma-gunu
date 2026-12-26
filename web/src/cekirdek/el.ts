@@ -4,7 +4,7 @@ import { BOY, HUNER, TUR, TURLER } from './katalog.ts'
 import { diz } from './dizilis.ts'
 import { gorur } from './gorus.ts'
 import { GOREVLER, gorevSec } from './gorevler.ts'
-import { KAPI_X, KASA, duvardanCik, mobilyadanCik } from './oda.ts'
+import { KAPI_X, KASA, KASA_ON, duvardanCik, mobilyadanCik } from './oda.ts'
 import { Kedi } from './kedi.ts'
 import { Nakliyeci } from './nakliyeci.ts'
 import { aci, karistir, kis, sec, tohumla, uzaklik, type Rasgele } from './sayi.ts'
@@ -248,10 +248,10 @@ export class El {
   private *yukle(e: Esya): Generator<undefined, void, void> {
     const n = this.nak
     yield* n.indir(() => {
-      const [x, z] = KASA[this.yuklenen % KASA.length]!, l = this.liste.find(l => !l.tamam && l.tur == e.tur.kod)
-      e.kamyonda = true; e.git = { x0: e.x, y0: e.y, z0: e.z, a0: e.yon, x, z, a: Math.round(e.yon / (Math.PI / 2)) * (Math.PI / 2), t: 0, s: 0.55 }
+      const s = this.sahip(e), onde = s != null && s.no == this.tekOyuncu // tek kişilikte kapağın önünde durur: karar anında kendini görür
+      const [x, z] = onde ? KASA_ON : KASA[this.yuklenen % KASA.length]!, l = this.liste.find(l => !l.tamam && l.tur == e.tur.kod)
+      e.kamyonda = true; e.git = { x0: e.x, y0: e.y, z0: e.z, a0: e.yon, x, z, a: onde ? -1.1 : Math.round(e.yon / (Math.PI / 2)) * (Math.PI / 2), t: 0, s: 0.55 }
       this.yuklenen++
-      const s = this.sahip(e)
       if (l) { l.tamam = true; l.kacak = s ? s.no : -1 }
       if (s) { s.durum = 'kamyonda'; s.kacinci = this.yuklenen; s.tepki = 'yok'; s.sefer++; s.zarCep = s.donus; if (s.gorevOldu) this.gorevCebe(s); s.karar = KURAL.karar; s.geriT = s.bot && this.r() < 0.35 ? 3 + this.r() * 4 : -1 }
       if (this.yuklenen % 2 == 0) this.civi = Math.min(KURAL.civi, this.civi + 1) // içeriğe bakmaz: kaçak taşıdığını ele vermez

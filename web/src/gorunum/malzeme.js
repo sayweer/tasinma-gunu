@@ -17,7 +17,7 @@ vec3 geceIsik(vec3 n){ vec3 ton=vec3(gece[8],gece[9],gece[10]);
   vec3 p=cameraPosition-(vec4(vGe,0.)*viewMatrix).xyz, L=vec3(gece[1],gece[2],gece[3])-p; float d=length(L); L/=d;
   float c=dot(-L,vec3(gece[4],gece[5],gece[6])), k=smoothstep(.80,.93,c)*1.0+smoothstep(.62,.86,c)*.16, y=.30+.70*max(0.,dot(n,L));
   vec3 F=vec3(.35,.45,-2.75)-p; float f=dot(F,F);
-  vec3 i=vec3(.082,.108,.19)+vec3(.05,.085,.17)*(1.-smoothstep(-4.,3.5,p.x))+vec3(1.15,.98,.70)*k*y*2.1/(1.+.055*d*d)+vec3(1.,.40,.11)*gece[7]*2.4/(1.+1.9*f);
+  vec3 i=vec3(.082,.108,.19)+vec3(.05,.085,.17)*(1.-smoothstep(-4.,3.5,p.x))+vec3(1.15,.98,.70)*k*y*2.1/(1.+.055*d*d)+vec3(1.,.40,.11)*gece[7]*2.4/(1.+1.9*f)+vec3(.66,.52,.35)*smoothstep(1.25,.1,d); // son terim: lambanın dibi, taşıyanın yüzü ve kucağındaki seçilsin
   #ifdef PARLAK
   i=max(i,vec3(PARLAK));
   #endif

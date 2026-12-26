@@ -171,7 +171,7 @@ export class Kamera {
       }
       case 'sak': {
         const e = ben!.esya, m = n!
-        if (e.kamyonda) { P.set(-0.1 + (e.x + 0.1) * 0.35, 2.62, 9.35); H.set(-0.1, 1.45, 4.6); f = dik ? 70 : 58; if (!this.kasada) { this.kasada = true; this.ilk = true } } else if (e.tasiniyor && m.kaldirma > 0.2) {
+        if (e.kamyonda) { P.set(-0.1 + (e.x + 0.1) * (dik ? 0.45 : 0.2), dik ? 2.6 : 2.15, dik ? 9.3 : 8.95); H.set(-0.1 + (e.x + 0.1) * 0.25, dik ? 0.62 : 0.8, 4.6); f = dik ? 68 : 46; if (!this.kasada) { this.kasada = true; this.ilk = true } } else if (e.tasiniyor && m.kaldirma > 0.2) {
           const a = m.yon, il = e.tur.il + (dik ? 1.5 : 1.15), yy = e.kucuk ? 0.12 : 0
           P.set(m.x + Math.sin(a) * il + Math.cos(a) * 0.42, m.y + 1.78 + yy, m.z + Math.cos(a) * il - Math.sin(a) * 0.42); H.set(m.x + Math.sin(a) * 0.15, m.y + 1.26, m.z + Math.cos(a) * 0.15)
           if (m.z < 2.2) iceri(P)

@@ -293,8 +293,12 @@ function konus(an: Parameters<typeof sozSec>[1], e: Esya | null): void {
 const _b = new T.Vector3()
 function balonCiz(): void {
   const b = $('#balon'), n = el!.nak; balonT -= dt
-  let ac = balonT > 0 && mod == 'el' && rol != 'nak'
-  if (ac) { _b.set(n.x, n.y + 1.98, n.z).project(K); const x = (_b.x * 0.5 + 0.5) * innerWidth, y = (0.5 - _b.y * 0.5) * innerHeight; ac = _b.z < 1 && x > -80 && x < innerWidth + 80; if (ac) b.style.transform = `translate(${Math.min(innerWidth - 125, Math.max(125, x))}px,${Math.max($('#ipucu').classList.contains('gor') ? 205 : innerWidth < 620 ? 178 : 132, Math.min(innerHeight - 60, y))}px) translate(-50%,-100%)` }
+  let ac = balonT > 0 && mod == 'el' && rol != 'nak' && !$('#afis').classList.contains('gor') // büyük yazıyla üst üste binmesin
+  if (ac) {
+    _b.set(n.x, n.y + 1.98, n.z).project(K); let x = (_b.x * 0.5 + 0.5) * innerWidth; const y = (0.5 - _b.y * 0.5) * innerHeight, enUst = $('#ipucu').classList.contains('gor') ? 205 : innerWidth < 620 ? 178 : 132
+    if (y < enUst && innerWidth > innerHeight) x -= Math.min(230, innerWidth * 0.25) // yukarıda yer yok: yüzünü örtmesin, yanına geçsin
+    ac = _b.z < 1 && x > -80 && x < innerWidth + 80; if (ac) b.style.transform = `translate(${Math.min(innerWidth - 125, Math.max(125, x))}px,${Math.max(enUst, Math.min(innerHeight - 60, y))}px) translate(-50%,-100%)`
+  }
   b.classList.toggle('gor', ac); ef.unlemGoster = !ac
 }
 const kucult = (s: string): string => s.toLocaleLowerCase('tr')
@@ -573,7 +577,7 @@ async function ac(): Promise<void> {
   await MeshoptDecoder.ready; await kur(); await Promise.all(bekleyen)
   if (kal == 'dusuk') { for (const g of [...Object.values(kalipler), adam as T.Group]) g.traverse(o => { o.castShadow = false }); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true } // zayıf cihaz: pencere gölgesi bir kez çizilir
   for (const s of SABITLER) { const g = kalipler[s.model]!.clone(true); g.visible = true; g.position.set(s.x, 0, s.z); g.rotation.y = s.yon; g.traverse(o => { if (o.name == 'golge') yan.gizle.push(o) }); S.add(g); const b = new T.Box3(); kalipler[s.model]!.traverse(o => { if ((o as T.Mesh).isMesh && o.name != 'golge') b.expandByObject(o) }); sabitG.push({ kok: g, solan: new Solan(), x: s.x, z: s.z, yon: s.yon, hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2, ust: b.max.y }) }
-  nakG = new NakliyeciGorunum(adam, G, Y); ef = new Efekt(); lamba = new Lamba(); acilis()
+  nakG = new NakliyeciGorunum(adam, G, Y); ef = new Efekt(); lamba = new Lamba(); nakG.fenerTak(lamba.fener); acilis()
   const r = P.get('rol') as Rol | null, oda = (P.get('oda') ?? '').toUpperCase()
   if (/^[A-Z0-9]{4}$/.test(oda)) lobi(oda); else if (r) basla(r)
   for (let i = 0; i < +(P.get('t') ?? 0) * 60; i++) { dt = 1 / 60; adim() }
