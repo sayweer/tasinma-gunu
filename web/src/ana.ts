@@ -256,18 +256,21 @@ function kapanisBasla(): void {
   mod = 'kapanis'; document.body.dataset.mod = mod; goster('hud', false); yaziSil(); kapT = 0; kapBitti = false; sonT = 0
   karart(false); ef.yonOk = null
   const o = el!, n = o.nak, k = o.saklananlar.filter(s => s.durum == 'kamyonda')
-  kapYakalama = !bag && rol == 'sak' && ben?.durum == 'yakalandi'
-  if (kapYakalama) { nakG.poz = 'sevinc'; kam.gec('yakalandi'); return }
+  kapYakalama = !bag && rol == 'sak' && ben?.durum != 'kamyonda'; kam.tek = ben?.durum == 'evde'
+  if (kapYakalama && !kam.tek) { nakG.poz = 'sevinc'; kam.gec('yakalandi'); return }
   if (n.yuk) { const e = n.yuk; n.birak(e); gorunum.get(e)!.el = null }
-  n.yerlestir(KAPI_X - 0.74, 5.15, 0.9); nakG.otur(); nakG.bakis = { don: -0.2, egim: 0.02, yat: 0 }; kam.gec('kapanis', true); ses.kapak(); ses.motor()
+  n.yerlestir(KAPI_X - 0.74, 5.15, 0.9); nakG.otur(); nakG.bakis = { don: -0.2, egim: 0.02, yat: 0 }; ses.kapak(); ses.motor()
+  if (kapYakalama) { kam.gec('yakalandi', true); return }
+  kam.gec('kapanis', true)
+  if (!k.length) { n.yerlestir(KAPI_X, 6.75, Math.PI); nakG.otur(); nakG.bakis = null; kam.kacakBoy = 1.9 } // kaçak yok: yükünün önünde poz verir
+  else kam.kacakBoy = Math.max(...k.map(s => s.esya.tur.h))
   const yer = k.length == 1 ? [0.05] : k.length == 2 ? [0.42, -0.3] : k.map((_, i) => 0.62 - (1.15 * i) / (k.length - 1))
-  kam.kacakBoy = Math.max(0, ...k.map(s => s.esya.tur.h))
   kac = k.map((s, i) => ({ g: gorunum.get(s.esya)!, s, t0: 0.9 + i * 0.85, x: s.esya.x, z: s.esya.z, yon: s.esya.yon, hx: yer[i]!, adim: 0 }))
 }
 function kapanisAdim(): void {
   kapT += dt
   const o = el!
-  if (kapYakalama && kapT > 0.5) for (const q of [ben!.esya, o.nak]) q.yon += aci(q.yon, Math.atan2(K.position.x - q.x, K.position.z - q.z)) * sonum(4, dt) // suçüstü: ikisi de kameraya döner
+  if (kapYakalama && kapT > 0.5) for (const q of kam.tek ? [ben!.esya] : [ben!.esya, o.nak]) q.yon += aci(q.yon, Math.atan2(K.position.x - q.x, K.position.z - q.z)) * sonum(4, dt) // suçüstü: ikisi de kameraya döner
   for (const q of kac) {
     const w = kapT - q.t0, e = q.s.esya
     if (w < 0) continue
@@ -398,7 +401,7 @@ function adim(): void {
     let c = 0
     if (e.kacak >= 0) {
       const s = el.saklananlar[e.kacak]!, son = mod == 'kapanis' || mod == 'sonuc'
-      if (son) c = q.canli || s.durum == 'yakalandi' ? 1 : 0
+      if (son) c = q.canli || s.durum == 'yakalandi' || (s === ben && s.durum == 'evde') ? 1 : 0
       else if (s.durum == 'yakalandi') c = 1
       else if (s.durum == 'kucakta') c = s === ben ? 0 : 0
       else if (s.durum == 'kamyonda') c = s === ben ? 1 : 0
@@ -409,8 +412,12 @@ function adim(): void {
     if (mod == 'kapanis' || mod == 'sonuc') bakilan.copy(K.position); else bakilan.set(n.x, n.y + 1.5, n.z)
     q.ciz(dt, c ? bakilan : null, c)
   }
-  const kedisiz = mod == 'kapanis' || mod == 'sonuc'
-  el.kediler.forEach((k, i) => { (kediG[i] ??= new KediGorunum(k, KEDI_RENK[i % KEDI_RENK.length]!)).kok.visible = true; if (kedisiz) { k.hiz = 0; k.adim(dt, el!.L, n) } bakilan.set(n.x, n.y + 1.4, n.z); kediG[i]!.ciz(dt, Math.hypot(n.x - k.x, n.z - k.z) < 4 ? bakilan : null) })
+  const elBitti = mod == 'kapanis' || mod == 'sonuc'
+  el.kediler.forEach((k, i) => {
+    const g = (kediG[i] ??= new KediGorunum(k, KEDI_RENK[i % KEDI_RENK.length]!)); g.kok.visible = true
+    if (elBitti) { if (k.sahip >= 0) k.istek = { x: 0, z: 0 }; k.adim(dt, el!.L, n) } // el biter, kedi gezmeye devam eder
+    bakilan.set(n.x, n.y + 1.4, n.z); g.ciz(dt, Math.hypot(n.x - k.x, n.z - k.z) < 4 ? bakilan : null)
+  })
   if (mod == 'el') ekran(); else ef.halka = ef.benim = null
   balonCiz()
   kam.sonucta = mod == 'sonuc'

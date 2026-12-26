@@ -101,6 +101,8 @@ export class Kamera {
   }
   /** Sonuç yazısı alttayken sahne yukarı kayar. */
   sonucta = false
+  /** Suçüstü sahnesi nakliyecisiz: evde unutulan, arkasında açık kapıyla tek başına. */
+  tek = false
   private kayX = 0
   private kayY = 0
   /** Kapanışta kamyondaki en uzun kaçağın boyu. */
@@ -127,24 +129,24 @@ export class Kamera {
         break
       }
       case 'yakalandi': { // önde yakalanan ve yüzü, arkasında sevinen nakliyeci
-        const e = (ben ?? el!.saklananlar.find(s => s.durum == 'yakalandi') ?? el!.saklananlar[0]!).esya, x = (e.x + n!.x) / 2, z = (e.z + n!.z) / 2, uz = dik ? 3.6 : 3.1
-        const yk = dik ? 0.85 : 1.65 // dik ekranda alçak kamera: yakındaki eşya da uzaktaki adam da yazının üstünde kalır
-        H.set(x, (dik ? 0.72 + Math.max(0, e.tur.h - 1.3) * 0.6 : 0.8) + e.y * 0.6, z)
+        const e = (ben ?? el!.saklananlar.find(s => s.durum == 'yakalandi') ?? el!.saklananlar[0]!).esya, m = this.tek ? { x: KAPI_X, z: 3.2 } : n!, pay = this.tek ? 0.12 : 0.5, x = e.x + (m.x - e.x) * pay, z = e.z + (m.z - e.z) * pay, uz = this.tek ? Math.min(3.6, (dik ? 1.75 : 1.5) + e.tur.h * (dik ? 1.1 : 0.9)) : dik ? 3.6 : 3.1 // tek başına kalan küçükse yaklaşılır
+        const yk = this.tek ? 0.45 + e.tur.h * 0.5 : dik ? 0.85 : 1.65 // dik ekranda alçak kamera: yakındaki eşya da uzaktaki adam da yazının üstünde kalır
+        H.set(x, this.tek ? e.y + e.tur.h * (dik ? 0.55 : 0.75) : (dik ? 0.72 + Math.max(0, e.tur.h - 1.3) * 0.6 : 0.8) + e.y * 0.6, z)
         if (this.aciY == null) {
-          const b = Math.atan2(e.x - n!.x, e.z - n!.z), ayri = Math.asin(Math.min(0.85, (dik ? 0.55 : 1.5) / Math.max(0.6, uzaklik(e, n!)))); let en = -99 // ikisi yan yana ekrana sığsın
+          const b = Math.atan2(e.x - m.x, e.z - m.z), ayri = Math.asin(Math.min(0.85, (dik ? 0.55 : 1.5) / Math.max(0.6, uzaklik(e, m)))); let en = -99 // ikisi yan yana ekrana sığsın
           for (let i = 0; i < 24; i++) {
             const a = (i / 24) * Math.PI * 2; P.set(x + Math.sin(a) * uz, yk, z + Math.cos(a) * uz); iceri(P)
-            const d = Math.abs(aci(b, a)), q = Math.min(Math.hypot(P.x - x, P.z - z), uz - 0.2) * 2 - this.kapali(el!, e) * 3 - Math.abs(Math.min(d, Math.PI - d) - ayri) * (dik ? 2.6 : 1.3) + (d < 1.57 ? 0.8 : 0)
+            const d = Math.abs(aci(b, a)), q = Math.min(Math.hypot(P.x - x, P.z - z), uz - 0.2) * 2 - this.kapali(el!, e) * 3 - Math.abs(Math.min(d, Math.PI - d) - ayri) * (dik ? 2.6 : 1.3) + (d < 1.57 ? (this.tek ? 3 : 0.8) : 0)
             if (q > en) { en = q; this.aciY = a }
           }
         }
-        P.set(x + Math.sin(this.aciY!) * uz, yk + e.y * 0.5, z + Math.cos(this.aciY!) * uz); iceri(P); f = dik ? 62 : 54; if (this.sonucta) { if (dik) yY = 0.25; else yX = 0.2 }
+        P.set(x + Math.sin(this.aciY!) * uz, yk + e.y * (this.tek ? 1 : 0.5), z + Math.cos(this.aciY!) * uz); iceri(P); f = dik ? 62 : 54; if (this.sonucta) { if (dik) yY = 0.25; else yX = 0.2 }
         hp = 3; hh = 4
         break
       }
       case 'kapanis': {
         const u = yum(0.2, 2.6, son); P.set(0.55 - 0.35 * u, 2.25, 3.75 + 0.6 * u); // sonuç yazısı dik ekranda altta, yatık ekranda soldadır: sahne boş kalan yana kayar
-        const uzun = kelepce((this.kacakBoy - 1.1) / 0.8, 0, 1) // portmanto, buzdolabı gibi uzunların başı kesilmesin
+        const uzun = kelepce((this.kacakBoy - 1.1) / 0.8, 0, 1.35) // portmanto, buzdolabı gibi uzunların başı kesilmesin
         P.z -= (dik ? 1.1 : 0.55) * uzun
         H.set(this.sonucta && !dik ? 1.15 : -0.12, (this.sonucta ? (dik ? -0.5 : 1.25) : 1.55) + (dik ? 0.62 : 0.16) * uzun, 7.7); f = dik ? 80 : this.sonucta ? 60 : 52; hp = son < 0.05 ? 999 : 4; hh = 4
         break
