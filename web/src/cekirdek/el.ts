@@ -432,7 +432,7 @@ export class El {
   /** Tren saati: gelişine kalan (eksi) ya da geçişinde ilerleyen (artı) saniye; tren günü değilse null. Kalan süreden okunur, her cihazda aynıdır. */
   get trenSaati(): number | null {
     if (this.k.gun != 'tren' || this.evre != 'tasi') return null
-    const g = (this.k.sure ?? KURAL.sure) - this.sure - KURAL.trenIlk
+    const g = (this.k.sure ?? KURAL.sure) - this.sure - this.L.filter(e => e.kirik).length * KURAL.kirCeza - KURAL.trenIlk // kırık cezası treni öne çekmez, yoksa düdüksüz gelirdi
     if (g < 0) return g
     const t = g % KURAL.trenAra; return t < KURAL.trenSure ? t : t - KURAL.trenAra
   }

@@ -379,6 +379,8 @@ test('yazılar: haber dersi silemez, uyarı her şeyin önüne geçer, okunmayan
 test('tren günü: saat her cihazda aynı; titrerken yürüyen fark edilmez, tren yokken edilir', () => {
   const o = gunlu('tren', 6); assert.equal(o.trenSaati, null); while (o.evre == 'saklan') o.adim(DT); let gecis = 0, once = 0; for (let i = 0; i < 60 * 60; i++) { o.adim(DT); const v = o.titreme; assert.ok(v >= 0 && v <= 1); if (v > 0 && !once) gecis++; once = v }
   assert.equal(gecis, 3); assert.equal(gunlu('gece', 6).titreme, 0)
+  const k = gunlu('tren', 6); while (k.evre == 'saklan') k.adim(DT); const e = k.L.find(e => !k.saklananlar.some(s => s.esya === e))!, once2 = k.trenSaati!; karsi(k, e, 1.2); k.civile(e); for (let i = 0; i < 90; i++) { karsiBak(k, e); k.adim(DT) }
+  assert.ok(e.kirik, 'gerçek eşya kırıldı'); assert.ok(Math.abs(k.trenSaati! - once2 - 1.5) < 0.05, 'kırık cezası treni öne çekmez')
   const kusku = (tren: boolean): boolean => {
     const { o, s, ilerle } = kur(8, 2); if (tren) o.k.gun = 'tren'; let gordu = false; karsi(o, s.esya, 2.2); const b = new BotNakliyeci(o, HUYLAR[1]!), sahte = b as unknown as { avla(e: Esya): void }; sahte.avla = e => { if (e === s.esya) gordu = true }
     o.sure = KURAL.sure - KURAL.trenIlk - 0.3; for (let i = 0; i < 2.4 / DT; i++) { karsiBak(o, s.esya); s.istek = { x: i % 60 < 30 ? 1 : -1, z: 0 }; ilerle(DT) } return gordu
