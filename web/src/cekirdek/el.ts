@@ -131,9 +131,11 @@ export class El {
   }
   /** Kedinin kendi rastgeleliği vardır: elin dizilişini ve zarları etkilemez. */
   protected yeniKedi(): Kedi { const r = tohumla(this.k.tohum + 101 * (this.kediler.length + 1)); return new Kedi(-2.4 + r() * 1.2, 1.2 + r(), r() * 6, r) }
-  /** Yakalanan oyuncu eldeki ilk sahipsiz kediye geçer; yoksa yenisi gelir. */
+  /** Yakalanan oyuncu eldeki ilk sahipsiz kediye geçer; yoksa yenisi gelir. Zaten kedisi varsa onu verir. */
   kediOl(s: Saklanan): number {
-    let i = this.kediler.findIndex(k => k.sahip < 0)
+    let i = this.kediler.findIndex(k => k.sahip == s.no)
+    if (i >= 0) return i
+    i = this.kediler.findIndex(k => k.sahip < 0)
     if (i < 0) { this.kediler.push(this.yeniKedi()); i = this.kediler.length - 1 }
     this.kediler[i]!.yonet(s.no); return i
   }

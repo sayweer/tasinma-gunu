@@ -92,7 +92,7 @@ test('kedi eşyayı iter, odadan çıkmaz, zıplayınca yere iner', () => {
 })
 test('yakalanan oyuncu çok oyunculuda kediye geçer', () => {
   const { o, s, ilerle } = kur(13, 2); karsi(o, s.esya, 0.5); o.civile(s.esya); ilerle(1.2)
-  const i = o.kediOl(s); assert.equal(o.kediler[i]!.sahip, s.no); assert.notEqual(o.kediOl(o.saklananlar[1]!), i)
+  const i = o.kediOl(s); assert.equal(o.kediler[i]!.sahip, s.no); assert.equal(o.kediOl(s), i); assert.notEqual(o.kediOl(o.saklananlar[1]!), i)
 })
 
 const gunlu = (gun: GunHali, tohum: number): El => new El({ nakAd: 'N', nakKim: 'n', saklananlar: [{ ad: 'A', kim: 'a' }, { ad: 'B', kim: 'b' }], tohum, gun }, () => {})
