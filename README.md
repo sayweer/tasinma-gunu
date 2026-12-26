@@ -14,6 +14,8 @@ pnpm oyna        # derler ve http://localhost:5198 adresinde sunar; aynı Wi-Fi'
 ```
 Telefon açamıyorsa macOS güvenlik duvarı Node'a izin istiyordur: çıkan pencerede **İzin Ver**. Pencere çıkmadıysa Sistem Ayarları › Ağ › Güvenlik Duvarı › Seçenekler'den `node` için gelen bağlantılara izin ver.
 
+Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhone'da tam ekran için Safari'de Paylaş › Ana Ekrana Ekle; Android oyuna girince kendiliğinden tam ekran olur. Saklanırken ekran kilitlenmez.
+
 ## Kurallar
 - **Saklanan:** El başında rastgele bir eşyaya dönüşürsün. 13 saniyede yerini al. Nakliyeci bakarken kıpırdama.
 - **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. **Attığın her zar, kaçabilirsen +1 puandır (en çok 3).** Nakliyeci dönüştüğünü görürse peşine düşer. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
@@ -55,4 +57,4 @@ pnpm lig     # botlar tarayıcısız yüzlerce el oynar, denge tablosu (tek hâl
 - `web/src/gorunum/` three.js görünümü; `web/src/ana.ts` akış; `web/src/ag.ts` ağ (nakliyecinin cihazı hakemdir); `web/sunucu.mjs` yalnız mesaj taşır.
 - `blender/` bütün modeller Python betiği (Blender 5.3): `./hepsi.sh`, tek tek `YALNIZ="evdekiler" ./hepsi.sh`. Yeni eşya: `esyalar2.py`'a işlev ekle, pişir, `pnpm varlik`, `katalog.ts`'e bir satır, `node ikon.mjs`.
 
-Dokular: [Poly Haven](https://polyhaven.com) (CC0). Geri kalan her şey bu depodaki betiklerden üretilir.
+Dokular: [Poly Haven](https://polyhaven.com) (CC0). `web/src/uyanik.mp4` (ekranı açık tutan sessiz video): [NoSleep.js](https://github.com/richtr/NoSleep.js) (MIT). Geri kalan her şey bu depodaki betiklerden üretilir.

@@ -19,6 +19,7 @@ import { Bag, Hakem, KIM, UzakEl, kodUret, type Mesaj } from './ag.ts'
 import { Kamera, type SabitGorunum } from './kamera.ts'
 import { oku, yazD } from './depo.ts'
 import { albumeYaz, kayit, sakla } from './kayit.ts'
+import { tamEkran } from './uyanik.ts'
 import { Lamba } from './gorunum/lamba.ts'
 import { Solan } from './gorunum/solan.ts'
 import { gece } from './gorunum/malzeme.js'
@@ -334,10 +335,11 @@ uzerine('bosluk', () => { if (nakta()) el!.ana(); else atla() })
 const kaydir = (y = 1): void => { if (nakta()) el!.salla(y); else if (sakta()) el!.dengele(ben!, y) }
 uzerine('kaydir', kaydir); uzerine('q', kaydir); uzerine('e', y => { if (kedi() || (sakta() && ben!.durum == 'serbest')) seslen(); else kaydir(y) })
 uzerine('yon', (y = 1) => { if (sakta() && ben!.durum == 'kucakta') el!.dengele(ben!, y) })
-uzerine('oynaNak', () => { ses.dugme(); basla('nak') }); uzerine('oynaSak', () => { ses.dugme(); basla('sak') })
+const tel = (): void => { if (dokunmatik) tamEkran() }
+uzerine('oynaNak', () => { ses.dugme(); tel(); basla('nak') }); uzerine('oynaSak', () => { ses.dugme(); tel(); basla('sak') })
 uzerine('tekrar', () => { ses.dugme(); if (bag) sonrakiEl(); else basla(rol) }); uzerine('degis', () => { ses.dugme(); basla(rol == 'nak' ? 'sak' : 'nak') })
 uzerine('cik', () => { if (!$('#album').classList.contains('yok')) goster('album', false); else if (mod != 'acilis' || bag) { bagKapat(); acilis() } })
-uzerine('arkadas', () => { ses.dugme(); lobi() }); uzerine('lobiCik', () => { bagKapat(); acilis() }); uzerine('lobiBasla', () => { ses.dugme(); macBasla() })
+uzerine('arkadas', () => { ses.dugme(); tel(); lobi() }); uzerine('lobiCik', () => { bagKapat(); acilis() }); uzerine('lobiBasla', () => { ses.dugme(); macBasla() })
 $('#lobiAd').addEventListener('change', e => { const a = (e.target as HTMLInputElement).value.trim().slice(0, 12) || adim_(); yazD('tg:ad', a); bag?.adDegis(a) }); $('#lobiAd').addEventListener('keydown', e => { e.stopPropagation(); if (e.key == 'Enter') (e.target as HTMLElement).blur() })
 uzerine('paylas', async () => {
   const u = $('#lobiLink').dataset.u!
