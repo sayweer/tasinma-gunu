@@ -47,6 +47,8 @@ Geri sızma kararı, hep kalan ile hep geri sızanın ortalama puanı: acemi kay
 - Başsız Chrome'un kare/sn değeri büyük pencerede yanıltıcı; `?kare` ile `__olc()` kullan.
 - İnsan nakliyeci sahteyi duruşundan tanıyabiliyordu: gerçeklerin yönü odaya ±20°, sahtelerinki rastgele 116° sapıyordu (yaşandı). Duruş ya da diziliş değişince gerçek ve sahtenin yön, konum ve komşu dağılımlarını yan yana ölç.
 - **Canlı ile gerçek aynı yoldan geçmeli.** Ayrı koddan geçen her şey (düşme, yere konma, itilme, iç içe geçme, dönüşme tozu, karşılık verme sırası) canlıyı ele verdi. Yeni bir eşya davranışı eklerken `kacak >= 0` ya da `sahip(e)` ile ayrılan her dalı sor: nakliyeci bunu görür ya da duyar mı? `cekirdek.test.ts` sonundaki sınamalar bunu bekler.
+- Kural sınamaları fizik hatasını görmez. `node test/maymun.ts nak|sak [el]` rastgele oynar; sıçrama, duvardan geçme, mobilyaya gömülme ve iç içe kalmayı sayar (120 elde 6-11 olmalı). Mobilya ya da çarpışma değişince çalıştır.
+- Duvara dayalı mobilya cismi duvara doğru itmemeli (`Duzluk.duvar`): duvar geri itiyor, eşya şifonyerin içinde kalıyordu.
 - Temas mesafesi yuvarlama yüzünden hiç kesilmiyordu: eşyaya değip duran nakliyeci tuşa basmadan duvara kadar kayıyordu. İtme yalnız yürüyenden gelir (`carpis` hiz).
 - Başka cihazdaki eşyayı hakem itince sıra numaralı onay beklenir (`ag.ts` itis); süreyle tahmin etmek eşyayı geri sektiriyordu.
 - Ses düzeyi göz kararı ayarlanınca dönüşme sesi ve zil müziğin altında kalmıştı (yaşandı). Yeni ses ekleyince `node test/ses.mjs` ile ölç.

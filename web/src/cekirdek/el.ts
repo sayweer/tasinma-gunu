@@ -437,8 +437,11 @@ export class El {
     const n = this.nak
     n.guncelle(dt, this.evre == 'tasi')
     if (!n.mesgul || !n.tut) {
+      const x0 = n.x, z0 = n.z
       if (n.z < 3.3) this.itisle(() => carpis(n, 0.27, 1.5, this.L, dt, n.yuk, true))
-      const p = { x: n.x, y: 0, z: n.z }; mobilyadanCik(p, 0.26, false); duvardanCik(p, 0.27, true); n.x = p.x; n.z = p.z
+      const p = { x: n.x, y: 0, z: n.z }; mobilyadanCik(p, 0.26, false); duvardanCik(p, 0.27, true)
+      const u = Math.hypot(p.x - x0, p.z - z0), k = Math.min(1, (CEKILME * dt) / (u || 1)) // yeni bıraktığı eşyadan sıçrayarak değil, yürüyerek çekilir
+      n.x = x0 + (p.x - x0) * k; n.z = z0 + (p.z - z0) * k
     }
     this.retT = Math.max(0, this.retT - dt)
     if (n.yuk && n.z > 6.45 && !n.mesgul && this.evre == 'tasi') {
@@ -518,6 +521,8 @@ export class El {
     this.ol({ t: 'evre', evre: 'bitti' }); this.ol({ t: 'son', sonuc: this.sonuc })
   }
 }
+/** Nakliyecinin çarptığı şeyden en çok uzaklaşma hızı (m/sn); yürüme hızından büyük olmalı ki içine giremesin. */
+const CEKILME = 3.4
 const TEMAS = new WeakMap<Esya, Map<number, number>>()
 function kaydirici(e: Esya) {
   let t = TEMAS.get(e)

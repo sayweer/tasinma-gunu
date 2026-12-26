@@ -20,19 +20,22 @@ export const SABITLER: Sabit[] = [
   { model: 'sifonyer', x: 3.76, z: -0.55, yon: -90 * D },
   { model: 'masa', x: 2.25, z: 1.35, yon: 20 * D },
 ]
-/** Dikdörtgen (r yoksa) ya da yuvarlak (r) düzlük. ust: üst yüzey; alt: çarpışmanın başladığı yükseklik. */
-export interface Duzluk { ad: string; x: number; z: number; hx: number; hz: number; r?: number; dip?: number; ust: number; yer?: number }
+/** Dikdörtgen (r yoksa) ya da yuvarlak (r) düzlük. ust: üst yüzey; alt: çarpışmanın başladığı yükseklik. duvar: sırtını dayadığı yön, cisim oraya itilemez. */
+export interface Duzluk { ad: string; duvar?: readonly [number, number]; x: number; z: number; hx: number; hz: number; r?: number; dip?: number; ust: number; yer?: number }
 export const DUZLUKLER: Duzluk[] = [
   { ad: 'minder', x: -0.45, z: -1.375, hx: 0.86, hz: 0.335, ust: 0.53, yer: 3 },
   { ad: 'sirt', x: -0.45, z: -1.81, hx: 0.98, hz: 0.12, ust: 1.06 },
   { ad: 'kol1', x: -1.39, z: -1.47, hx: 0.085, hz: 0.38, ust: 0.7 },
   { ad: 'kol2', x: 0.49, z: -1.47, hx: 0.085, hz: 0.38, ust: 0.7 },
   { ad: 'sehpa', x: -0.55, z: 0.3, hx: 0.59, hz: 0.34, ust: 0.43, yer: 3 },
-  { ad: 'sifonyer', x: 3.76, z: -0.55, hx: 0.25, hz: 0.53, ust: 0.842, yer: 3 },
+  { ad: 'sifonyer', duvar: [1, 0], x: 3.76, z: -0.55, hx: 0.25, hz: 0.53, ust: 0.842, yer: 3 },
   { ad: 'masa', x: 2.25, z: 1.35, hx: 0.53, hz: 0.53, r: 0.53, dip: 0.36, ust: 0.76, yer: 4 },
   { ad: 'ocak', x: 0.45, z: -2.55, hx: 1.2, hz: 0.12, ust: 0.064 },
-  { ad: 'somine', x: 0.45, z: -2.8, hx: 1.16, hz: 0.15, ust: 1.46, yer: 4 },
+  { ad: 'somine', duvar: [0, -1], x: 0.45, z: -2.8, hx: 1.16, hz: 0.15, ust: 1.46, yer: 4 },
 ]
+/** Yerdeki cisim için kanepe tek gövdedir: minder, sırt ve kollar ayrı ayrı iterse ortasına düşen eşya aralarında kalır. */
+const KANEPE: Duzluk = { ad: 'kanepe', x: -0.45, z: -1.485, hx: 1.025, hz: 0.445, ust: 0.53 }
+const YERDEKI = [KANEPE, ...DUZLUKLER.slice(4)]
 export const KAPI_X = -0.1
 export const SINIR = { x0: -3.98, x1: 4.06, z0: -3.2, z1: 3.24 }
 // nakliyecinin giremediği köşeler: şömine, kitaplık
@@ -55,7 +58,7 @@ export function zemin(x: number, z: number, y: number, sigar: boolean): number {
 }
 /** Cismi mobilyanın içinden dışarı iter; üstündeyse dokunmaz. */
 export function mobilyadanCik(p: Nokta, r: number, sigar: boolean): void {
-  for (const d of DUZLUKLER) {
+  for (const d of sigar && p.y > KANEPE.ust - ADIM ? DUZLUKLER : YERDEKI) {
     if (d.ust < 0.1 || (sigar && p.y > d.ust - ADIM)) continue
     if (d.r) {
       const dx = p.x - d.x, dz = p.z - d.z, u = Math.hypot(dx, dz) || 1e-3, m = d.dip! + r
@@ -71,8 +74,11 @@ export function mobilyadanCik(p: Nokta, r: number, sigar: boolean): void {
       if (u >= r) continue
       const g = (r - u) / (u || 1)
       p.x += Math.sign(p.x - d.x) * kx * g; p.z += Math.sign(p.z - d.z) * kz * g
-    } else if (ax < az) p.x += (p.x >= d.x ? 1 : -1) * ax
-    else p.z += (p.z >= d.z ? 1 : -1) * az
+      continue
+    }
+    // en kısa yoldan, ama arkasındaki duvara doğru değil: duvar geri iter, cisim mobilyanın içinde kalırdı
+    const sx = d.duvar?.[0] ? -d.duvar[0] : p.x >= d.x ? 1 : -1, sz = d.duvar?.[1] ? -d.duvar[1] : p.z >= d.z ? 1 : -1, tx = d.x + sx * (d.hx + r) - p.x, tz = d.z + sz * (d.hz + r) - p.z
+    if (Math.abs(tx) < Math.abs(tz)) p.x += tx; else p.z += tz
   }
 }
 /** Oda ve kapı duvarları. disari: rampaya ve kamyona çıkabilir (yalnız nakliyeci). */
@@ -97,7 +103,8 @@ export function esyaDuvari(p: Nokta, r: number): void {
   p.x = kis(p.x, SINIR.x0 + r, SINIR.x1 - r); p.z = kis(p.z, SINIR.z0 + r, SINIR.z1 - r)
   const [a, b, d] = ENGEL[1]!
   if (p.x > a - r && p.x < b + r && p.z < d + r) { const u = b + r - p.x, w = d + r - p.z; if (w < u) p.z = d + r; else p.x = b + r }
-  if (p.x > -0.86 && p.x < 1.76 && p.z < -2.94 + r) p.z = -2.94 + r
+  const sol = p.x + 0.86, sag = 1.76 - p.x, on = -2.94 + r - p.z // şöminenin yanındaki girintiden gelen yana, önünden gelen öne çıkar
+  if (sol > 0 && sag > 0 && on > 0) { const solaSigar = r < 0.2 && sol < sag; if (on <= (solaSigar ? sol : sag)) p.z += on; else p.x = solaSigar ? -0.86 : 1.76 } // soldaki girinti dardır
 }
 /** Bakışı kesen mobilya: [x, z, yarı en x, yarı en z, yükseklik] */
 export const PERDE: readonly (readonly [number, number, number, number, number])[] = [[-0.45, -1.8, 1.0, 0.16, 1.03], [3.76, -0.55, 0.25, 0.53, 0.84], [-0.55, 0.3, 0.55, 0.3, 0.3]]

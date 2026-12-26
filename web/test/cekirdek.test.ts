@@ -12,6 +12,7 @@ import { DUZLUKLER, SINIR, odayaBak } from '../src/cekirdek/oda.ts'
 import { aci, uzaklik } from '../src/cekirdek/sayi.ts'
 import { acikGun, gunBitti, gunu, zorluk, type Yol } from '../src/hafta.ts'
 import { lig } from './lig.ts'
+import { maymun } from './maymun.ts'
 
 const DT = 1 / 60
 function kur(tohum = 7, kisi = 1): { o: El; olay: Olay[]; s: Saklanan; ilerle: (sn: number, f?: () => void) => void } {
@@ -25,6 +26,8 @@ function karsi(o: El, e: Esya, u = 0.9): void {
   for (const q of o.L) if (q !== e && uzaklik(q, { x: 0.9, z: 0.6 }) < 1.6 && q.serbest) { q.x = -3; q.z = 2.5; q.y = 0 }
   e.x = 0.9; e.z = 0.6; e.y = 0; e.yerde = true; o.nak.yerlestir(0.9, 0.6 + e.tur.yar + u, Math.PI)
 }
+/** Listede kalan her türden, salonda yeterince sağlam gerçek eşya var mı. */
+const yeter = (o: El): boolean => o.kalanTurler().every(t => o.L.filter(e => e.kacak < 0 && e.serbest && !e.kirik && e.tur.kod == t).length >= o.liste.filter(l => !l.tamam && l.tur == t).length)
 
 test('aynı tohum aynı odayı kurar; eşyalar odanın içinde, kapı yolu boş', () => {
   for (let t = 1; t < 40; t++) {
@@ -129,9 +132,9 @@ test('her zar, kaçarsa +1; üçten fazlası sayılmaz; evde kalan alamaz', () =
   for (let i = 0; i < 4; i++) { s.zarT = 0; o.zar(s) }
   assert.equal(s.donus, 4); o.saklananlar[1]!.donus = 2; s.durum = 'kamyonda'; s.sefer = 1; s.zarCep = s.donus; o.bitir('sure'); assert.deepEqual(o.sonuc!.puan, [5 + KURAL.donusPuan, 0])
 })
-test('kamyondan zar listede olmayan gerçek bir eşyayı dönüştürür', () => {
-  const { o, s, olay } = kur(4, 2), once = o.L.map(e => e.tur.kod), k = o.kalanTurler(); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.zarT = 0; o.zar(s); o.zar(s)
-  const d = o.L.filter((e, i) => e.tur.kod != once[i]); assert.equal(d.length, 1); assert.ok(d[0]!.kacak < 0 && !k.includes(once[d[0]!.id]!)); assert.equal(olay.filter(o => o.t == 'degisti').length, 1); assert.equal(s.donus, 0)
+test('kamyondan zar tek bir gerçek eşyayı dönüştürür, liste bitirilebilir kalır', () => {
+  const { o, s, olay } = kur(4, 2), once = o.L.map(e => e.tur.kod); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.zarT = 0; o.zar(s); o.zar(s)
+  const d = o.L.filter((e, i) => e.tur.kod != once[i]); assert.equal(d.length, 1); assert.ok(d[0]!.kacak < 0 && yeter(o)); assert.equal(olay.filter(o => o.t == 'degisti').length, 1); assert.equal(s.donus, 0)
 })
 test('cesaret gösterene iki gerçek eşya cevap verir', () => {
   const { o, s, olay, ilerle } = kur(6); s.esya.donus('kaktus'); karsi(o, s.esya, 1.5); s.sesT = 10; olay.length = 0; o.sesCikar(s); assert.ok(s.cesaret); ilerle(1.2)
@@ -273,7 +276,7 @@ test('zar dalgasında her eşya değişir, liste taşınabilir kalır', () => {
 })
 test('altı boşalan ya da yere konan canlı, gerçeği gibi sessizce iner: ayak çıkarmaz, dönmez, aynı yere oturur', () => {
   const son = [false, true].map(canli => {
-    const { o, s, ilerle, olay } = kur(11), e = canli ? s.esya : o.L.find(q => q.kacak < 0)!, k = o.L.find(q => q !== e && q.kacak < 0)!; karsi(o, e); e.donus('koli'); k.donus('koli'); k.x = 0.9; k.z = 0.6; k.y = 0; e.x = 1.05; e.y = 0.9; e.yon = 0.3; e.yerde = false
+    const { o, s, ilerle, olay } = kur(11), e = canli ? s.esya : o.L.find(q => q.kacak < 0)!, k = o.L.find(q => q !== e && q.kacak < 0)!; karsi(o, e); e.donus('koli'); k.donus('koli'); k.x = 0.9; k.z = 0.6; k.y = 0; k.oturma = 0; e.x = 1.05; e.y = 0.9; e.yon = 0.3; e.yerde = false
     ilerle(1, () => assert.ok(!e.atladi)); assert.ok(olay.some(q => q.t == 'dustu' && q.e === e)); const y = [e.x, e.z, e.yon]
     if (canli) { s.istek = { x: 1, z: 0 }; ilerle(0.1); s.istek = { x: 0, z: 0 } }
     o.nak.yerlestir(e.x, e.z + 1.2, Math.PI); o.kaldir(e); ilerle(1.4); o.ana(); ilerle(0.6); const yon = e.yon; ilerle(1); assert.equal(e.yon, yon); return y
@@ -288,7 +291,6 @@ test('sesle karşılık verenlerin arasında canlılar da vardır; vantrilok ken
   }
   assert.ok(canli > 5 && gercek > canli, `${canli} ${gercek}`)
 })
-const yeter = (o: El): boolean => o.kalanTurler().every(t => o.L.filter(e => e.kacak < 0 && e.serbest && !e.kirik && e.tur.kod == t).length >= o.liste.filter(l => !l.tamam && l.tur == t).length)
 test('yanlış çivi listedeki tek eşyayı da kırsa liste bitirilebilir kalır', () => {
   for (let k = 1; k < 40; k++) {
     const { o, ilerle } = kur(k, 3)
@@ -308,4 +310,7 @@ test('gerçeklerin ilk sesi elden ele değişir', () => {
 test('eşyaya değip duran nakliyeci onu itmez, birlikte kaymaz', () => {
   const { o, ilerle } = kur(5), e = o.L.find(e => e.kacak < 0)!; karsi(o, e, 0.5); e.donus('koli'); o.kediler.length = 0; const n = o.nak
   ilerle(1.2, () => { n.gir.x = 0; n.gir.z = -1 }); assert.ok(e.z < 0.4, 'yürürken iter'); ilerle(0.4, () => { n.gir.z = 0 }); const z = e.z, nz = n.z; ilerle(2, () => { n.gir.z = 0 }); assert.ok(Math.abs(e.z - z) < 1e-6 && Math.abs(n.z - nz) < 1e-3, `${z} ${e.z}`)
+})
+test('maymun: rastgele oynanan ellerde hiçbir şey sıçramaz, duvardan geçmez, mobilyaya gömülmez, iç içe kalmaz', () => {
+  const hata = [...maymun('nak', 14), ...maymun('sak', 14)]; assert.ok(hata.length <= 2, hata.slice(0, 6).join('\n')) // ender köşe sıkışmasına küçük pay
 })

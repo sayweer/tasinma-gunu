@@ -10,6 +10,8 @@ export interface Yalpa { t: number; yon: number; A: number; k: number; ek: EkYal
 interface Yol { x0: number; y0: number; z0: number; a0: number; x: number; z: number; a: number; t: number; s: number }
 
 const YERLESME = 0.32, OTURMA = 0.3
+/** Tavan kirişlerinin altı. */
+const TAVAN = 3
 export class Esya {
   tur: Tur
   gor: string
@@ -93,12 +95,13 @@ export class Esya {
   /** Düşme, mobilya, duvar. Döner: bu karede yere çarpma hızı (0: çarpmadı). */
   fizik(dt: number, L: readonly Esya[]): number {
     const r = this.tur.yar * 0.86
-    if (this.kacak >= 0 || !this.yerde) { mobilyadanCik(this, r * (this.kucuk ? 0.8 : 1), this.kucuk); esyaDuvari(this, r) }
+    mobilyadanCik(this, r * (this.kucuk ? 0.8 : 1), this.kucuk); esyaDuvari(this, r)
     let h = zemin(this.x, this.z, this.y, this.kucuk)
     if (this.kucuk) for (const e of L) if (e !== this && e.serbest && e.tur.ustu && !e.kirik) { const u = e.y + e.tur.ustu; if (u > h && u <= this.y + 0.09 && uzaklik(e, this) < Math.min(e.tur.en, e.tur.derin) * 0.5) h = u }
     if (this.y > h + 1e-3 || this.vy > 0) {
       this.yerde = false; this.vy -= YER_CEKIMI * dt; this.y += this.vy * dt
-      if (this.y <= h) { const v = -this.vy; this.y = h; this.vy = 0; this.yerde = true; this.atladi = false; return v }
+      if (this.z < 3.3 && this.y + this.tur.h > TAVAN) { this.y = TAVAN - this.tur.h; this.vy = Math.min(0, this.vy) }
+      if (this.y <= h) { const v = -this.vy; this.y = h; this.vy = 0; this.yerde = true; this.atladi = false; this.oturma = OTURMA; return v }
       return 0
     }
     this.y = h; this.vy = 0; this.yerde = true; this.atladi = false
