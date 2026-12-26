@@ -1,13 +1,9 @@
 // node cek.mjs on-ek "?denetim&rol=sak" en boy dpr adım... : gerçek zamanlı oynatıp ekran görüntüsü alır.
 // adım: sayı = saniye bekle, "foto" = görüntü, "tus:KeyW:1.2" = tuşu basılı tut, "dokun:x:y", "sur:x0:y0:x1:y1:sn", başka her şey = sayfada çalışan JS (dönen değer yazılır)
-import { spawn } from 'node:child_process'
 import fs from 'node:fs'
-import os from 'node:os'
-import path from 'node:path'
+import { chrome, uyu } from './tarayici.mjs'
 
-const [, , on, sorgu, en, boy, dpr, ...adimlar] = process.argv, port = 9300 + Math.floor(Math.random() * 600), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cek-'))
-const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' })
-const uyu = t => new Promise(r => setTimeout(r, t))
+const [, , on, sorgu, en, boy, dpr, ...adimlar] = process.argv, { c, port } = await chrome(['--autoplay-policy=no-user-gesture-required'])
 let ws
 for (let i = 0; i < 60 && !ws; i++) { try { ws = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type == 'page')?.webSocketDebuggerUrl } catch { await uyu(150) } }
 const s = new WebSocket(ws), bek = new Map(), gun = new Set()

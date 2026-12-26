@@ -1,7 +1,6 @@
 // node kare.mjs cikti.png "?k=yuksek&t=3" [en] [boy] [dpr] : başsız Chrome ile kare ve konsol
-import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
-const [,,cik,sorgu='',en=1280,boy=720,dpr=1]=process.argv, port=9300+Math.floor(Math.random()*600), dir=fs.mkdtempSync(path.join(os.tmpdir(),'kare-'))
-const c=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new',`--remote-debugging-port=${port}`,`--user-data-dir=${dir}`,'--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--no-first-run','about:blank'],{stdio:'ignore'}); const uyu=t=>new Promise(r=>setTimeout(r,t))
+import fs from 'node:fs'; import { chrome, uyu } from './tarayici.mjs'
+const [,,cik,sorgu='',en=1280,boy=720,dpr=1]=process.argv, {c,port}=await chrome()
 let ws; for(let i=0;i<60;i++){ try{ const l=await(await fetch(`http://127.0.0.1:${port}/json`)).json(); ws=l.find(x=>x.type=='page').webSocketDebuggerUrl; break }catch{ await uyu(150) } }
 const s=new WebSocket(ws); await new Promise(r=>s.onopen=r); let n=0; const b={}; const y=(m,p={})=>new Promise(r=>{b[++n]=r;s.send(JSON.stringify({id:n,method:m,params:p}))}); const gun=[]
 s.onmessage=e=>{const d=JSON.parse(e.data); if(d.id) b[d.id]?.(d.result||d.error); else if(d.method=='Runtime.consoleAPICalled'&&/error|warn/.test(d.params.type)) gun.push(d.params.type+': '+d.params.args.map(a=>a.value||a.description||'').join(' ').replace(/[\s\S]*?(ERROR:[^\n]*)[\s\S]*/,'$1').slice(0,260)); else if(d.method=='Runtime.exceptionThrown') gun.push('HATA '+(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text).slice(0,500)); else if(d.method=='Log.entryAdded'&&d.params.entry.level=='error') gun.push('LOG '+d.params.entry.text+' '+(d.params.entry.url||''))}

@@ -8,9 +8,16 @@ import path from 'node:path'
 export const uyu = t => new Promise(r => setTimeout(r, t))
 /** Boş kapıyı işletim sistemi verir: aynı anda çalışan sınamalar birbirinin sunucusuna bağlanmasın. */
 export const bosPort = () => new Promise(r => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)) }) })
+/** Başsız Chrome'u geçici profille açar; süreç nasıl biterse bitsin tarayıcıyı kapatır ve profili siler (yoksa her sınama ~50 MB bırakır). */
+export async function chrome(ek = []) {
+  const port = await bosPort(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tasinma-'))
+  const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--no-first-run', ...ek, 'about:blank'], { stdio: 'ignore' })
+  process.once('exit', () => { c.kill('SIGKILL'); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 60 }) } catch { /* sistem temizler */ } })
+  return { c, port }
+}
+for (const n of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(n, () => process.exit(1))
 export async function tarayici({ en = 700, boy = 400, dokunur = false, dpr = 1 } = {}) {
-  const port = await bosPort(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-'))
-  const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--no-first-run', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' })
+  const { c, port } = await chrome(['--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
   let ws
   for (let i = 0; i < 80 && !ws; i++) { try { ws = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type == 'page')?.webSocketDebuggerUrl } catch { await uyu(120) } }
   const s = new WebSocket(ws), bek = new Map(), hatalar = []
