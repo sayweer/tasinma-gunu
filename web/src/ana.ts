@@ -104,6 +104,7 @@ function acilis(): void {
   for (const s of el!.saklananlar) s.zarT = 0
   kam.gec('acilis', true); goster('hud', false); goster('sonuc', false); goster('album', false); goster('acilis', true)
   const n = kacti(); yaz('albumB', `Albüm ${n}/${TURLER.length}`)
+  if (kayit.el > 0) yaz('altY', `${kayit.rekor ? `Rekorun ${kayit.rekor} puan. ` : ''}Kapıda ${HUYLAR[kayit.gun % HUYLAR.length]!.ad} bekliyor.`)
   muzik(0.5)
 }
 function basla(r: Rol): void {
