@@ -1,0 +1,3 @@
+// node ikon.mjs : geliştirme sunucusundaki (5199) modellerden liste ikonlarını üretir -> public/v/ikon-*.webp
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'
+const c=execFileSync('node',['kare.mjs','/tmp/ikon-gecici.png','?kare&k=yuksek','400','300'],{env:{...process.env,DOSYA:'/tmp/ikon-gecici.json',JSF:'JSON.stringify(__o.resimCek())'}}).toString(); const d=JSON.parse(fs.readFileSync('/tmp/ikon-gecici.json','utf8')); for(const k in d) fs.writeFileSync(`public/v/ikon-${k}.webp`,Buffer.from(d[k].split(',')[1],'base64')); console.log(Object.keys(d).map(k=>k+' '+fs.statSync(`public/v/ikon-${k}.webp`).size).join(', '))

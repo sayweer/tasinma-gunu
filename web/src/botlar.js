@@ -13,19 +13,20 @@ export class BotNakliyeci{
     this.son.t+=dt; if(this.son.t>1){ if(Math.hypot(n.x-this.son.x,n.z-this.son.z)<.16){ this.kac=.55; this.kacY=R()<.5?1.4:-1.4 } this.son={x:n.x,z:n.z,t:0} } return Math.hypot(h.x-n.x,h.z-n.z)<yakin }
   adim(dt){ const o=this.o,n=this.n,s=o.sahte; this.t+=dt; n.gir.x=n.gir.z=0; n.bakis=null
     // gözü hep açık: kıpırdayan eşyayı görürse
-    if(!s.tasiyan&&!s.kamyonda&&gorur(n,s)&&(s.hiz||0)>.35){ this.gorme+=dt*(uz(n,s)<3?2.6:1.5); if(this.gorme>.5&&this.d!='avla'&&o.civi>0){ this.d='avla'; this.av=s; this.t=0; o.unlem('!') } else if(this.gorme>.15&&this.d!='avla') o.unlem('?') } else this.gorme=Math.max(0,this.gorme-dt*.35)
+    if(!s.tasiyan&&!s.kamyonda&&gorur(n,s)&&(s.hiz||0)>.35){ this.gorme+=dt*(uz(n,s)<3?2.6:1.5); if(this.gorme>.62-.07*o.zor&&this.d!='avla'&&o.civi>0){ this.d='avla'; this.av=s; this.t=0; o.unlem('!') } else if(this.gorme>.15&&this.d!='avla') o.unlem('?') } else this.gorme=Math.max(0,this.gorme-dt*.35)
     if(n.mesgul) return; if(this.bek>0){ this.bek-=dt; return }
     if(this.d=='avla'){ if(n.yuk){ n.yap(n.indir()); return } const m=uz(n,this.av); if(this.av.kamyonda||this.av.tasiyan||o.civi<1||this.t>7){ this.d='sec'; return } if(m<2.4&&Math.abs(aci(n.Y.yon,Math.atan2(this.av.x-n.x,this.av.z-n.z)))<.6){ o.civile(this.av); this.d='sec'; this.bek=.5 } else this.git(this.av,dt,.1,1.1); return }
     if(this.d=='sec'){ this.h=this.hedefSec(); if(!this.h){ this.bek=.5; return } this.d='git'; this.t=0; return }
     if(this.d=='git'){ const h=this.h; if(h.kamyonda||h.tasiyan||this.t>12){ this.d='sec'; return } if(this.bellek.has(h.id)){ const b=this.bellek.get(h.id); if(Math.hypot(b.x-h.x,b.z-h.z)>.5&&gorur(n,h)){ this.supheli.add(h.id); this.bellek.delete(h.id) } } this.git(h,dt); if(uz(n,h)-h.tanim.yar<.62){ this.d='kapi'; this.t=0; this.salla=null; this.kez=0; n.yap(n.kaldir(h)) } return }
-    if(this.d=='kapi'){ const e=n.yuk; if(!e){ this.d='sec'; return } if(this.salla==null) this.salla=this.supheli.has(e.id)?1:(o.sure>12&&R()<SALLA?1:0)
+    if(this.d=='geri'){ if(!n.yuk){ this.d='sec'; return } if(this.git({x:KAPI_X-.3,z:1.9},dt,.35)) n.yap(n.indir()); return }                       // kamyon kabul etmedi: eve geri koy
+    if(this.d=='kapi'){ const e=n.yuk; if(!e){ this.d='sec'; return } if(o.retT>0){ this.d='geri'; o.unlem('?'); return } if(this.salla==null) this.salla=this.supheli.has(e.id)?1:(o.sure>12&&R()<SALLA+.05*o.zor?1:0)
       if(this.salla&&this.t>1.05&&n.z<2.9){ this.salla=0; this.kez++; this.bakS=e.yalpa=null; o.salla(R()<.5?1:-1); this.d='tart'; return } if(this.git({x:KAPI_X,z:7.2},dt)){} if(!this.yazdi&&n.z>3.3){ this.yazdi=1; this.bellek.clear(); for(const q of o.L.filter(a=>!a.tasiyan&&!a.kamyonda).sort(()=>R()-.5).slice(0,5)) this.bellek.set(q.id,{x:q.x,z:q.z}) } return }
-    if(this.d=='tart'){ const e=n.yuk; if(!e){ this.d='sec'; return } const y=e.sonYalpa||{}; const pay=e.kirik?0:y.ek?.length?.80:y.A>.17?.30:.03; this.supheli.delete(e.id); if(R()<pay&&o.civi>0){ this.av=e; this.d='avla'; this.t=0; o.unlem('?'); n.yap(n.indir()); this.bek=.12 } else { if(pay>.3&&this.kez<2&&R()<.5) this.salla=1; this.d='kapi'; this.t=.4 } return }
+    if(this.d=='tart'){ const e=n.yuk; if(!e){ this.d='sec'; return } const y=e.sonYalpa||{}; const pay=e.kirik?0:y.ek?.length?.80:y.A>.17?.30:.03; this.supheli.delete(e.id); if(R()<pay&&o.civi>0){ this.av=e; this.d='avla'; this.t=0; o.unlem('?'); n.yap(n.indir()); this.bek=.12 } else { if(this.kez<2&&R()<(pay>.3?.5:.10*o.zor)) this.salla=1; this.d='kapi'; this.t=.4 } return }
     if(this.d=='don'){ this.yazdi=0; if(this.git({x:KAPI_X,z:2.3},dt,.4)||n.z<2.5){ this.d='sec'; this.bek=.25 } } }
   yuklendi(){ this.d='don'; this.t=0 } }
 export class BotSaklanan{
   constructor(o){ this.o=o; this.s=o.sahte; this.bek=2.5; this.h=null; this.t=0 }
-  sallandi(yon){ const g=.22+R()*.27; this.tepki={g,yon:R()<.08?yon:-yon} }
+  sallandi(yon){ const g=.24+R()*(.34-.04*this.o.zor); this.tepki={g,yon:R()<.10-.02*this.o.zor?yon:-yon} }
   adim(dt){ const o=this.o,s=this.s,n=o.nak; if(s.tasiyan){ this.h=null; if(this.tepki&&s.yalpa&&s.yalpa.t>=this.tepki.g){ o.dengele(this.tepki.yon); this.tepki=null } return } if(s.kamyonda) return
     const gor=gorur(n,s), uzak=disarida(n.z)&&n.z>4.4, yakin=uz(n,s)<2.2; if(gor||yakin&&!uzak){ s.yuru(0,0,dt); this.bek=Math.max(this.bek,.35); return } this.bek-=dt; if(this.bek>0){ s.yuru(0,0,dt); return }
     if(!this.h){ const k=[...o.kalanTurler()]; if(!k.includes(s.tur)&&k.length||R()<.16){ if(k.length){ o.kilik(k[Math.floor(R()*k.length)]); this.bek=1.2+R(); return } } if(!uzak&&R()<.55){ this.bek=.8+R(); return }

@@ -1,6 +1,7 @@
 // Bütün sesler kodla üretilir; dosya inmez. İlk dokunuşta açılır.
 let c=null,ana=null,gur=null; export let acik=true
-export function sesAc(){ if(!c){ try{ c=new (window.AudioContext||window.webkitAudioContext)(); ana=c.createGain(); ana.gain.value=.55; const s=c.createDynamicsCompressor(); ana.connect(s).connect(c.destination); gur=c.createBuffer(1,c.sampleRate,c.sampleRate); const d=gur.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1 }catch{ return } } if(c.state=='suspended') c.resume() }
+export function sesAc(){ if(!c){ try{ c=new (window.AudioContext||window.webkitAudioContext)(); ana=c.createGain(); ana.gain.value=.55; const s=c.createDynamicsCompressor(); ana.connect(s).connect(c.destination); gur=c.createBuffer(1,c.sampleRate,c.sampleRate); const d=gur.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1 }catch{ return } } if(c.state!='running') c.resume().catch(()=>{}) }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&c&&c.state!='running') c.resume().catch(()=>{}) })
 export function sesDegis(){ acik=!acik; if(ana) ana.gain.value=acik?.55:0; return acik }
 const zarf=(g,t,a,p,s)=>{ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(p,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+s) }
 function ton(f0,f1,s,p=.2,tip='sine',ge=0){ if(!c||!acik) return; const t=c.currentTime+ge,o=c.createOscillator(),g=c.createGain(); o.type=tip; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+s); zarf(g,t,.006,p,s); o.connect(g).connect(ana); o.start(t); o.stop(t+s+.02) }

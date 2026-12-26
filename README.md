@@ -2,11 +2,15 @@
 
 Sen evdeki bir koltuksun. Nakliyeciler evi boşaltıyor; seni fark etmeden kamyona taşırlarsa kazanıyorsun.
 
-Şu an: tek odalık görüntü denemesi (oynanış yok). Durum ve sıradaki işler `PLAN.md` içinde.
+Şu an: tek odalık oynanabilir deneme. Yalnızken bota karşı iki rol, ya da linkle iki cihaz. Durum ve sıradaki işler `PLAN.md` içinde.
+
+Tuşlar: WASD/oklar yürü · Boşluk kaldır/indir · Q/E salla · F çivile · 1-2-3 kılık değiştir · kucaktayken A/D denge. Telefonda ekrandaki düğmeler ve kaydırma.
+
+`pnpm dev` yalnız geliştirme içindir; iki cihaz modu `pnpm oyna` ister.
 
 ## Çalıştırma
 ```sh
-cd web && pnpm install && pnpm dev     # telefonda aynı Wi-Fi'dan, terminalde yazan Network adresi
+cd web && pnpm install && pnpm oyna    # derler, yerel ağda sunar; terminalde yazan "telefon" adresini aç (aynı Wi-Fi)
 ```
 
 ## Modelleri yeniden üretme (Blender 5.3, macOS)
