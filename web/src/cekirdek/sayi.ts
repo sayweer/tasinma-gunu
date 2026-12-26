@@ -33,3 +33,5 @@ export function karistir<T>(l: readonly T[], r: Rasgele): T[] {
   }
   return a
 }
+/** Bir sayıdan 0..1 arası karışık ama hep aynı değer. */
+export const kesir = (x: number): number => { const v = Math.sin(x) * 43758.5453; return v - Math.floor(v) }

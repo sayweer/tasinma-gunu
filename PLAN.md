@@ -46,6 +46,8 @@ Geri sızma kararı, hep kalan ile hep geri sızanın ortalama puanı: acemi kay
 - `dedup()` aynı görünen malzemeleri birleştirir; yalnız accessor ve texture için aç.
 - Başsız Chrome'un kare/sn değeri büyük pencerede yanıltıcı; `?kare` ile `__olc()` kullan.
 - İnsan nakliyeci sahteyi duruşundan tanıyabiliyordu: gerçeklerin yönü odaya ±20°, sahtelerinki rastgele 116° sapıyordu (yaşandı). Duruş ya da diziliş değişince gerçek ve sahtenin yön, konum ve komşu dağılımlarını yan yana ölç.
+- **Canlı ile gerçek aynı yoldan geçmeli.** Ayrı koddan geçen her şey (düşme, yere konma, itilme, iç içe geçme, dönüşme tozu, karşılık verme sırası) canlıyı ele verdi. Yeni bir eşya davranışı eklerken `kacak >= 0` ya da `sahip(e)` ile ayrılan her dalı sor: nakliyeci bunu görür ya da duyar mı? `cekirdek.test.ts` sonundaki sınamalar bunu bekler.
+- Başka cihazdaki eşyayı hakem itince sıra numaralı onay beklenir (`ag.ts` itis); süreyle tahmin etmek eşyayı geri sektiriyordu.
 - Ses düzeyi göz kararı ayarlanınca dönüşme sesi ve zil müziğin altında kalmıştı (yaşandı). Yeni ses ekleyince `node test/ses.mjs` ile ölç.
 - Girişte süreyi olayın işlendiği anla değil `timeStamp` ile ölç: takılan sayfada kaydırma kaybolur.
 - Yakalanan eşya bir daha kaldırılabilirse "kaçtı" sayılır ve lig tablosu 30 puan şişer (yaşandı). Denge ayarından önce sayımın doğruluğuna bak.

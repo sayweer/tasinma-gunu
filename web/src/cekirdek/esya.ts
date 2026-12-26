@@ -1,13 +1,15 @@
 // Bir eşyanın oyundaki hâli. Saklanan da bir eşyadır; farkı yürüyebilmesi ve dönüşebilmesidir.
 import { BOY, TUR, type Tur } from './katalog.ts'
-import { DUZLUKLER, esyaDuvari, mobilyadanCik, odayaBak, yukseklik, zemin } from './oda.ts'
-import { aci, kis, sonum, uzaklik, yum } from './sayi.ts'
+import { DUZLUKLER, esyaDuvari, mobilyadanCik, odayaBak, TERS_PAYI, YON_SAPMA, yukseklik, zemin } from './oda.ts'
+import { aci, kesir, kis, sonum, uzaklik, yum } from './sayi.ts'
 
-const D = Math.PI / 180, YER_CEKIMI = 11.5
+export const YER_CEKIMI = 11.5
+const D = Math.PI / 180
 export interface EkYalpa { t: number; s: number; A: number; yon: number }
 export interface Yalpa { t: number; yon: number; A: number; k: number; ek: EkYalpa[] }
 interface Yol { x0: number; y0: number; z0: number; a0: number; x: number; z: number; a: number; t: number; s: number }
 
+const YERLESME = 0.32, OTURMA = 0.3
 export class Esya {
   tur: Tur
   gor: string
@@ -18,8 +20,15 @@ export class Esya {
   /** Yürüyüş evresi ve hoplama; görünüm okur. */
   faz = 0
   yuruyor = 0
-  /** Durduktan sonra kalan yerleşme dönüşü. */
+  /** Durduktan sonra kalan yerleşme dönüşü ve döneceği yön. */
   private yerles = 0
+  private yerYon = 0
+  /** Kendi isteğiyle havada: istemeden düşen canlı eşya gerçeğinden ayırt edilmez. */
+  atladi = false
+  /** Konduktan ya da dönüştükten sonra komşularının içinden sıyrılma süresi; gerçek eşyada da işler. */
+  oturma = 0
+  /** Gerçek de olsa şüpheli sallanan eşya; dönüşünce de gevşek kalır. */
+  gevsek = false
   A = 8 * D
   k = 3.5
   yalpa: Yalpa | null = null
@@ -51,9 +60,12 @@ export class Esya {
   donus(kod: string, gor?: string): void {
     this.tur = TUR[kod]!
     this.gor = gor ?? this.tur.gor[0]!
-    this.A = 8 * D * BOY[this.tur.boy].yalpa; this.k = 3.5
-    this.yerde = false
+    this.yalpaKur(); this.yerde = false; this.oturma = OTURMA
   }
+  yalpaKur(): void { this.A = 8 * D * BOY[this.tur.boy].yalpa * (this.gevsek ? 1.6 : 1); this.k = this.gevsek ? 2.3 : 3.5 }
+  /** Nakliyeci kavradı: yarım kalan hareketi bırakır, yere konunca sürdürmez. */
+  tutuldu(): void { this.tasiniyor = true; this.hiz = 0; this.yuruyor = 0; this.vy = 0; this.yerles = 0; this.atladi = false }
+  kondu(): void { this.yerde = false; this.oturma = OTURMA }
   /** Yürüyüş isteği (dünya yönünde, boyu 0..1). */
   yuru(ix: number, iz: number, dt: number): void {
     const b = Math.min(1, Math.hypot(ix, iz)), h = b < 0.06 ? 0 : b * BOY[this.tur.boy].hiz * (this.tur.huner == 'hizli' ? 1.5 : 1) * (this.yerde ? 1 : 0.74) // havada yavaşlar: masayı aşıp geçmesin
@@ -61,10 +73,13 @@ export class Esya {
     if (this.hiz < 0.05) {
       this.hiz = 0; this.yuruyor = Math.max(0, this.yuruyor - dt * 7)
       // Duran canlı eşya gerçekler gibi odaya döner: yürüdüğü yöne (duvara) bakıp kalması onu ele veriyordu.
-      if (this.yerles > 0) { this.yerles -= dt; const f = odayaBak(this.x, this.z), s = aci(f, this.yon); if (Math.abs(s) > 0.5) this.yon += aci(this.yon, f + Math.sign(s) * 0.42) * sonum(15, dt) }
+      if (this.yerles > 0) {
+        if (this.yerles == YERLESME) { const u = kesir(this.x * 12.9 + this.z * 78.2), v = kesir(this.x * 41.3 - this.z * 23.7); this.yerYon = v < TERS_PAYI ? this.yon : odayaBak(this.x, this.z) + (u - 0.5) * YON_SAPMA }
+        this.yerles -= dt; this.yon += aci(this.yon, this.yerYon) * sonum(15, dt)
+      }
       return
     }
-    this.yerles = 0.32
+    this.yerles = YERLESME
     if (b >= 0.06) this.yon += aci(this.yon, Math.atan2(ix, iz)) * sonum(8, dt)
     const u = b < 0.06 ? 0 : 1 / b
     this.x += ix * u * this.hiz * dt; this.z += iz * u * this.hiz * dt
@@ -72,7 +87,7 @@ export class Esya {
   }
   zipla(): boolean {
     if (!this.yerde || !this.serbest) return false
-    this.vy = BOY[this.tur.boy].zipla * (this.tur.huner == 'yayli' ? 1.27 : 1); this.yerde = false
+    this.vy = BOY[this.tur.boy].zipla * (this.tur.huner == 'yayli' ? 1.27 : 1); this.yerde = false; this.atladi = true
     return true
   }
   /** Düşme, mobilya, duvar. Döner: bu karede yere çarpma hızı (0: çarpmadı). */
@@ -83,10 +98,10 @@ export class Esya {
     if (this.kucuk) for (const e of L) if (e !== this && e.serbest && e.tur.ustu && !e.kirik) { const u = e.y + e.tur.ustu; if (u > h && u <= this.y + 0.09 && uzaklik(e, this) < Math.min(e.tur.en, e.tur.derin) * 0.5) h = u }
     if (this.y > h + 1e-3 || this.vy > 0) {
       this.yerde = false; this.vy -= YER_CEKIMI * dt; this.y += this.vy * dt
-      if (this.y <= h) { const v = -this.vy; this.y = h; this.vy = 0; this.yerde = true; return v }
+      if (this.y <= h) { const v = -this.vy; this.y = h; this.vy = 0; this.yerde = true; this.atladi = false; return v }
       return 0
     }
-    this.y = h; this.vy = 0; this.yerde = true
+    this.y = h; this.vy = 0; this.yerde = true; this.atladi = false
     return 0
   }
   /** Kamyona kayma ve yalpanın sönmesi. */

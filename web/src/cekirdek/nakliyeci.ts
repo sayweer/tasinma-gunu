@@ -50,7 +50,7 @@ export class Nakliyeci {
     const n = e.tur
     yield* this.don(Math.atan2(e.x - this.x, e.z - this.z), 0.5)
     if (!e.serbest) return
-    this.yuk = e; e.tasiniyor = true; e.hiz = 0; e.yuruyor = 0; e.vy = 0
+    this.yuk = e; e.tutuldu()
     const x0 = this.x, z0 = this.z, dx = Math.sin(this.yon), dz = Math.cos(this.yon), a0 = e.yon, ex = e.x, ey = e.y, ez = e.z, fark = aci(a0, this.yukYon(e)), egil = kis(1 - ey / 0.8, 0, 1)
     const p = { x: e.x - dx * n.il, y: 0, z: e.z - dz * n.il }
     mobilyadanCik(p, 0.25, false); duvardanCik(p, 0.25, true)

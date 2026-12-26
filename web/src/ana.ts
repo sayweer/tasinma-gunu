@@ -203,6 +203,8 @@ function bekletKopan(y: string): void { if (!kopuk) { kopuk = true; koptuT = 28 
 function lobiyeDon(y: string): void { const b = bag; bag = null; acilis(); bag = b; sonKur = null; hakem = null; goster('acilis', false); goster('kopuk', false); koptuT = 0; kopuk = false; goster('lobi', true); lobiCiz(); yaz('lobiY', y) }
 
 // ---------- olaylar ----------
+/** Bütün salon birden dönüşürken eşya başına toz: 30 eşya parçacık havuzuna sığmalı. */
+const DALGA_TOZ = 8
 function dinleyici(o: Olay): void {
   if (!el) return
   const demo = mod == 'acilis', n = el.nak
@@ -214,7 +216,8 @@ function dinleyici(o: Olay): void {
       break
     case 'indi': if (!demo) ses.indir(n); ef.toz(o.e, o.e.tur.yar, 8); if (benMi(o.e)) $('#ok').dataset.yon = ''; break
     case 'niyet': if (benMi(o.e)) $('#ok').dataset.yon = String(o.yon); break
-    case 'salla': if (!demo) ses.salla(n); if (benMi(o.e)) { titret([14, 30, 14]); $('#ok').dataset.yon = String(o.yon) } else if (rol == 'nak' && ders('yalpa')) ipucu('Her eşya biraz sallanır. FAZLADAN yalpalayan şüphelidir, bir daha salla!', 3.6); break
+    case 'salla': if (!demo) { ses.salla(n); if (o.e.gevsek) sonra(0.5, () => { if (n.yuk === o.e) ses.yalpa(n) }) } // gevşek gerçek de tıkırdar: tıkırtı tek başına kanıt değildir
+       if (benMi(o.e)) { titret([14, 30, 14]); $('#ok').dataset.yon = String(o.yon) } else if (rol == 'nak' && ders('yalpa')) ipucu('Her eşya biraz sallanır. FAZLADAN yalpalayan şüphelidir, bir daha salla!', 3.6); break
     case 'denge':
       if (!demo && o.nasil != 'iyi') ses.yalpa(n)
       if (o.s === ben) { $('#ok').dataset.yon = ''; ipucu(o.nasil == 'iyi' ? 'Kıpırdamadın, aferin!' : o.nasil == 'gec' ? 'Geç kaldın, yalpaladın' : 'Ters yöne kaydın!', 1.3); titret(o.nasil == 'iyi' ? 10 : 60) }
@@ -236,7 +239,7 @@ function dinleyici(o: Olay): void {
       break
     case 'donustu': {
       const g = gorunum.get(o.s.esya)!
-      ef.puf(o.s.esya); if (!demo) ses.puf(o.s.esya)
+      ef.puf(o.s.esya, o.neden == 'dalga' ? DALGA_TOZ : 30); if (!demo && o.neden != 'dalga') ses.puf(o.s.esya)
       g.donusGoster(o.s === ben ? 0.75 : 0.5)
       if (o.s === ben) { const e = o.s.esya; albumeYaz(e.tur.kod, 'gor'); titret([20, 30, 40]); const bitti = o.neden == 'bitti'; sonra(0.75, () => { if (mod == 'el') { afis(`${e.tur.ad} oldun!`, el!.acele?.tur == e.tur.kod ? `Müşteri SENİ istiyor! Şimdi taşınırsan +${KURAL.acelePuan}` : `${bitti ? 'Eski eşyanın sonuncusu gitti. ' : ''}${HUNER[e.tur.huner].soz}`, 1.9); ses.oturdu(); ef.puf(e) } }) }
       break
@@ -260,10 +263,10 @@ function dinleyici(o: Olay): void {
     case 'uyari': if (!demo && rol == 'nak') { ses.ret(); ipucu(o.yazi, 1.6) } break
     case 'unlem': ef.unlem(o.im, n); nakG.sup = o.im == '!' ? 1.8 : 1.1; if (!demo && o.im == '!' && rol != 'nak') ses.fark(); break
     case 'degisti':
-      ef.puf(o.e); if (!demo) ses.puf(o.e); gorunum.get(o.e)!.donusGoster(0.5)
+      ef.puf(o.e, o.dalga ? DALGA_TOZ : 30); if (!demo && !o.dalga) ses.puf(o.e); gorunum.get(o.e)!.donusGoster(0.5)
       if (o.s && !demo && rol != 'nak') ipucu(o.s === ben ? `Kamyondan salladın: ${o.e.tur.ad}!` : `${o.s.ad} kamyondan zar attı`, 1.6) // nakliyeciye söylenmez: neyin değiştiğini kendi fark etmeli
       break
-    case 'dalga': if (!demo) { if (o.kalan) { ipucu('Zar geliyor: 3 saniye!', 2); ses.tik() } else { kam.sars = 0.5; if (el.k.gun != 'zar') afis('Salon karıştı!', 'İlk yanlış çivi herkesi dönüştürdü.', 1.8) } } break
+    case 'dalga': if (!demo) { if (o.kalan) { ipucu('Zar geliyor: 3 saniye!', 2); ses.tik() } else { kam.sars = 0.5; ses.puf(null); if (el.k.gun != 'zar') afis('Salon karıştı!', 'İlk yanlış çivi herkesi dönüştürdü.', 1.8) } } break
     case 'geri': {
       ef.is(o.e); if (!demo) ses.baca(o.e); const g = gorunum.get(o.e)!; g.donusGoster(o.s === ben ? 0.75 : 0.5)
       if (o.s === ben) { bekle = []; albumeYaz(o.e.tur.kod, 'gor'); kam.yaw = o.e.yon + Math.PI; kam.gec('sak', true); sonra(0.75, () => { if (mod == 'el') { afis(`${o.e.tur.ad} oldun!`, `${HUNER[o.e.tur.huner].soz} Yakalanırsan hepsi yanar!`, 2.6); ses.oturdu() } }) } else if (!demo && rol != 'nak') ipucu(`${o.s.ad} bacadan geri döndü`, 1.8)
@@ -343,7 +346,7 @@ function kapanisAdim(): void {
     else if (q.adim < 3) {
       const u = yum(0.6, 1.15, w), v = Math.min(1, (w - 0.6) / 0.55)
       if (q.adim == 1) { q.adim = 2; ses.zipla(null) }
-      e.x = q.x + (q.hx - q.x) * u; e.z = q.z + (6.85 - q.z) * u; e.y = yukseklik(e.z) + 4 * v * (1 - v) * 0.8; e.yon = q.yon + aci(q.yon, Math.PI + (q.hx + 0.1) * -0.3) * u; e.yerde = v >= 1
+      e.x = q.x + (q.hx - q.x) * u; e.z = q.z + (6.85 - q.z) * u; e.y = yukseklik(e.z) + 4 * v * (1 - v) * 0.8; e.yon = q.yon + aci(q.yon, Math.PI + (q.hx + 0.1) * -0.3) * u; e.yerde = v >= 1; e.atladi = !e.yerde
       if (v >= 1) { q.adim = 3; ses.indir(null); ef.toz(e, e.tur.yar, 10); ef.konfeti(e.x, e.y + e.tur.h, e.z, 46); kam.sars = 0.6; nakG.poz = 'uzgun'; nakG.bakis = null; ef.isim(q.s.ad, q.s === ben ? '#f3b822' : '#fff3dc', () => bakilan.clone().set(e.x, e.y + e.tur.h + 0.22, e.z)); titret(30) }
     } else { q.g.dans = Math.min(1, q.g.dans + dt * 4); e.faz += dt * 11 }
   }
@@ -490,7 +493,7 @@ function adim(): void {
   for (const g of gorunum.values()) if (g !== yuk) g.el = null
   nakG.ciz(dt, yuk)
   lamba.ciz(dt, n, G.bas.egim, gece[0]! > 0)
-  const gozleyen = mod == 'el' && rol == 'nak'
+  const gozleyen = mod == 'el' && (rol == 'nak' || !ben) // elde olmayan izleyici de nakliyeci kadar görür: ikinci cihaz hile aracı olmasın
   for (const [e, q] of gorunum) {
     let c = 0
     if (e.kacak >= 0) {
@@ -500,7 +503,7 @@ function adim(): void {
       else if (s.durum == 'kucakta') c = s === ben ? 0 : 0
       else if (s.durum == 'kamyonda') c = s === ben ? 1 : 0
       else if (gozleyen && e.kurum > 0) c = 0
-      else if (gozleyen) c = (e.yuruyor > 0.15 && (e.tur.huner != 'sinsi' || q.yolT > 0.9)) || !e.yerde || (gece[0]! > 0 && el.evre == 'tasi' && Math.sin(el.zaman * 0.8 + e.kacak * 2.3) > 0.62 && !gorur(n, e, el.L)) ? 1 : 0 // karanlıkta lambanın dışındaki gözler arada parlar
+      else if (gozleyen) c = (e.yuruyor > 0.15 && (e.tur.huner != 'sinsi' || q.yolT > 0.9)) || e.atladi || (gece[0]! > 0 && el.evre == 'tasi' && Math.sin(el.zaman * 0.8 + e.kacak * 2.3) > 0.62 && !gorur(n, e, el.L)) ? 1 : 0 // karanlıkta lambanın dışındaki gözler arada parlar
       else c = el.evre == 'saklan' || e.yuruyor > 0.15 || !gorur(n, e, el.L) ? 1 : 0
       if (q.donuyor) c = 0
     }

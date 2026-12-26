@@ -1,11 +1,12 @@
 // Taşınma günü dağınıklığı: her elde eşyalar odaya yeniden, çakışmadan dağıtılır.
 import { TUR } from './katalog.ts'
-import { duvaraUzak, DUZLUKLER, SINIR, mobilyadanCik, esyaDuvari, odayaBak } from './oda.ts'
+import { duvaraUzak, DUZLUKLER, SINIR, mobilyadanCik, esyaDuvari, odayaBak, TERS_PAYI, YON_SAPMA } from './oda.ts'
 import { karistir, type Rasgele } from './sayi.ts'
 
 export interface Yer { tur: string; x: number; y: number; z: number; yon: number }
 /** Kapıdan odanın ortasına giden yol boş kalsın. */
-const yolda = (x: number, z: number, r: number): boolean => z > 0.95 - r && x > -0.72 - r && x < 0.52 + r && z > 1.0
+/** Kapıdan içeri açık bırakılan yol. */
+export const yolda = (x: number, z: number, r: number): boolean => z > 0.95 - r && x > -0.72 - r && x < 0.52 + r && z > 1.0
 
 export function diz(turler: readonly string[], r: Rasgele): Yer[] {
   const S: (Yer | null)[] = turler.map(() => null), kon: Yer[] = []
@@ -43,6 +44,6 @@ export function diz(turler: readonly string[], r: Rasgele): Yer[] {
 }
 /** Eşya duvara sırtını verir, odaya bakar. */
 function yuz(x: number, z: number, r: Rasgele): number {
-  const sapma = (r() - 0.5) * 0.5
-  return r() < 0.12 ? r() * Math.PI * 2 : odayaBak(x, z) + sapma // taşınma karmaşası: birkaçı ters durur, yönü tuhaf olan hemen sahte sayılmasın
+  const sapma = (r() - 0.5) * YON_SAPMA
+  return r() < TERS_PAYI ? r() * Math.PI * 2 : odayaBak(x, z) + sapma // taşınma karmaşası: birkaçı ters durur, yönü tuhaf olan hemen sahte sayılmasın
 }

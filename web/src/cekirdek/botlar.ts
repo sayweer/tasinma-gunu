@@ -1,4 +1,5 @@
 // Botlar yalnız bir insanın görüp duyabileceğini bilir: gizli kimliğe bakmazlar (bkz. gorur, sup).
+import { yolda } from './dizilis.ts'
 import type { El, Saklanan, SozAni } from './el.ts'
 import type { Esya } from './esya.ts'
 import { GOREVLER, type Gorev } from './gorevler.ts'
@@ -129,7 +130,7 @@ export class BotNakliyeci {
     // gözü hep açık: kıpırdayanı görür
     for (const e of o.L) {
       if (!e.serbest || e.kirik || e.donuk) continue
-      const kip = e.hiz > 0.35 || (e.kacak >= 0 && !e.yerde), g = this.gorme.get(e.id) ?? 0
+      const kip = e.hiz > 0.35 || e.atladi, g = this.gorme.get(e.id) ?? 0
       if (kip && gorur(n, e, o.L)) {
         const v = g + dt * (uzaklik(n, e) < 3 ? 2.4 : 1.35) * this.huy.dikkat * (e.kucuk ? 0.8 : 1.1) * (e.tur.huner == 'sinsi' ? 0.6 : 1) * (this.kedide(e) ? 0.35 : 1)
         this.gorme.set(e.id, v)
@@ -239,7 +240,7 @@ export class BotSaklanan {
       const q = d ? { x: d.x + (r() - 0.5) * d.hx * 1.3, y: d.ust, z: d.z + (r() - 0.5) * d.hz * 1.3 } : { x: SINIR.x0 + r() * 8, y: 0, z: SINIR.z0 + r() * 6.4 }
       if (!d) { mobilyadanCik(q, e.tur.yar, false); esyaDuvari(q, e.tur.yar) }
       const bos = Math.min(...o.L.filter(a => a !== e && a.serbest && Math.abs(a.y - q.y) < 0.3).map(a => uzaklik(a, q) - a.tur.yar - e.tur.yar), 1)
-      if (bos < 0.05 || (!d && Math.abs(q.x - KAPI_X) < 0.6 && q.z > 1.6)) continue
+      if (bos < 0.05 || (!d && yolda(q.x, q.z, e.tur.yar))) continue
       const v = Math.min(bos, 0.5) * 2 - (istenen ? 0.45 : 0.18) * Math.hypot(q.x - KAPI_X, q.z - 2.2) - 0.16 * uzaklik(q, e) + (gorev?.cek?.(o, q) ?? 0) * this.usta + (duvarci && !d ? 1.5 - 1.6 * Math.min(1.4, duvaraUzak(q)) : 0) + r() * 1.8
       if (v > p) { p = v; b = q }
     }

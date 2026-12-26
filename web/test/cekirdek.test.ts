@@ -255,10 +255,36 @@ test('müşterinin acele isteği: gerçeği götüren nakliyeci, kılığındaki
   const b = yeni(); b.s.esya.donus(b.o.acele!.tur); gotur(b, b.s.esya); assert.equal(b.s.durum, 'kamyonda'); assert.equal(puanla(b.s).find(q => q.ad == 'Acele')?.p, KURAL.acelePuan); b.o.bitir('sure'); assert.equal(b.o.sonuc!.acele, 0)
   const c = yeni(); c.ilerle(KURAL.acele + 0.2); assert.equal(c.o.acele, null); assert.ok(c.olay.some(e => e.t == 'acele' && e.nasil == 'bitti')); c.ilerle(KURAL.aceleAra + 0.2); assert.ok(c.o.acele, 'aradan sonra yenisi gelir')
 })
-test('duran canlı eşya gerçekler gibi odaya döner; duruş yönü sahteyi ele vermez', () => {
-  const { o, s, ilerle } = kur(8, 2), e = s.esya; for (const q of o.L) if (q !== e) q.x = 3.6
-  for (const [ix, iz] of [[-1, 0], [0, -1], [1, 0], [0.6, 0.8]] as const) {
-    e.x = 0.6; e.z = 1.4; e.y = 0; s.istek = { x: ix, z: iz }; ilerle(0.5); s.istek = { x: 0, z: 0 }; ilerle(0.6)
-    const sapma = Math.abs(aci(odayaBak(e.x, e.z), e.yon)); assert.ok(sapma < 0.55, `${ix},${iz}: ${sapma.toFixed(2)}`); const y = e.yon; ilerle(1); assert.equal(e.yon, y, 'yerleştikten sonra kıpırdamaz')
+// ---------- canlı eşya, kuralların dışında hiçbir ipucuyla gerçeğinden ayrılmamalı ----------
+test('duran canlı eşyanın yönü gerçeklerinki gibi dağılır ve yerleşince kıpırdamaz', () => {
+  const sapma = (e: Esya): number => Math.abs(aci(odayaBak(e.x, e.z), e.yon)), canli: number[] = [], gercek: number[] = []
+  for (let k = 0; k < 40; k++) {
+    const { o, s, ilerle } = kur(100 + k), e = s.esya; gercek.push(...o.L.filter(q => q !== e).map(sapma)); for (const q of o.L) if (q !== e) q.x = 3.6
+    for (let i = 0; i < 6; i++) { const y = k + i * 1.9; e.x = -1 + 0.4 * i; e.z = 1.5; e.y = 0; s.istek = { x: Math.sin(y), z: Math.cos(y) }; ilerle(0.4); s.istek = { x: 0, z: 0 }; ilerle(1.4); canli.push(sapma(e)); const y0 = e.yon; ilerle(0.3); assert.equal(e.yon, y0) }
   }
+  for (const [a, b] of [[0, 0.09], [0.09, 0.18], [0.18, 0.26], [0.26, 4]] as const) { const pay = (d: number[]): number => d.filter(x => x > a && x <= b).length / d.length; assert.ok(Math.abs(pay(canli) - pay(gercek)) < 0.09, `${a}-${b}: canlı ${pay(canli).toFixed(2)} gerçek ${pay(gercek).toFixed(2)}`) }
+})
+test('zar dalgasında her eşya değişir, liste taşınabilir kalır', () => {
+  for (let k = 1; k < 25; k++) {
+    const { o, ilerle, olay } = kur(k, 3); o.k.gun = 'zar'; const once = o.L.map(e => e.tur.kod); ilerle(KURAL.dalga + 0.1); assert.ok(olay.some(q => q.t == 'dalga' && q.kalan == 0))
+    o.L.forEach((e, i) => { if (e.serbest) assert.notEqual(e.tur.kod, once[i], `el ${k}, eşya ${i}`) })
+    for (const t of o.kalanTurler()) assert.ok(o.L.filter(e => e.kacak < 0 && e.serbest && e.tur.kod == t).length >= o.liste.filter(l => !l.tamam && l.tur == t).length, `el ${k}: ${t} yetmiyor`)
+  }
+})
+test('altı boşalan ya da yere konan canlı, gerçeği gibi sessizce iner: ayak çıkarmaz, dönmez, aynı yere oturur', () => {
+  const son = [false, true].map(canli => {
+    const { o, s, ilerle, olay } = kur(11), e = canli ? s.esya : o.L.find(q => q.kacak < 0)!, k = o.L.find(q => q !== e && q.kacak < 0)!; karsi(o, e); e.donus('koli'); k.donus('koli'); k.x = 0.9; k.z = 0.6; k.y = 0; e.x = 1.05; e.y = 0.9; e.yon = 0.3; e.yerde = false
+    ilerle(1, () => assert.ok(!e.atladi)); assert.ok(olay.some(q => q.t == 'dustu' && q.e === e)); const y = [e.x, e.z, e.yon]
+    if (canli) { s.istek = { x: 1, z: 0 }; ilerle(0.1); s.istek = { x: 0, z: 0 } }
+    o.nak.yerlestir(e.x, e.z + 1.2, Math.PI); o.kaldir(e); ilerle(1.4); o.ana(); ilerle(0.6); const yon = e.yon; ilerle(1); assert.equal(e.yon, yon); return y
+  })
+  son[0]!.forEach((v, i) => assert.ok(Math.abs(v - son[1]![i]!) < 1e-6, `eksen ${i}: ${v} ${son[1]![i]}`))
+})
+test('sesle karşılık verenlerin arasında canlılar da vardır; vantrilok kendi ağzıyla konuşmaz', () => {
+  let canli = 0, gercek = 0
+  for (let k = 1; k < 40; k++) {
+    const { o, ilerle, olay } = kur(k, 4); for (const s of o.saklananlar) s.sesT = 1e6; ilerle(60)
+    for (const q of olay) if (q.t == 'ses') { if (q.e.kacak >= 0) canli++; else gercek++; assert.notEqual(q.e.tur.huner, 'yanki') }
+  }
+  assert.ok(canli > 5 && gercek > canli, `${canli} ${gercek}`)
 })

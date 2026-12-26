@@ -144,7 +144,7 @@ export class EsyaGorunum {
     const s = 1 + this.es, sy = Math.max(0.6, s), sx = 1 / Math.sqrt(sy)
 
     const boyut = e.kucuk ? 0.66 : e.tur.boy == 'orta' ? 0.98 : 1.32
-    const yuru = Math.max(e.yuruyor, this.dans, e.serbest && !e.yerde && e.kacak >= 0 ? 0.8 : 0), hedefA = goster * yuru
+    const yuru = Math.max(e.yuruyor, this.dans, e.serbest && e.atladi ? 0.8 : 0), hedefA = goster * yuru
     if (hedefA > 0.01 || goster > 0.01) this.canliKur()
     this.ayakA += (hedefA - this.ayakA) * sonum(hedefA > this.ayakA ? 22 : 16, dt); this.acik += (goster - this.acik) * sonum(goster > this.acik ? 14 : 24, dt)
     const f = e.faz, kalk = 0.135 * boyut * this.ayakA, sal = Math.sin(f) * 0.075 * this.ayakA * (e.tur.h > 1.2 ? 0.55 : 1)
