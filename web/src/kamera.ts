@@ -1,0 +1,155 @@
+// Kameralar: açılış, nakliyeci arkası, eşya arkası, kucakta, kamyon içi, yakalanma ve kapanış.
+import * as T from 'three'
+import type { El, Saklanan } from './cekirdek/el.ts'
+import { yalpaAci, type Esya } from './cekirdek/esya.ts'
+import { KAPI_X } from './cekirdek/oda.ts'
+import { aci, sonum, yum } from './cekirdek/sayi.ts'
+import { gir } from './arayuz.ts'
+import type { EsyaGorunum } from './gorunum/esya-gorunum.ts'
+import { K, R, disi, duvarOn } from './gorunum/dunya.js'
+
+export type Bakis = 'acilis' | 'hazirlik' | 'nak' | 'sak' | 'izle' | 'yakalandi' | 'kapanis'
+const V = (): T.Vector3 => new T.Vector3(), P = V(), H = V(), Q = V()
+const kelepce = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x))
+/** Kamerayı odanın duvarları içinde tutar. */
+const iceri = (p: T.Vector3): void => {
+  p.x = kelepce(p.x, -3.45, 3.45); p.z = kelepce(p.z, -2.9, 2.6)
+  if (p.x > -0.95 && p.x < 1.85) p.z = Math.max(-2.35, p.z)
+  if (p.x < -1.15) p.z = Math.max(-2.7, p.z)
+  p.y = Math.min(2.95, p.y)
+}
+const koridor = (p: T.Vector3, z: number): void => {
+  if (p.z < 3.75) { p.x = kelepce(p.x, KAPI_X - 0.55, KAPI_X + 0.55); p.y = Math.min(2.1, p.y); p.z = Math.max(-2.3, p.z) } else if (p.z > 6.2) { p.x = kelepce(p.x, -1.05, 0.85); p.z = Math.min(9.4, p.z); p.y = Math.min(3, p.y) } else p.x = kelepce(p.x, -2.2, 2)
+  void z
+}
+
+export class Kamera {
+  yaw = Math.PI
+  private yuk = 0
+  private p = V()
+  private h = V()
+  ilk = true
+  private serbest = 0
+  sars = 0
+  private kalk = 0
+  private poz = 1
+  private aciY: number | null = null
+  private kasada = false
+  private t = 0
+  bakis: Bakis = 'acilis'
+  gec(b: Bakis, ani = false): void { if (b != this.bakis) this.aciY = null; this.bakis = b; if (ani) this.ilk = true }
+  /** Kameranın baktığı yön: yürüyüş isteği buna göre döner. */
+  yon(): number { return Math.atan2(this.h.x - this.p.x, this.h.z - this.p.z) }
+  yer(): { x: number; z: number } { return this.p }
+  private kapali(el: El, haric: Esya | null): number {
+    let n = 0
+    const dx = H.x - P.x, dz = H.z - P.z, u = dx * dx + dz * dz || 1
+    for (const e of el.L) {
+      if (e === haric || !e.serbest || e.tur.h < 0.3) continue
+      const t = ((e.x - P.x) * dx + (e.z - P.z) * dz) / u
+      if (t < -0.12 || t > 0.86) continue
+      const k = Math.max(0, t), m = Math.hypot(P.x + dx * k - e.x, P.z + dz * k - e.z), y = P.y + (H.y - P.y) * k
+      if (m < e.tur.yar + 0.12 && y < e.y + e.tur.h + 0.12) n += 1 - k * 0.4
+    }
+    return n
+  }
+  /** Kamera ile hedef arasında kalan eşyayı saydamlaştırır. */
+  solma(L: Iterable<EsyaGorunum>, haric: Esya | null, dt: number): void {
+    const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'yakalandi', p = this.p, h = this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1
+    for (const g of L) {
+      const e = g.e; let hedef = 1
+      if (ac && e !== haric && e.serbest && e.tur.h > 0.25) {
+        const t = kelepce(((e.x - p.x) * dx + (e.z - p.z) * dz) / u, 0, 1), m = Math.hypot(p.x + dx * t - e.x, p.z + dz * t - e.z), y = p.y + (h.y - p.y) * t
+        if (t < 0.8 && m < e.tur.yar + 0.16 && y < e.y + e.tur.h + 0.1 && y > e.y - 0.1) hedef = t < 0.3 ? 0.08 : 0.3
+      }
+      g.solma += (hedef - g.solma) * sonum(12, dt); if (g.solma > 0.985) g.solma = 1
+    }
+  }
+  /** Sırtı duvara gelen kamera açık tarafa döner ve kısalan mesafeyi yükselerek kapatır. */
+  private ferahla(x: number, z: number, d: number, h0: number, dt: number): void {
+    const yt = Math.hypot(P.x - x, P.z - z)
+    if (this.serbest <= 0 && yt < d * 0.72) {
+      const a = (y: number): number => { Q.set(x - Math.sin(y) * d, 1, z - Math.cos(y) * d); iceri(Q); return Math.hypot(Q.x - x, Q.z - z) }
+      this.yaw += (a(this.yaw + 0.5) > a(this.yaw - 0.5) ? 1 : -1) * 1.5 * dt * (1 - yt / d)
+    }
+    P.y = Math.min(2.95, Math.max(P.y, h0 + Math.sqrt(Math.max(0, d * d - yt * yt)) * 0.8))
+  }
+  private arka(x: number, y: number, z: number, d: number, el: number, sg: number): void {
+    const s = Math.sin(this.yaw), c = Math.cos(this.yaw)
+    P.set(x - s * d * Math.cos(el) + c * sg, y + d * Math.sin(el), z - c * d * Math.cos(el) - s * sg)
+  }
+  /** Sonuç yazısı alttayken sahne yukarı kayar. */
+  sonucta = false
+  adim(dt: number, el: El | null, ben: Saklanan | null, son: number): void {
+    const o = innerWidth / innerHeight, dik = o < 1, n = el?.nak ?? null
+    this.t += dt
+    let f = 50, hp = 6, hh = 9, rol = 0
+    if (gir.bakDX || gir.bakDY) {
+      if (this.bakis == 'sak' || this.bakis == 'izle' || (this.bakis == 'nak' && !n?.yuk)) { this.yaw -= gir.bakDX * 0.0062; this.yuk = kelepce(this.yuk + gir.bakDY * 0.004, -0.3, 0.6); this.serbest = 1.6 }
+      gir.bakDX = gir.bakDY = 0
+    }
+    this.serbest -= dt
+    let engelli = false
+    switch (this.bakis) {
+      case 'acilis': {
+        const d = dik ? 7.3 : Math.min(8.2, 6.1 * Math.max(1, 1.78 / o)), az = 0.10 + Math.sin(this.t * 0.11) * 0.05, e = dik ? 0.27 : 0.30
+        H.set(dik ? kelepce((n?.x ?? 0) * 0.75, -1.1, 1.3) : 0, dik ? 1 : 0.84, -0.35); P.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).multiplyScalar(d).add(H); f = dik ? 60 : 41; hp = dik ? 1.6 : 5; hh = dik ? 1.6 : 9
+        break
+      }
+      case 'hazirlik': { // nakliyeci kamyonun önünde bekler
+        const a = Math.sin(this.t * 0.35) * 0.12
+        P.set(-0.1 + Math.sin(a) * 2.6 + (dik ? 0 : -0.75), 1.75, 5.35 - Math.cos(a) * (dik ? 2.05 : 1.75)); H.set(-0.1 + (dik ? 0 : -0.42), dik ? 1.32 : 1.42, 5.5); f = dik ? 62 : 52; hp = 5
+        break
+      }
+      case 'yakalandi': {
+        const e = (ben ?? el!.saklananlar.find(s => s.durum == 'yakalandi') ?? el!.saklananlar[0]!).esya, x = (e.x + n!.x) / 2, z = (e.z + n!.z) / 2
+        H.set(x, 0.7 + e.y * 0.5, z)
+        if (this.aciY == null) {
+          const b = Math.atan2(e.x - n!.x, e.z - n!.z); let en = -9
+          for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; P.set(x + Math.sin(a) * 3.2, 1.65, z + Math.cos(a) * 3.2); iceri(P); const u = Math.hypot(P.x - x, P.z - z), q = Math.min(u, 2.9) * 1.2 - this.kapali(el!, e) * 3 - Math.abs(Math.abs(aci(b, a)) - 0.95) * 1.1; if (q > en) { en = q; this.aciY = a } }
+        }
+        P.set(x + Math.sin(this.aciY!) * 3.1, 1.65 + e.y * 0.4, z + Math.cos(this.aciY!) * 3.1); iceri(P); if (this.sonucta) H.y -= 0.62; f = dik ? 62 : 54; hp = 3; hh = 4
+        break
+      }
+      case 'kapanis': {
+        const u = yum(0.2, 2.6, son); P.set(0.55 - 0.35 * u, 2.25, 3.75 + 0.6 * u); H.set(-0.12, this.sonucta ? (dik ? 0.55 : 0.72) : 1.55, 7.7); f = dik ? 68 : this.sonucta ? 60 : 52; hp = son < 0.05 ? 999 : 4; hh = 4
+        break
+      }
+      case 'izle':
+      case 'nak': {
+        const m = n!, h = Math.abs(m.hiz), kc = m.yuk?.kucuk
+        if (this.serbest <= 0) this.yaw += aci(this.yaw, m.yon) * sonum(0.9 + 1.5 * Math.min(1, h), dt) * (m.yuk ? 1.15 : 1)
+        const d = (dik ? 4 : 3.6) * (kc ? 0.92 : 1), e = (dik ? 0.42 : 0.34) + this.yuk + this.kalk * 0.42, sg = dik ? 0 : 0.42, s = Math.sin(this.yaw), c = Math.cos(this.yaw)
+        H.set(m.x + s * 0.55 + c * sg, m.y + 1.08, m.z + c * 0.55 - s * sg); this.arka(m.x, m.y + 1.12, m.z, d, e, sg)
+        if (m.z < 3.3) { iceri(P); this.ferahla(m.x, m.z, d * 0.94, 0.95, dt) } else koridor(P, m.z)
+        f = dik ? 60 : 54; hp = 8; engelli = true
+        break
+      }
+      case 'sak': {
+        const e = ben!.esya, m = n!
+        if (e.kamyonda) { P.set(-0.1 + (e.x + 0.1) * 0.35, 2.62, 9.35); H.set(-0.1, 1.45, 4.6); f = dik ? 70 : 58; if (!this.kasada) { this.kasada = true; this.ilk = true } } else if (e.tasiniyor && m.kaldirma > 0.2) {
+          const a = m.yon, il = e.tur.il + (dik ? 1.5 : 1.15), yy = e.kucuk ? 0.12 : 0
+          P.set(m.x + Math.sin(a) * il + Math.cos(a) * 0.42, m.y + 1.78 + yy, m.z + Math.cos(a) * il - Math.sin(a) * 0.42); H.set(m.x + Math.sin(a) * 0.15, m.y + 1.26, m.z + Math.cos(a) * 0.15)
+          if (m.z < 2.2) iceri(P)
+          f = dik ? 64 : 56; rol = yalpaAci(e.yalpa) * 0.8; hp = 10; this.yaw = m.yon + Math.PI
+        } else {
+          const b = Math.max(0.28, Math.min(1.1, e.tur.h * 0.62)), y = e.y + b, d = (dik ? 3.4 : 2.7) + b * 0.9, k = 0.42 + this.yuk + this.kalk * 0.45
+          H.set(e.x, y + 0.08, e.z); this.arka(e.x, y, e.z, d, k, 0); iceri(P); this.ferahla(e.x, e.z, d, y, dt); f = dik ? 62 : 56; hp = 8; hh = 12; engelli = true
+        }
+        break
+      }
+    }
+    if (this.bakis != 'sak' || !ben?.esya.kamyonda) this.kasada = false
+    if (engelli && el) { const b = this.kapali(el, this.bakis == 'sak' ? ben!.esya : null) > 0.3 ? 1 : 0; this.kalk += (b - this.kalk) * sonum(b ? 4.5 : 1.1, dt) } else this.kalk = 0
+    const k = this.ilk ? 1 : sonum(hp, dt), k2 = this.ilk ? 1 : sonum(hh, dt)
+    this.ilk = false; this.p.lerp(P, k); this.h.lerp(H, k2); K.position.copy(this.p)
+    if (this.sars > 0) { this.sars = Math.max(0, this.sars - dt * 2.6); K.position.x += (Math.random() - 0.5) * 0.05 * this.sars; K.position.y += (Math.random() - 0.5) * 0.05 * this.sars }
+    K.lookAt(this.h); if (rol) K.rotateZ(rol)
+    if (Math.abs(K.fov - f) > 0.02) { K.fov += (f - K.fov) * k; K.updateProjectionMatrix() }
+    const acik = this.bakis == 'acilis'
+    duvarOn.visible = !acik; disi.visible = !acik
+    // kapıdan dışarı çıkınca göz kamaşması
+    const nz = n?.z ?? 0, dz = acik ? 0 : yum(2.6, 4.6, this.bakis == 'kapanis' || this.bakis == 'hazirlik' ? 4.4 : this.bakis == 'nak' || this.bakis == 'izle' ? nz : K.position.z + 0.6) * (1 - 0.55 * yum(6.2, 7.4, this.bakis == 'nak' || this.bakis == 'izle' ? nz : 0))
+    this.poz += (1 - 0.46 * dz - this.poz) * sonum(3.2, dt); R.toneMappingExposure = this.poz
+  }
+}

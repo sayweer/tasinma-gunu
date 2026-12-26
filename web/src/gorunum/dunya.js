@@ -6,6 +6,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { kutulu } from './malzeme.js'
 import { Yansima } from './yansima.js'
 import { Govde, Yuruyus } from './govde.js'
+import { TUR } from '../cekirdek/katalog.ts'
+import { SABITLER } from '../cekirdek/oda.ts'
 export const P=new URLSearchParams(location.search), $=s=>document.querySelector(s), tv=$('#c'), V=(x,y,z)=>new T.Vector3(x,y,z)
 export const R=new T.WebGLRenderer({canvas:tv,antialias:true,powerPreference:'high-performance',stencil:false}); window.__R=R
 export const gl=R.getContext(), ek=gl.getExtension('WEBGL_debug_renderer_info'), gpu=ek?gl.getParameter(ek.UNMASKED_RENDERER_WEBGL):''
@@ -17,16 +19,17 @@ export const S=new T.Scene(); S.background=new T.Color('#1d120b'); export const 
 const yon=new T.LoadingManager(); yon.onProgress=(_,a,b)=>{$('#cubuk i').style.transform=`scaleX(${a/b})`}; yon.onError=u=>{$('#hata').textContent='Bir dosya yüklenemedi: '+u.split('/').pop()+'. Sayfayı yenile.'}
 const gx=new GLTFLoader(yon).setMeshoptDecoder(MeshoptDecoder), tx=new T.TextureLoader(yon), taban='v/', glb=a=>gx.loadAsync(taban+a+'.glb').then(g=>g.scene)
 export const bekleyen=[], doku=(a,renkli,tekrar)=>{let c; bekleyen.push(new Promise(r=>c=r)); const t=tx.load(taban+a+'.webp',()=>{ const g=t.image; if(kal=='dusuk'&&g.width>=1024&&!/isik|zemin/.test(a)){ const k=document.createElement('canvas'); k.width=g.width>>1; k.height=g.height>>1; k.getContext('2d').drawImage(g,0,0,k.width,k.height); t.image=k; t.needsUpdate=true } c() },undefined,()=>c()); t.flipY=false; t.colorSpace=renkli?T.SRGBColorSpace:T.NoColorSpace; if(tekrar) t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=AY.an; return t}
-const TUY={kanepe:.30,berjer:.26,berjer2:.40}
+const TUY={kanepe:.30,berjer:.26,berjer2:.40,ayi:.34,sandalye:.12}, KUMAS=new Set(['kanepe','berjer','berjer2']), NORMALLI=new Set(['kanepe','berjer','berjer2','puf','top','pazar_arabasi'])
+const MODELLER=[...new Set([...Object.values(TUR).flatMap(t=>t.gor),...SABITLER.map(s=>s.model),'ayak','hali'])]
 export const yan=new Yansima(kal=='yuksek'?900:640); yan.acik=kal!='dusuk'&&P.get('yan')!='0'
 export const esya={}, golge={}, kor=new T.MeshBasicMaterial({color:new T.Color(3,.9,.2)})
 function esyaKur(ad,g){ const k=new T.Group(); k.name=ad; g.traverse(o=>{ if(!o.isMesh) return; o.castShadow=true; o.receiveShadow=true
     if(/^isikli/.test(o.material.name)){ o.material=new T.MeshBasicMaterial({color:new T.Color(1.9,1.35,.72)}); o.castShadow=false; return }
-    const orm=doku(ad+'-orm'), m=new T.MeshStandardMaterial({map:doku(ad+'-renk',true),roughnessMap:orm,metalnessMap:orm,aoMap:orm,roughness:1,metalness:1,envMapIntensity:1}); if(ad in TUY){ m.normalMap=doku(ad+'-nor'); m.normalScale.set(1,1) } o.material=kutulu(m,TUY[ad]||0,true,AY.nor&&TUY[ad]?{s:ad=='kanepe'?34:24,n:ad=='kanepe'?7:5,g:1}:null) })
-  k.add(g); let b=null; g.traverse(o=>{ if(o.userData&&o.userData.gw) b=o.userData }); if(b){ const z=new T.Mesh(new T.PlaneGeometry(b.gw,b.gh),new T.MeshBasicMaterial({color:'#1c0d05',alphaMap:doku(ad+'-golge'),transparent:true,opacity:.78,depthWrite:false})); z.material.alphaMap.flipY=true; z.rotation.x=-Math.PI/2; z.position.set(b.gx,.004,-b.gy); z.renderOrder=1; z.name='golge'; golge[ad]=z; k.add(z); k.userData.b=b } esya[ad]=k; k.visible=false; return k }                     // kalıp: sahneye kopyaları girer
+    const orm=doku(ad+'-orm'), m=new T.MeshStandardMaterial({map:doku(ad+'-renk',true),roughnessMap:orm,metalnessMap:orm,aoMap:orm,roughness:1,metalness:1,envMapIntensity:1}); if(NORMALLI.has(ad)&&AY.nor){ m.normalMap=doku(ad+'-nor'); m.normalScale.set(1,1) } o.material=kutulu(m,TUY[ad]||0,true,AY.nor&&KUMAS.has(ad)?{s:ad=='kanepe'?34:24,n:ad=='kanepe'?7:5,g:1}:null) })
+  k.add(g); let b=null; g.traverse(o=>{ if(o.userData&&o.userData.gw) b=o.userData }); if(b&&ad!='ayak'){ const z=new T.Mesh(new T.PlaneGeometry(b.gw,b.gh),new T.MeshBasicMaterial({color:'#1c0d05',alphaMap:doku(ad+'-golge'),transparent:true,opacity:.78,depthWrite:false})); z.material.alphaMap.flipY=true; z.rotation.x=-Math.PI/2; z.position.set(b.gx,.004,-b.gy); z.renderOrder=1; z.name='golge'; golge[ad]=z; k.add(z); k.userData.b=b } esya[ad]=k; k.visible=false; return k }                     // kalıp: sahneye kopyaları girer
 export let adam,G,Y
 export async function kur(){
-  const [ev,vk,ad,di,hdr,...es]=await Promise.all([glb('ev'),glb('vekil'),glb('nakliyeci'),glb('dis'),new HDRLoader(yon).loadAsync(taban+'oda.hdr'),...['kanepe','sehpa','saat','lambader','bitki','sifonyer','berjer','koli','berjer2','hali'].map(a=>glb(a).then(g=>[a,g]))])
+  const [ev,vk,ad,di,hdr,...es]=await Promise.all([glb('ev'),glb('vekil'),glb('nakliyeci'),glb('dis'),new HDRLoader(yon).loadAsync(taban+'oda.hdr'),...MODELLER.map(a=>glb(a).then(g=>[a,g]))])
   hdr.mapping=T.EquirectangularReflectionMapping; const pm=new T.PMREMGenerator(R); S.environment=pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose(); S.environmentIntensity=+(P.get('cev')||1)
   // ev: hazır ışık haritası + canlı güneş
   const zyf=kal=='dusuk', isik=doku(zyf?'ev-isik-d':'ev-isik',true); isik.channel=1; isik.anisotropy=1; let M=4; ev.traverse(o=>{ if(o.userData.isikM) M=zyf?o.userData.isikMD:o.userData.isikM }); const L={lightMap:isik,lightMapIntensity:Math.PI*M}

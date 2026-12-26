@@ -1,6 +1,6 @@
 // Nakliyecinin iskeleti: her kare sıfırdan, model uzayında hesaplanır (Y yukarı, önü +Z). Ayaklar yere çakılı, eller koltuğa kilitli.
 import * as T from 'three'
-import { yukseklik } from './tanim.js'
+import { yukseklik } from '../cekirdek/oda.ts'
 const v=()=>new T.Vector3(), V=(x,y,z)=>new T.Vector3(x,y,z), Q=()=>new T.Quaternion()
 const _a=v(),_b=v(),_c=v(),_m=new T.Matrix4(),_q=Q(),_q2=Q()
 export const yum=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}

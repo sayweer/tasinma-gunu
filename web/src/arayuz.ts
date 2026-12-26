@@ -1,0 +1,90 @@
+// Dokunmatik, fare ve klavye girişi + ekran yazıları. Oyun kuralı bilmez; yalnız niyet üretir.
+import { sesAc } from './ses.ts'
+
+export const $ = <E extends HTMLElement = HTMLElement>(s: string): E => document.querySelector<E>(s)!
+export const gir = { x: 0, z: 0, bakDX: 0, bakDY: 0 }
+export const dokunmatik = matchMedia('(pointer:coarse)').matches
+document.body.classList.toggle('dokunmatik', dokunmatik)
+type Is = (n?: number) => void
+const olay = new Map<string, Is>()
+export const uzerine = (ad: string, f: Is): void => { olay.set(ad, f) }
+const at = (ad: string, n?: number): void => olay.get(ad)?.(n)
+/** Kucaktayken bütün ekran denge alanıdır: kaydırma yönü sorulur. */
+export const ayar = { denge: false }
+
+const cub = $('#cubuk2'), topuz = $('#topuz'), tv = $('#c'), YR = 56
+interface Parmak { id: number; x: number; y: number; son: number; iz: [number, number, number][] }
+let sol: Parmak | null = null, sag: Parmak | null = null
+const parmak = (e: PointerEvent): Parmak => ({ id: e.pointerId, x: e.clientX, y: e.clientY, son: 0, iz: [[performance.now(), e.clientX, e.clientY]] })
+tv.addEventListener('pointerdown', e => {
+  sesAc(); tv.setPointerCapture(e.pointerId)
+  const solda = e.pointerType != 'mouse' && e.clientX < innerWidth * 0.5 && !ayar.denge
+  if (solda && !sol) { sol = parmak(e); cub.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;opacity:1`; topuz.style.transform = '' } else if (!sag) sag = parmak(e)
+})
+tv.addEventListener('pointermove', e => {
+  if (sol && e.pointerId == sol.id) {
+    let dx = e.clientX - sol.x, dy = e.clientY - sol.y
+    const u = Math.hypot(dx, dy)
+    if (u > YR) { sol.x += dx * (1 - YR / u); sol.y += dy * (1 - YR / u); dx *= YR / u; dy *= YR / u; cub.style.left = sol.x + 'px'; cub.style.top = sol.y + 'px' }
+    topuz.style.transform = `translate(${dx}px,${dy}px)`; gir.x = dx / YR; gir.z = dy / YR
+    if (ayar.denge) kayma(sol, e)
+  } else if (sag && e.pointerId == sag.id) { gir.bakDX += e.clientX - sag.x; gir.bakDY += e.clientY - sag.y; sag.x = e.clientX; sag.y = e.clientY; kayma(sag, e) }
+})
+/** Hızlı yatay kaydırma: sallama ya da denge. */
+function kayma(p: Parmak, e: PointerEvent): void {
+  const t = performance.now(); p.iz = p.iz.filter(a => t - a[0] < 170); p.iz.push([t, e.clientX, e.clientY])
+  const a = p.iz[0]!, dx = e.clientX - a[1], dy = e.clientY - a[2]
+  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5 && t - p.son > 260) { p.son = t; p.iz = []; at('kaydir', Math.sign(dx)) }
+}
+const birak = (e: PointerEvent): void => { if (sol && e.pointerId == sol.id) { sol = null; gir.x = gir.z = 0; cub.style.opacity = '0' } if (sag && e.pointerId == sag.id) sag = null }
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) tv.addEventListener(n, birak as EventListener)
+
+const tus: Record<string, boolean> = {}
+const YON: Record<string, string> = { KeyW: 'i', ArrowUp: 'i', KeyS: 'g', ArrowDown: 'g', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' }
+const TUS: Record<string, [string, number?]> = { Space: ['bosluk'], KeyQ: ['q', -1], KeyE: ['e', 1], KeyF: ['civi'], KeyR: ['zar'], Escape: ['cik'] }
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey) return
+  sesAc(); const h = YON[e.code]
+  if (h) { if (!tus[h] && (h == 'l' || h == 'r')) at('yon', h == 'r' ? 1 : -1); tus[h] = true; e.preventDefault() }
+  if (e.repeat) return
+  const t = TUS[e.code]
+  if (t) { if (e.code == 'Space') { if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur(); e.preventDefault() } at(t[0], t[1]) }
+})
+addEventListener('keyup', e => { const h = YON[e.code]; if (h) tus[h] = false })
+addEventListener('blur', () => { for (const k in tus) tus[k] = false; gir.x = gir.z = 0; sol = sag = null; cub.style.opacity = '0' })
+export function istek(): { x: number; z: number } {
+  let x = gir.x + (tus.r ? 1 : 0) - (tus.l ? 1 : 0), z = gir.z + (tus.g ? 1 : 0) - (tus.i ? 1 : 0)
+  const u = Math.hypot(x, z)
+  if (u > 1) { x /= u; z /= u }
+  return { x, z }
+}
+export const tusBirak = (): void => { for (const k in tus) tus[k] = false }
+for (const b of document.querySelectorAll<HTMLElement>('[data-is]')) {
+  const n = b.dataset.n == null ? undefined : +b.dataset.n
+  // oyun içi düğmeler dokunur dokunmaz, menü düğmeleri parmak kalkınca çalışır
+  const oyunIci = !!b.closest('.tus')
+  b.addEventListener(oyunIci ? 'pointerdown' : 'click', e => { if (oyunIci) e.preventDefault(); e.stopPropagation(); sesAc(); at(b.dataset.is!, n) })
+  if (oyunIci) b.addEventListener('keydown', e => { if (e.key == 'Enter') at(b.dataset.is!, n) })
+}
+for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, sesAc, { passive: true }) // iOS sesi parmak kalkınca açar
+
+// ---------- yazılar ----------
+export const yaz = (id: string, t: string | number): void => { const e = $('#' + id), s = String(t); if (e.textContent !== s) e.textContent = s }
+export const goster = (id: string, v: boolean): void => { $('#' + id).classList.toggle('yok', !v) }
+export const etkin = (id: string, v: boolean): void => { $('#' + id).toggleAttribute('data-kapali', !v) }
+let ipT = 0, afT = 0
+export function ipucu(t: string, s = 3): void { const e = $('#ipucu'); e.textContent = t; e.classList.add('gor'); clearTimeout(ipT); ipT = window.setTimeout(() => e.classList.remove('gor'), s * 1000) }
+export function afis(b: string, y = '', s = 1.8): void { yaz('afisB', b); yaz('afisY', y); $('#afis').classList.add('gor'); $('#ipucu').classList.remove('gor'); clearTimeout(afT); afT = window.setTimeout(() => $('#afis').classList.remove('gor'), s * 1000) }
+export const yaziSil = (): void => { $('#ipucu').classList.remove('gor'); $('#afis').classList.remove('gor') }
+export const ikon = (tur: string): string => `v/ikon-${tur}.webp`
+let listeSon = ''
+export function liste(L: { tur: string; tamam: boolean }[], ben: string | null): void {
+  const s = L.map(l => l.tur + +l.tamam).join() + ben
+  if (s == listeSon) return
+  listeSon = s; let b = ben
+  $('#liste').innerHTML = L.map(l => { const o = !l.tamam && l.tur == b; if (o) b = null; return `<span class="es${l.tamam ? ' ok' : ''}${o ? ' ben' : ''}"><img src="${ikon(l.tur)}" alt=""></span>` }).join('')
+}
+export function civiler(n: number, top: number): void { $('#civiler').innerHTML = Array.from({ length: top }, (_, i) => `<i class="${i < n ? '' : 'bos'}"></i>`).join('') }
+/** Düğme çevresindeki halka: u 0 boş, 1 dolu. */
+export function halka(id: string, u: number): void { $(`#${id} .d`).style.strokeDashoffset = String(240 * (1 - u)) }
+export const sureYaz = (s: number): string => { s = Math.ceil(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
