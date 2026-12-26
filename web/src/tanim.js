@@ -14,7 +14,9 @@ export const TUR={
 // yerleri değişmeyen büyükler: tür, x, z, açı
 export const SABIT=[['kanepe',-.45,-1.45,0],['sehpa',-.55,.30,0],['saat',3.70,-2.55,-28*D],['sifonyer',3.76,-.55,-90*D],['lambader',-1.95,-1.95,0]]
 export const YERLER=[[-2.85,.15,62*D],[2.25,-1.35,-35*D],[-2.75,2.25,125*D],[1.95,1.65,-150*D],[3.40,1.25,-95*D],[3.35,2.65,-135*D],[-3.35,-1.45,70*D],[1.05,2.72,178*D],[-1.45,2.70,165*D],[1.95,-2.35,-10*D],[1.55,.25,-90*D]]
-export const LISTE=['berjer','berjer','koli','koli','bitki']
+export const BUYUK=['lambader','saat','sehpa','sifonyer','kanepe']
+export const LISTE=()=>['berjer','koli','koli','bitki',BUYUK[Math.floor(Math.random()*5)]]         // her elde bir büyük eşya değişir
+export const EV=[['berjer',0],['berjer',1],['berjer',0],['koli',0],['koli',0],['koli',0],['bitki',0],['bitki',0]]
 export const SURE=100, CIVI=2, KAPI_X=-.10
 // kamyon içi yerler
 export const KASA=[[-.62,8.55],[.44,8.55],[-.60,7.65],[.42,7.65],[-.10,7.0],[-.1,8.0]]

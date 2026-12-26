@@ -1,6 +1,7 @@
 // Botlar yalnız bir insanın görebileceğini bilir: gizli kimliğe bakmazlar (bkz. gorur, bellek).
 import { aci } from './tasiyici.js'
 import { KAPI_X, YERLER, disarida } from './tanim.js'
+const SALLA=.72                                                                 // her eşyayı sallama olasılığı
 const R=Math.random, uz=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function gorur(n,e){ if(n.z>3.35&&e.z<3.3){ if(Math.abs(aci(n.Y.yon,Math.PI))>.9||Math.abs(e.x-KAPI_X)>.5+(3.3-e.z)*.45) return false } const f=Math.abs(aci(n.Y.yon,Math.atan2(e.x-n.x,e.z-n.z))); return f<(n.yuk?.95:1.08)&&uz(n,e)<9 }
 // engellerin yanından dolanan yön
@@ -17,9 +18,9 @@ export class BotNakliyeci{
     if(this.d=='avla'){ if(n.yuk){ n.yap(n.indir()); return } const m=uz(n,this.av); if(this.av.kamyonda||this.av.tasiyan||o.civi<1||this.t>7){ this.d='sec'; return } if(m<2.4&&Math.abs(aci(n.Y.yon,Math.atan2(this.av.x-n.x,this.av.z-n.z)))<.6){ o.civile(this.av); this.d='sec'; this.bek=.5 } else this.git(this.av,dt,.1,1.1); return }
     if(this.d=='sec'){ this.h=this.hedefSec(); if(!this.h){ this.bek=.5; return } this.d='git'; this.t=0; return }
     if(this.d=='git'){ const h=this.h; if(h.kamyonda||h.tasiyan||this.t>12){ this.d='sec'; return } if(this.bellek.has(h.id)){ const b=this.bellek.get(h.id); if(Math.hypot(b.x-h.x,b.z-h.z)>.5&&gorur(n,h)){ this.supheli.add(h.id); this.bellek.delete(h.id) } } this.git(h,dt); if(uz(n,h)-h.tanim.yar<.62){ this.d='kapi'; this.t=0; this.salla=null; this.kez=0; n.yap(n.kaldir(h)) } return }
-    if(this.d=='kapi'){ const e=n.yuk; if(!e){ this.d='sec'; return } if(this.salla==null) this.salla=this.supheli.has(e.id)?1:(o.sure>15&&R()<.34?1:0)
+    if(this.d=='kapi'){ const e=n.yuk; if(!e){ this.d='sec'; return } if(this.salla==null) this.salla=this.supheli.has(e.id)?1:(o.sure>12&&R()<SALLA?1:0)
       if(this.salla&&this.t>1.05&&n.z<2.9){ this.salla=0; this.kez++; this.bakS=e.yalpa=null; o.salla(R()<.5?1:-1); this.d='tart'; return } if(this.git({x:KAPI_X,z:7.2},dt)){} if(!this.yazdi&&n.z>3.3){ this.yazdi=1; this.bellek.clear(); for(const q of o.L.filter(a=>!a.tasiyan&&!a.kamyonda).sort(()=>R()-.5).slice(0,5)) this.bellek.set(q.id,{x:q.x,z:q.z}) } return }
-    if(this.d=='tart'){ const e=n.yuk; if(!e){ this.d='sec'; return } const y=e.sonYalpa||{}; const pay=e.kirik?0:y.ek?.72:y.A>.17?.34:.03; this.supheli.delete(e.id); if(R()<pay&&o.civi>0){ this.av=e; this.d='avla'; this.t=0; o.unlem('?'); n.yap(n.indir()); this.bek=.12 } else { if(pay>.3&&this.kez<2&&R()<.5) this.salla=1; this.d='kapi'; this.t=.4 } return }
+    if(this.d=='tart'){ const e=n.yuk; if(!e){ this.d='sec'; return } const y=e.sonYalpa||{}; const pay=e.kirik?0:y.ek?.length?.80:y.A>.17?.30:.03; this.supheli.delete(e.id); if(R()<pay&&o.civi>0){ this.av=e; this.d='avla'; this.t=0; o.unlem('?'); n.yap(n.indir()); this.bek=.12 } else { if(pay>.3&&this.kez<2&&R()<.5) this.salla=1; this.d='kapi'; this.t=.4 } return }
     if(this.d=='don'){ this.yazdi=0; if(this.git({x:KAPI_X,z:2.3},dt,.4)||n.z<2.5){ this.d='sec'; this.bek=.25 } } }
   yuklendi(){ this.d='don'; this.t=0 } }
 export class BotSaklanan{

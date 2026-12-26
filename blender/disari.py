@@ -47,7 +47,7 @@ def kamyon():
     return P
 def cephe(w,PIR):
     """Evin dış yüzü: yatay ahşap kaplama, saçak, fener, paspas, iki saksı."""
-    P=[]; s_=malzeme('cephe','#e9ddc3',.75); y=-3.50; a,b,t=KAP; pas=malzeme('paspas','#7d5a36',.95); sk=malzeme('saksi','#d98f63',.65); ye=malzeme('cali0','#5d8a3d',.9); ca=malzeme('catı','#7b4a36',.8)
+    P=[]; s_=malzeme('cephe','#f6e6cc',.75); y=-3.50; a,b,t=KAP; pas=malzeme('paspas','#7d5a36',.95); sk=malzeme('saksi','#d98f63',.65); ye=malzeme('cali0','#5d8a3d',.9); ca=malzeme('catı','#7b4a36',.8)
     for i in range(17):
         z=.10+i*.205
         for x0,x1 in(((-4.45,a-.16),(b+.16,4.45)) if z<t+.10 else ((-4.45,4.45),)): P.append(kutu_ag('kap',((x0+x1)/2,y+.006,z),((x1-x0)/2,.018,.108),s_,.006,1,(-4,0,0)))
@@ -59,7 +59,7 @@ def cephe(w,PIR):
         P.append(kutu_ag('fen',(X-s*.12,y-.08,1.95),(.055,.055,.10),malzeme('abajur','#ffdfa0',.8,isik=1.6),.01,1)); P.append(kutu_ag('fenu',(X-s*.12,y-.08,2.07),(.075,.075,.018),PIR,.008,1)); P.append(kutu_ag('fena',(X-s*.12,y-.08,1.835),(.065,.065,.014),PIR,.006,1))
     return P
 def dis_zemin():
-    P=[]; ci=malzeme('cimen','#86a855',.95); yo=malzeme('yol','#c9bda6',.9); br=malzeme('bordur','#ded4c0',.8); y1=-3.46
+    P=[]; ci=malzeme('cimen','#93a565',.95); yo=malzeme('yol','#c9bda6',.9); br=malzeme('bordur','#ded4c0',.8); y1=-3.46
     P.append(ag('cimen',[(-14,-16,-.03),(14,-16,-.03),(14,y1,-.03),(-14,y1,-.03)],[(0,1,2,3)],ci,True)); P.append(ag('yol',[(-1.7,-16,-.012),(1.5,-16,-.012),(1.5,y1,-.012),(-1.7,y1,-.012)],[(0,1,2,3)],yo,True))
     for s in(-1.72,1.52): P.append(kutu_ag('bordur',(s,-9.7,.0),(.05,6.2,.04),br,.012,1))
     rng=np.random.default_rng(9); ya=[malzeme('cali'+str(i),h,.9) for i,h in enumerate(('#5d8a3d','#6f9b48','#4f7a38'))]
