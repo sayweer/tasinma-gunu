@@ -1,6 +1,6 @@
 // Oyunu yerel ağda sunar ve iki telefonu eşler. node sunucu.mjs [port] ; oyun kuralı bilmez, yalnız mesaj taşır.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { WebSocketServer } from 'ws'
-const PORT=+(process.argv[2]||5198), KOK=path.join(import.meta.dirname,'dist'), TIP={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.glb':'model/gltf-binary','.hdr':'application/octet-stream','.svg':'image/svg+xml','.css':'text/css'}
+let PORT=+(process.argv[2]||5198); const  KOK=path.join(import.meta.dirname,'dist'), TIP={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.glb':'model/gltf-binary','.hdr':'application/octet-stream','.svg':'image/svg+xml','.css':'text/css'}
 const s=http.createServer((q,r)=>{ let p; try{ p=decodeURIComponent(new URL(q.url,'http://x').pathname) }catch{ r.writeHead(400).end(); return } if(p=='/adres'){ r.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify(adresler())); return } const f=path.join(KOK,p=='/'?'index.html':p); if(!f.startsWith(KOK+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){ r.writeHead(404).end('yok'); return } r.writeHead(200,{'content-type':TIP[path.extname(f)]||'application/octet-stream','content-length':fs.statSync(f).size,'cache-control':p.startsWith('/assets/')?'public,max-age=31536000,immutable':'no-cache','x-content-type-options':'nosniff'}); if(q.method=='HEAD') r.end(); else fs.createReadStream(f).pipe(r) })
 const adresler=()=>Object.entries(os.networkInterfaces()).sort(([a],[b])=>(/^en/.test(b)-/^en/.test(a))||a.localeCompare(b)).flatMap(([,l])=>l).filter(i=>i.family=='IPv4'&&!i.internal).map(i=>i.address)
 const odalar=new Map(), w=new WebSocketServer({server:s,path:'/es',maxPayload:16384})
@@ -8,4 +8,7 @@ const yolla=(c,m)=>{ if(c.readyState==1) c.send(JSON.stringify(m)) }
 w.on('connection',(c,q)=>{ const kod=(new URL(q.url,'http://x').searchParams.get('oda')||'').toUpperCase(); if(!/^[A-Z0-9]{4}$/.test(kod)){ c.close(4000,'kod'); return } const o=odalar.get(kod)||new Set(); if(o.size>=2){ yolla(c,{t:'dolu'}); c.close(4001,'dolu'); return } o.add(c); odalar.set(kod,o); c.canli=true; c.on('pong',()=>{c.canli=true}); yolla(c,{t:'girdin',kisi:o.size}); for(const d of o) if(d!==c) yolla(d,{t:'geldi'})
   c.on('message',m=>{ for(const d of o) if(d!==c&&d.readyState==1) d.send(m.toString()) }); c.on('close',()=>{ o.delete(c); for(const d of o) yolla(d,{t:'gitti'}); if(!o.size) odalar.delete(kod) }); c.on('error',()=>{}) })
 setInterval(()=>{ for(const c of w.clients){ if(!c.canli){ c.terminate(); continue } c.canli=false; c.ping() } },8000)
-s.listen(PORT,'0.0.0.0',()=>{ const a=adresler().map(i=>`http://${i}:${PORT}`); console.log('Oyun hazır:\n  bu bilgisayar  http://localhost:'+PORT+'\n'+a.map(x=>'  telefon        '+x).join('\n')) })
+w.on('error',()=>{})
+s.on('error',e=>{ if(e.code=='EADDRINUSE'&&!process.argv[2]&&PORT<5212){ PORT++; s.listen(PORT,'0.0.0.0') } else { console.error('Sunucu açılamadı:',e.message); process.exit(1) } })   // kapı doluysa sıradakini dener
+s.on('listening',()=>{ const a=adresler().map(i=>`http://${i}:${PORT}`); console.log('Oyun hazır:\n  bu bilgisayar  http://localhost:'+PORT+'\n'+a.map(x=>'  telefon        '+x).join('\n')) })
+s.listen(PORT,'0.0.0.0')
