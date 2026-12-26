@@ -24,6 +24,7 @@ export class KediGorunum {
   private golge: T.Mesh
   private t = Math.random() * 9
   private yon: number
+  private boyali: T.Material[] = []
   k: Kedi
   constructor(k: Kedi, renk: string | null) {
     this.k = k; this.yon = k.yon
@@ -31,10 +32,10 @@ export class KediGorunum {
     this.kuyruk = kopya('kedi_kuyruk'); this.kuyruk.position.set(0, 0.215, -0.17); this.govde.add(this.kuyruk)
     for (const [x, y, z] of BACAK) { const b = kopya('kedi_bacak'); b.position.set(x, y, z); this.bacak.push(b); this.kok.add(b) }
     this.golge = new T.Mesh(new T.PlaneGeometry(0.42, 0.7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: golgeDoku, transparent: true, depthWrite: false })); this.golge.position.y = 0.006; this.golge.renderOrder = 1
-    if (renk) this.kok.traverse(o => { const m = o as T.Mesh; if (m.isMesh && (m.material as T.MeshStandardMaterial).map) { const a = m.material as T.MeshStandardMaterial, y = a.clone(); y.onBeforeCompile = a.onBeforeCompile; y.customProgramCacheKey = a.customProgramCacheKey; y.color.set(renk); m.material = y } })
+    if (renk) this.kok.traverse(o => { const m = o as T.Mesh; if (m.isMesh && (m.material as T.MeshStandardMaterial).map) { const a = m.material as T.MeshStandardMaterial, y = a.clone(); y.onBeforeCompile = a.onBeforeCompile; y.customProgramCacheKey = a.customProgramCacheKey; y.color.set(renk); m.material = y; this.boyali.push(y) } })
     this.kok.add(this.govde, this.golge); S.add(this.kok); yan.gizle.push(this.golge)
   }
-  sil(): void { S.remove(this.kok); const i = yan.gizle.indexOf(this.golge); if (i >= 0) yan.gizle.splice(i, 1); (this.golge.material as T.Material).dispose(); this.golge.geometry.dispose() }
+  sil(): void { S.remove(this.kok); for (const m of this.boyali) m.dispose(); const i = yan.gizle.indexOf(this.golge); if (i >= 0) yan.gizle.splice(i, 1); (this.golge.material as T.Material).dispose(); this.golge.geometry.dispose() }
   ciz(dt: number, hedef: T.Vector3 | null): void {
     const k = this.k, f = k.faz, y = Math.min(1, k.hiz / 1.2), o = k.otur, hava = k.yerde ? 0 : 1
     this.t += dt; this.yon += aci(this.yon, k.yon) * sonum(22, dt)

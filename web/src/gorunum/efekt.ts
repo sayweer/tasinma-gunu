@@ -23,6 +23,7 @@ export class Efekt {
   private p: Zerre[] = Array.from({ length: N }, () => ({ o: 0, s: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, b: 0, c: TOZ, yc: 0, al: 1, zem: 0 }))
   private m: T.Points
   private hal: T.Mesh
+  private ben: T.Mesh
   private ok: T.Mesh
   private un: Record<string, { s: T.Sprite; t: number; t0: number }> = {}
   private iz: T.Mesh
@@ -35,14 +36,18 @@ export class Efekt {
   /** Konuşma balonu varken ünlem gizlenir. */
   unlemGoster = true
   halka: Esya | null = null
+  /** Oyuncunun kendi eşyası: ayağının altında ince halka; nakliyeci bakarken kızarır. Yalnız kendi ekranında görünür. */
+  benim: Esya | null = null
+  benimBakiliyor = false
   yonOk: { x: number; z: number } | null = null
   constructor() {
     const g = new T.BufferGeometry()
     for (const [a, n] of [['position', 3], ['renk', 3], ['bo', 2]] as const) g.setAttribute(a, new T.BufferAttribute(new Float32Array(N * n), n).setUsage(T.DynamicDrawUsage))
-    this.m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: 900 } }, vertexShader: 'attribute vec3 renk;attribute vec2 bo;uniform float h;varying vec3 c;varying float a;void main(){c=renk;a=bo.y;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=bo.x*h/max(.3,-m.z);}', fragmentShader: 'varying vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(c,a*smoothstep(.5,.36,r));\n#include <colorspace_fragment>\n}' }))
+    this.m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: 900 } }, vertexShader: 'attribute vec3 renk;attribute vec2 bo;uniform float h;varying vec3 c;varying float a;void main(){c=renk;a=bo.y;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=bo.x*h/max(.3,-m.z);}', fragmentShader: 'varying vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(c,a*(1.-smoothstep(.36,.5,r)));\n#include <colorspace_fragment>\n}' }))
     this.m.frustumCulled = false; this.m.renderOrder = 12
     const sari = new T.MeshBasicMaterial({ color: C('#ffcf4a').multiplyScalar(1.7), transparent: true, opacity: 0.95, depthWrite: false })
     this.hal = new T.Mesh(new T.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), sari); this.hal.renderOrder = 3
+    this.ben = new T.Mesh(new T.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false })); this.ben.renderOrder = 3; this.ben.visible = false; S.add(this.ben); yan.gizle.push(this.ben)
     const o = new T.Shape(); o.moveTo(0, 0.34); o.lineTo(0.24, 0.02); o.lineTo(0.09, 0.02); o.lineTo(0.09, -0.3); o.lineTo(-0.09, -0.3); o.lineTo(-0.09, 0.02); o.lineTo(-0.24, 0.02)
     this.ok = new T.Mesh(new T.ShapeGeometry(o).rotateX(-Math.PI / 2), sari); this.ok.renderOrder = 3
     this.iz = new T.Mesh(new T.CylinderGeometry(0.012, 0.004, 1, 6).rotateX(Math.PI / 2).translate(0, 0, 0.5), new T.MeshBasicMaterial({ color: C('#ffe9b0').multiplyScalar(3), transparent: true }))
@@ -70,7 +75,7 @@ export class Efekt {
     const m = new T.Mesh(CIVI_G, CIVI), b = new T.Mesh(CIVI_B, CIVI)
     b.position.y = 0.08; m.add(b); m.rotation.x = Math.PI / 2 - 0.25; m.position.set(0.02, y, z + 0.05); kok.add(m); this.civiler.push(m)
   }
-  temizle(): void { for (const p of this.p) p.o = 0; this.halka = null; this.yonOk = null; for (const k in this.un) { this.un[k]!.t = 0; this.un[k]!.s.visible = false } for (const e of this.etiket) { S.remove(e.s); const i = yan.gizle.indexOf(e.s); if (i >= 0) yan.gizle.splice(i, 1); (e.s.material as T.SpriteMaterial).map?.dispose(); e.s.material.dispose() } this.etiket = []; for (const c of this.civiler) c.removeFromParent(); this.civiler = []; for (const d of this.dalga) { d.t = 0; d.m.visible = false } }
+  temizle(): void { for (const p of this.p) p.o = 0; this.halka = null; this.benim = null; this.yonOk = null; for (const k in this.un) { this.un[k]!.t = 0; this.un[k]!.s.visible = false } for (const e of this.etiket) { S.remove(e.s); const i = yan.gizle.indexOf(e.s); if (i >= 0) yan.gizle.splice(i, 1); (e.s.material as T.SpriteMaterial).map?.dispose(); e.s.material.dispose() } this.etiket = []; for (const c of this.civiler) c.removeFromParent(); this.civiler = []; for (const d of this.dalga) { d.t = 0; d.m.visible = false } }
   adim(dt: number): void {
     this.t += dt
     const g = this.m.geometry, P = g.attributes.position as T.BufferAttribute, R = g.attributes.renk as T.BufferAttribute, B = g.attributes.bo as T.BufferAttribute
@@ -82,6 +87,8 @@ export class Efekt {
       const u = Math.max(0, p.o / p.s); P.setXYZ(i, p.x, p.y, p.z); R.setXYZ(i, p.c.r, p.c.g, p.c.b); B.setXY(i, p.b * (p.yc ? 1 : 1.5 - 0.5 * u), Math.min(1, u * 2) * p.al)
     })
     P.needsUpdate = R.needsUpdate = B.needsUpdate = true
+    const b = this.benim; this.ben.visible = !!b
+    if (b) { const s = b.tur.yar * 1.12 + 0.045, m = this.ben.material as T.MeshBasicMaterial; this.ben.position.set(b.x, b.y + 0.02, b.z); this.ben.scale.set(s, 1, s); m.color.set(this.benimBakiliyor ? '#e2452c' : '#f8c533'); m.opacity = this.benimBakiliyor ? 0.62 + 0.2 * Math.sin(this.t * 9) : 0.5 }
     const h = this.halka; this.hal.visible = !!h
     if (h) { const s = h.tur.yar * 1.16 + 0.03 + 0.03 * Math.sin(this.t * 5); this.hal.position.set(h.x, h.y + 0.022, h.z); this.hal.scale.set(s, 1, s) }
     const n = this.yonOk; this.ok.visible = !!n

@@ -1,6 +1,5 @@
 // Nakliyecinin kafa lambası: elektrik kesildiğinde görünen huzme ve parıltı. Aydınlatma malzeme.js'teki gece çarpanındadır.
 import * as T from 'three'
-import { kis } from '../cekirdek/sayi.ts'
 import { S, yan } from './dunya.js'
 import { gece } from './malzeme.js'
 
@@ -20,12 +19,12 @@ export class Lamba {
     parilti.material.defines = { PARLAK: '1.' }
     huzme.renderOrder = 10; this.kok.add(huzme, parilti); this.kok.visible = false; S.add(this.kok); yan.gizle.push(huzme)
   }
-  /** Lamba şapkanın önündedir; başın dönüşüyle birlikte bakar. */
-  ciz(dt: number, n: { x: number; y: number; z: number; yon: number; comel: number }, bas: { don: number; egim: number }, acik: boolean): void {
+  /** Lamba gövdenin baktığı yöne vurur: botun ve göz işaretinin kullandığı görüşle (gorus.ts) aynı koni. */
+  ciz(dt: number, n: { x: number; y: number; z: number; yon: number; comel: number }, egim: number, acik: boolean): void {
     this.kok.visible = acik
     if (!acik) return
     this.t += dt
-    const y = n.yon + kis(bas.don, -0.7, 0.7), e = -0.24 - bas.egim * 0.8, sn = Math.sin(y), cs = Math.cos(y)
+    const y = n.yon, e = -0.24 - egim * 0.8, sn = Math.sin(y), cs = Math.cos(y)
     this.yon.set(sn * Math.cos(e), Math.sin(e), cs * Math.cos(e))
     this.kok.position.set(n.x + sn * 0.2, n.y + 1.7 - n.comel * 0.45, n.z + cs * 0.2); this.kok.lookAt(this.kok.position.x + this.yon.x, this.kok.position.y + this.yon.y, this.kok.position.z + this.yon.z)
     gece.set([this.kok.position.x, this.kok.position.y, this.kok.position.z, this.yon.x, this.yon.y, this.yon.z, 0.82 + 0.1 * Math.sin(this.t * 7.3) + 0.08 * Math.sin(this.t * 13.7)], 1)
