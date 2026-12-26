@@ -10,7 +10,8 @@ export class BotNakliyeci{
   constructor(o){ this.o=o; this.n=o.nak; this.d='sec'; this.t=0; this.bellek=new Map(); this.supheli=new Set(); this.gorme=0; this.tik=0; this.son={x:0,z:0,t:0}; this.bek=1.6 }
   hedefSec(){ const o=this.o,k=o.kalanTurler(); const A=o.L.filter(e=>!e.kamyonda&&!e.tasiyan&&k.has(e.tur)).sort((a,b)=>uz(this.n,a)-uz(this.n,b)); return A.length?A[Math.min(A.length-1,R()<.62?0:1)]:null }
   git(h,dt,yakin=.12,hiz=1){ const n=this.n; let q=h; const ic=n.z<3.2,hic=h.z<3.2; if(ic!=hic||(!ic&&h.z>4)){ if(ic&&Math.abs(n.x-KAPI_X)>.22&&n.z<3.0) q={x:KAPI_X,z:2.55}; else if(!ic&&hic) q={x:KAPI_X,z:2.45}; else q={x:KAPI_X,z:h.z} } const y=yonel(n,q,this.o.L,.27,h.id!=null?h:null), acele=this.o.sure<15?1.2:1; const s=this.kac>0?(this.kac-=dt,this.kacY):1; n.gir.x=(y.x*(s==1?1:.4)+(s==1?0:y.z*s))*hiz*acele; n.gir.z=(y.z*(s==1?1:.4)-(s==1?0:y.x*s))*hiz*acele
-    this.son.t+=dt; if(this.son.t>1){ if(Math.hypot(n.x-this.son.x,n.z-this.son.z)<.16){ this.kac=.55; this.kacY=R()<.5?1.4:-1.4 } this.son={x:n.x,z:n.z,t:0} } return Math.hypot(h.x-n.x,h.z-n.z)<yakin }
+    this.son.t+=dt; if(this.son.t>1){ if(Math.hypot(n.x-this.son.x,n.z-this.son.z)<.16){ this.kacN=(this.kacN||0)+1; this.kac=.45+.35*Math.min(4,this.kacN); this.kacY=!this.kacY||this.kacN<=1?(R()<.5?1.4:-1.4):-this.kacY } else this.kacN=Math.max(0,(this.kacN||0)-.34)   // takılınca taraf değiştirerek, giderek uzun dolanır
+       this.son={x:n.x,z:n.z,t:0} } return Math.hypot(h.x-n.x,h.z-n.z)<yakin }
   adim(dt){ const o=this.o,n=this.n,s=o.sahte; this.t+=dt; n.gir.x=n.gir.z=0; n.bakis=null
     // gözü hep açık: kıpırdayan eşyayı görürse
     if(!s.tasiyan&&!s.kamyonda&&gorur(n,s)&&(s.hiz||0)>.35){ this.gorme+=dt*(uz(n,s)<3?2.6:1.5); if(this.gorme>.62-.07*o.zor&&this.d!='avla'&&o.civi>0){ this.d='avla'; this.av=s; o.avNeden='kipirdadi'; this.t=0; o.unlem('!') } else if(this.gorme>.15&&this.d!='avla') o.unlem('?') } else this.gorme=Math.max(0,this.gorme-dt*.35)
