@@ -37,6 +37,12 @@ try {
     // sayfayı yenileyen aynı yere döner
     const ben = await T[k].de('__o.ben?.no'); await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.ben!=null`, 9000); say('sayfayı yenileyen aynı eşyaya döndü', (await T[k].de('__o.ben.no')) == ben)
   }
+  if (process.env.YARIM) { // el ortasında giren izler; nakliyeci sayfayı yenilerse el iptal olur, oda dağılmaz
+    await T[0].de('__o.macBasla()'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); await T[0].bekle('__o.hakem!=null'); await T[0].de('__o.el.hazirlik=.5'); await uyu(1500)
+    const yeni = await tarayici({ en: 520, boy: 320 }); T.push(yeni); await yeni.ac(url + '&oda=' + kod); await yeni.bekle(`__o.mod=='el'&&__o.ben==null&&__o.kam.bakis=='izle'`, 9000); say('el ortasında giren izliyor', true)
+    await T[0].ac(url + '&oda=' + kod); await Promise.all(T.map(t => t.bekle(`__o.mod=='acilis'&&!document.querySelector('#lobi').classList.contains('yok')`, 14000))); say('nakliyeci yenileyince herkes lobiye döndü', (await T[1].de('__o.bag.kisiler.length')) == K + 1)
+    const kur = (await Promise.all(T.map(t => t.de('__o.bag.kurucu')))).indexOf(true); await T[kur].de('__o.macBasla()'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); say('yeni maç başladı', true)
+  }
   const H = T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)); say('konsol temiz', !H.length, H.slice(0, 3).join('\n'))
 } catch (e) { say('beklenmeyen', false, e.message); console.log(T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)).slice(0, 4).join('\n')) }
 for (const t of T) t.kapat()

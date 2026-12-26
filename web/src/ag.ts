@@ -3,12 +3,13 @@
 import { BotSaklanan } from './cekirdek/botlar.ts'
 import { El, type Durum, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
 import { carpis, type EkYalpa } from './cekirdek/esya.ts'
+import { oku, yazD } from './depo.ts'
 import { TUR, TURLER } from './cekirdek/katalog.ts'
 import { aci, sonum, uzaklik } from './cekirdek/sayi.ts'
 
 export interface Kisi { kim: string; ad: string; bagli: boolean }
 export type Mesaj =
-  | { t: 'el'; kur: Kurulum; no: number; puan: Record<string, number>; mac: number; toplam: number }
+  | { t: 'el'; kur: Kurulum; yapan: string[]; puan: Record<string, number>; mac: number }
   | { t: 'durum'; d: Goruntu }
   | { t: 'olay'; o: OlayM }
   | { t: 'h'; no: number; p: number[] }
@@ -20,7 +21,7 @@ type Gelen = { t: 'kisiler'; L: Kisi[] } | { t: 'dolu' } | { t: 'koptu' } | { t:
 const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789'
 export const kodUret = (): string => [...crypto.getRandomValues(new Uint8Array(4))].map(x => HARF[x % HARF.length]).join('')
 /** Bu sekmenin kimliği: sayfa yenilense de aynı yere dönülür. */
-export const KIM = ((): string => { let k = sessionStorage.getItem('tg:kim'); if (!k) { k = [...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, '0')).join(''); sessionStorage.setItem('tg:kim', k) } return k })()
+export const KIM = ((): string => { let k = oku('tg:kim', true); if (!k) { k = [...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, '0')).join(''); yazD('tg:kim', k, true) } return k })()
 
 export class Bag {
   kisiler: Kisi[] = []
@@ -74,14 +75,14 @@ export class Hakem {
   olay(o: Olay): void {
     const { t } = o, m: OlayM = { t }
     for (const [k, v] of Object.entries(o)) if (k != 'e' && k != 's' && k != 't') m[k] = v
-    if ('e' in o) { m.e = o.e.id; m.p = [y3(o.e.x), y3(o.e.y), y3(o.e.z), y3(o.e.yon)] }
+    if ('e' in o && o.e) { m.e = o.e.id; m.p = [y3(o.e.x), y3(o.e.y), y3(o.e.z), y3(o.e.yon)] }
     if ('s' in o && o.s) { m.s = o.s.no; if (t == 'donustu') m.g = [TURLER.indexOf(o.s.esya.tur.kod), o.s.esya.tur.gor.indexOf(o.s.esya.gor)]; if (t == 'denge') m.ek = o.s.esya.yalpa?.ek.at(-1) ?? null }
     if (t == 'indi') { const s = this.el.sahip((o as { e: Saklanan['esya'] }).e); if (s?.uzak) { this.hedef.delete(s.no); this.sus.set(s.no, 0.35) } }
     if (t == 'dustu' || t == 'uyari' || t == 'zipladi') return
     this.bag.yolla({ t: 'olay', o: m })
   }
   al(kim: string, m: Mesaj): void {
-    if (!('no' in m) || m.t == 'el') return
+    if (!('no' in m)) return
     const s = this.el.saklananlar[m.no]
     if (!s || s.kim != kim) return
     if (m.t == 'h') { if ((this.sus.get(m.no) ?? 0) <= 0 && m.p.length == 7 && m.p.every(Number.isFinite)) this.hedef.set(m.no, { p: m.p, t: 0 }) } else if (m.t == 'zar') this.el.zar(s)
@@ -118,7 +119,7 @@ export class Hakem {
       const var_ = this.bag.bagli(s.kim)
       if (!var_ && !s.bot) { s.uzak = null; new BotSaklanan(this.el, s, 0.5) } else if (var_ && s.bot) { s.bot = null; s.istek = { x: 0, z: 0 }; s.uzak = dt => this.yurut(s, dt) }
     }
-    this.son.clear(); this.gonder(true)
+    this.son.clear(); if (this.el.sonuc) this.bag.yolla({ t: 'olay', o: { t: 'son', sonuc: this.el.sonuc } }); else this.gonder(true)
   }
 }
 /** Uzaktan gelen yeri yumuşatarak uygular. p: x,y,z,yon,hiz,yuruyor,yerde */
@@ -137,6 +138,8 @@ export class UzakEl extends El {
   private dinle: (o: Olay) => void
   /** Hakemden son görüntüden beri geçen süre. */
   sessiz = 0
+  /** Sıradaki görüntüde kendi eşyasının yeri de hakemden alınır (ilk açılış ve yeniden bağlanma). */
+  esitle = true
   constructor(k: Kurulum, ol: (o: Olay) => void, bag: Bag) {
     super(k, ol); this.bag = bag; this.dinle = ol
   }
@@ -150,24 +153,26 @@ export class UzakEl extends El {
   private goruntu(g: Goruntu): void {
     if (this.evre == 'bitti') return
     this.g = g; this.sessiz = 0; this.hazirlik = g.h; this.sure = g.z; this.civi = g.c; this.yuklenen = g.y; g.l.forEach((v, i) => { this.liste[i]!.tamam = !!v })
-    if (EVRE[g.v] != 'bitti' && EVRE[g.v] != this.evre) { this.evre = EVRE[g.v]!; if (this.evre == 'tasi') this.nak.yerlestir(g.n[0]!, g.n[1]!, g.n[2]!) }
+    if (EVRE[g.v] == 'tasi') this.basladi(g.n[0]!, g.n[1]!, g.n[2]!)
     g.S.forEach((a, i) => {
       const s = this.saklananlar[i]!, e = s.esya, t = TURLER[a[1]!]!, gor = TUR[t]!.gor[a[2]!]!
       if (e.gor != gor) e.donus(t, gor)
-      s.durum = DURUM[a[0]!]!; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]
+      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]
     })
     const yuk = g.n[11]!, n = this.nak
     for (const a of g.E) {
       const e = this.L[a[0]!]!, f = a[5]!, s = this.sahip(e); e.tasiniyor = !!(f & 1); e.kamyonda = !!(f & 2); e.kirik = !!(f & 4); e.tutus = a[8]!; e.tasYon = a[9]!
-      if (s && s.kim == KIM && s.durum == 'serbest') continue
+      if (s && s.kim == KIM && s.durum == 'serbest') { if (this.esitle) { e.x = a[1]!; e.y = a[2]!; e.z = a[3]!; e.yon = a[4]! } continue }
       this.hed.set(e.id, [a[1]!, a[2]!, a[3]!, a[4]!, a[6]!, a[7]!, f & 8 ? 1 : 0])
     }
+    if (g.E.length == this.L.length) this.esitle = false
     if (n.yuk && n.yuk.id != yuk) { n.yuk.tasiniyor = false; n.yuk.yalpa = null; n.yuk = null }
     if (yuk >= 0) { n.yuk = this.L[yuk]!; n.yuk.tasiniyor = true }
   }
+  private basladi(x: number, z: number, yon: number): void { if (this.evre != 'saklan') return; this.evre = 'tasi'; this.nak.yerlestir(x, z, yon); this.dinle({ t: 'evre', evre: 'tasi' }) }
   private olayGeldi(m: OlayM): void {
     const e = m.e == null ? null : this.L[m.e]!, s = m.s == null ? null : this.saklananlar[m.s]!
-    if (m.t == 'evre') { if (m.evre == 'tasi' && this.evre == 'saklan') { this.evre = 'tasi'; this.nak.yerlestir(-0.1, 4.4, Math.PI) } else if (m.evre == 'bitti') return }
+    if (m.t == 'evre') { if (m.evre == 'tasi') this.basladi(-0.1, 4.4, Math.PI); return }
     if (m.t == 'son') { if (this.evre == 'bitti') return; this.evre = 'bitti'; this.sonuc = m.sonuc as Sonuc; for (const q of this.saklananlar) if (q.durum == 'serbest' || q.durum == 'kucakta') q.durum = 'evde'; this.dinle({ t: 'son', sonuc: this.sonuc }); return }
     if (m.t == 'salla' && e) { e.yalpa = { t: 0, yon: m.yon as number, A: e.A, k: e.k, ek: [] }; const q = this.sahip(e); if (q) { q.tepki = 'bekle'; q.bot?.sallandi(m.yon as number) } }
     if (m.t == 'niyet') this.nak.geril = 0.01
@@ -176,7 +181,7 @@ export class UzakEl extends El {
     if (e && m.t == 'indi') { const q = this.sahip(e); e.tasiniyor = false; e.yalpa = null; if (this.nak.yuk === e) this.nak.yuk = null; if (q) { q.durum = 'serbest'; q.tepki = 'yok' } if (m.p) { e.x = m.p[0]!; e.y = m.p[1]!; e.z = m.p[2]!; this.hed.delete(e.id) } }
     if (e && m.t == 'kalkti') { const q = this.sahip(e); if (q) q.durum = 'kucakta' }
     if (e && m.t == 'yuklendi') { e.kamyonda = true; const q = this.sahip(e); if (q) q.durum = 'kamyonda' }
-    if (e && m.t == 'civi' && m.isabet) { const q = this.sahip(e); if (q) q.durum = 'yakalandi' }
+    if (e && m.t == 'civi' && m.isabet) { const q = this.sahip(e); if (q) q.durum = 'yakalandi'; e.donuk = true }
     const { e: _e, s: _s, p: _p, g: _g, ek: _k, ...kalan } = m
     this.dinle({ ...kalan, ...(e ? { e } : {}), ...(s ? { s } : {}) } as unknown as Olay)
   }
@@ -208,7 +213,7 @@ export class UzakEl extends El {
       const h = this.hed.get(e.id)
       if (h) uygula(e, h, dt, this.sessiz > 0.6 && !s?.kim)
     }
-    if (n.yuk) { n.yuk.tutus = 1; n.yukuTasi() }
+    n.yukuTasi()
     if (!ben || this.evre == 'bitti') return
     ben.zarT = Math.max(0, ben.zarT - dt); if (this.evre == 'tasi' && ben.durum == 'serbest') ben.sesT -= dt
     const e = ben.esya
