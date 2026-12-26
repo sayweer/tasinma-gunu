@@ -433,7 +433,7 @@ function dongu(s: number): void {
 // ---------- denetim araçları (yalnız ?kare ve ?denetim) ----------
 function denetim(): void {
   const w = window as any, ilerle = (s: number): void => { for (let i = 0; i < Math.round(s * 60); i++) { dt = 1 / 60; adim() } }
-  w.__o = { resimCek, lobi, macBasla, sonrakiEl, get bag() { return bag }, get hakem() { return hakem }, get puan() { return puan }, basla, acilis, ilerle, elKur, T, K, S, R, kam, gorunum, nakG, ef, kayit, TUR, HUYLAR, gorur, BotNakliyeci, BotSaklanan, get el() { return el }, get ben() { return ben }, get mod() { return mod }, set hiz(v: number) { hizlan = v }, get hiz() { return hizlan } }
+  w.__o = { resimCek, ses, muzik, lobi, macBasla, sonrakiEl, get bag() { return bag }, get hakem() { return hakem }, get puan() { return puan }, basla, acilis, ilerle, elKur, T, K, S, R, kam, gorunum, nakG, ef, kayit, TUR, HUYLAR, gorur, BotNakliyeci, BotSaklanan, get el() { return el }, get ben() { return ben }, get mod() { return mod }, set hiz(v: number) { hizlan = v }, get hiz() { return hizlan } }
   w.__serit = (bas: number, ara: number, n: number, ko: number, ww: number, h: number, f?: (i: number) => void): string => {
     const c = document.createElement('canvas'); c.width = ko * ww; c.height = Math.ceil(n / ko) * h; const x = c.getContext('2d')!
     R.setPixelRatio(1); Object.defineProperty(window, 'innerWidth', { value: ww, configurable: true }); Object.defineProperty(window, 'innerHeight', { value: h, configurable: true }); boyut(); f?.(-1); ilerle(bas)

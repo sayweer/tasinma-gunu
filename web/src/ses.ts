@@ -3,6 +3,8 @@ import type { SesAdi } from './cekirdek/katalog.ts'
 import { kis } from './cekirdek/sayi.ts'
 import { oku, yazD } from './depo.ts'
 
+/** Ölçülerek seçildi: en gür ses (çivi) 0,9'u geçmez, eşyalar telefon hoparlöründe duyulur. */
+const ANA_SES = 0.98
 let c: AudioContext | null = null, ana: GainNode | null = null, gur: AudioBuffer | null = null, muzikK: GainNode | null = null
 export let acik = oku('tg:ses') != '0'
 const kulak = { x: 0, z: 0, yon: 0, icerde: true }
@@ -11,7 +13,7 @@ export interface Yer { x: number; z: number }
 export function sesAc(): void {
   if (!c) {
     try {
-      c = new AudioContext(); ana = c.createGain(); ana.gain.value = acik ? 0.55 : 0
+      c = new AudioContext(); ana = c.createGain(); ana.gain.value = acik ? ANA_SES : 0
       const s = c.createDynamicsCompressor(); ana.connect(s).connect(c.destination)
       muzikK = c.createGain(); muzikK.gain.value = 0.0; muzikK.connect(ana)
       gur = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = gur.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
@@ -20,7 +22,7 @@ export function sesAc(): void {
   if (c.state != 'running') c.resume().catch(() => {})
 }
 document.addEventListener('visibilitychange', () => { if (!c) return; if (document.hidden) c.suspend().catch(() => {}); else c.resume().catch(() => {}) })
-export function sesDegis(): boolean { acik = !acik; yazD('tg:ses', acik ? '1' : '0'); if (ana) ana.gain.value = acik ? 0.55 : 0; return acik }
+export function sesDegis(): boolean { acik = !acik; yazD('tg:ses', acik ? '1' : '0'); if (ana) ana.gain.value = acik ? ANA_SES : 0; return acik }
 export function dinle(x: number, z: number, yon: number): void { kulak.x = x; kulak.z = z; kulak.yon = yon; kulak.icerde = z < 3.4 }
 
 /** Sesin gideceği düğüm: yer verilirse uzaklık, yön ve duvar boğukluğu eklenir. */
@@ -79,7 +81,7 @@ export const ses = {
   dustu: (yer: Yer | null, hiz: number): void => { const k = cikis(yer), p = Math.min(0.34, hiz * 0.06); ton(150, 60, 0.12, p, { c: k }); hisir(600, 1, 0.08, p * 0.6, { c: k }) },
   kaldir: (yer: Yer | null): void => { const k = cikis(yer); ton(150, 215, 0.22, 0.1, { c: k, tip: 'sawtooth' }); hisir(500, 1, 0.25, 0.1, { c: k, ge: 0.05, f1: 900 }) },
   indir: (yer: Yer | null): void => { const k = cikis(yer); ton(120, 48, 0.2, 0.34, { c: k }); hisir(420, 0.8, 0.14, 0.22, { c: k }) },
-  salla: (yer: Yer | null): void => { const k = cikis(yer); for (let i = 0; i < 5; i++) { ton(330 + i * 22, 250, 0.07, 0.09 * (1 - i * 0.15), { c: k, tip: 'triangle', ge: i * 0.105 }); hisir(1500, 4, 0.05, 0.12 * (1 - i * 0.15), { c: k, ge: i * 0.105 }) } },
+  salla: (yer: Yer | null): void => { const k = cikis(yer); for (let i = 0; i < 5; i++) { ton(330 + i * 22, 250, 0.07, 0.19 * (1 - i * 0.15), { c: k, tip: 'triangle', ge: i * 0.105 }); hisir(1500, 4, 0.05, 0.12 * (1 - i * 0.15), { c: k, ge: i * 0.105 }) } },
   yalpa: (yer: Yer | null): void => { const k = cikis(yer); ton(260, 190, 0.13, 0.12, { c: k, tip: 'triangle', ge: 0.02 }); hisir(1200, 3, 0.07, 0.1, { c: k, ge: 0.03 }) },
   civi: (yer: Yer | null): void => { const k = cikis(yer); hisir(2600, 0.7, 0.1, 0.6, { c: k }); ton(240, 55, 0.16, 0.5, { c: k, tip: 'square' }); ton(1900, 1500, 0.05, 0.12, { c: k, tip: 'triangle', ge: 0.03 }) },
   kir: (yer: Yer | null): void => { const k = cikis(yer); for (let i = 0; i < 6; i++) hisir(rs(700, 2900), 2.5, 0.1, 0.3, { c: k, ge: 0.02 + i * 0.035 }); ton(170, 55, 0.25, 0.3, { c: k }) },
