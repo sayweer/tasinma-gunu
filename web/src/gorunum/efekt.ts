@@ -44,7 +44,7 @@ export class Efekt {
   constructor() {
     const g = new T.BufferGeometry()
     for (const [a, n] of [['position', 3], ['renk', 3], ['bo', 2]] as const) g.setAttribute(a, new T.BufferAttribute(new Float32Array(N * n), n).setUsage(T.DynamicDrawUsage))
-    this.m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: 900 } }, vertexShader: 'attribute vec3 renk;attribute vec2 bo;uniform float h;varying vec3 c;varying float a;void main(){c=renk;a=bo.y;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=bo.x*h/max(.3,-m.z);}', fragmentShader: 'varying vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(c,a*(1.-smoothstep(.36,.5,r)));\n#include <colorspace_fragment>\n}' }))
+    this.m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: 900 } }, vertexShader: 'attribute vec3 renk;attribute vec2 bo;uniform float h;varying vec3 c;varying float a;void main(){c=renk;a=bo.y;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=bo.x*h/max(.3,-m.z);}', fragmentShader: 'varying vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(c,abs(a)*(1.-smoothstep(a<0.?.02:.36,.5,r)));\n#include <colorspace_fragment>\n}' }))
     this.m.frustumCulled = false; this.m.renderOrder = 12
     const sari = new T.MeshBasicMaterial({ color: C('#ffcf4a').multiplyScalar(1.7), transparent: true, opacity: 0.95, depthWrite: false })
     this.hal = new T.Mesh(new T.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), sari); this.hal.renderOrder = 3
@@ -59,8 +59,8 @@ export class Efekt {
   }
   private at(x: number, y: number, z: number, vx: number, vy: number, vz: number, s: number, b: number, c: T.Color, yc = 0, al = 1, zem = yukseklik(z)): void { Object.assign(this.p[(this.i = (this.i + 1) % N)]!, { o: s, s, x, y, z, vx, vy, vz, b, c, yc, al, zem }) }
   toz(e: { x: number; y: number; z: number }, yr: number, n: number): void { for (let i = 0; i < n; i++) { const a = r(0, 6.3); this.at(e.x + Math.cos(a) * yr, e.y + 0.04, e.z + Math.sin(a) * yr, Math.cos(a) * r(0.2, 0.6), r(0.1, 0.35), Math.sin(a) * r(0.2, 0.6), r(0.35, 0.7), r(0.05, 0.11), TOZ, -0.3, 0.5, e.y) } }
-  /** Bacadan düşen kurum bulutu. */
-  is(e: Esya): void { for (let i = 0; i < 34; i++) { const a = r(0, 6.3), h = r(0.3, 1.5); this.at(e.x + Math.cos(a) * 0.12, r(0.1, 1.5), e.z + Math.sin(a) * 0.12, Math.cos(a) * h, r(0.1, 0.9), Math.sin(a) * h, r(0.6, 1.2), r(0.1, 0.26), IS[i % 2]!, -0.3, 0.85) } }
+  /** Bacadan düşen kurum bulutu. Eksi saydamlık: kenarı yumuşak duman. */
+  is(e: Esya): void { for (let i = 0; i < 54; i++) { const a = r(0, 6.3), h = r(0.1, 0.8), u = r(0, 0.4); this.at(e.x + Math.cos(a) * u, r(0.1, 1.6), e.z + Math.sin(a) * u, Math.cos(a) * h, r(0.05, 0.5), Math.sin(a) * h, r(1, 1.9), r(0.45, 0.9), IS[i % 2]!, 0, -0.62) } }
   puf(e: Esya): void { const h = Math.min(1.5, e.tur.h); for (let i = 0; i < 30; i++) { const a = r(0, 6.3); this.at(e.x + Math.cos(a) * r(0.05, 0.3), e.y + r(0.05, h), e.z + Math.sin(a) * r(0.05, 0.3), Math.cos(a) * r(0.4, 1.3), r(0.1, 0.8), Math.sin(a) * r(0.4, 1.3), r(0.35, 0.7), r(0.1, 0.24), PUF, 0, 0.85, e.y) } }
   kirik(e: Esya): void { for (let i = 0; i < 26; i++) { const a = r(0, 6.3); this.at(e.x, e.y + r(0.1, 0.6), e.z, Math.cos(a) * r(0.5, 2.2), r(1, 3), Math.sin(a) * r(0.5, 2.2), r(0.5, 1), r(0.025, 0.06), KIY[i % 3]!, -7, 1, e.y) } this.toz(e, e.tur.yar, 10) }
   konfeti(x: number, y: number, z: number, n = 60): void { for (let i = 0; i < n; i++) { const a = r(0, 6.3); this.at(x, y, z, Math.cos(a) * r(0.4, 2), r(1.4, 3.8), Math.sin(a) * r(0.4, 2), r(1.2, 2.4), r(0.035, 0.065), KON[i % 5]!, -3.6) } }
