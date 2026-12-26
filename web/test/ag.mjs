@@ -1,10 +1,8 @@
 // node test/ag.mjs [kişi=3] : gerçek sunucu ve ayrı tarayıcılarla tam maç; botlar oyuncuların yerine oynar. FOTO=on-ek ile görüntü alır.
-import { spawn } from 'node:child_process'
-import path from 'node:path'
-import { bosPort, tarayici, uyu } from './tarayici.mjs'
+import { oyunSunucusu, tarayici, uyu } from './tarayici.mjs'
 
-const K = +(process.argv[2] ?? 3), PORT = await bosPort(), KOK = path.join(import.meta.dirname, '..')
-const sunucu = spawn('node', ['sunucu.mjs', String(PORT)], { cwd: KOK, stdio: 'ignore' }), url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk${process.env.GUN ? "&gun=" + process.env.GUN : ""}`
+const K = +(process.argv[2] ?? 3), PORT = await oyunSunucusu()
+const url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk${process.env.GUN ? "&gun=" + process.env.GUN : ""}`
 const T = await Promise.all(Array.from({ length: K }, () => tarayici({ en: 520, boy: 320 })))
 const kontrol = []; const say = (ad, ok, ek = '') => { kontrol.push(ok); console.log(ok ? '  geçti ' : '  KALDI ', ad, ek) }
 const PILOT = `(()=>{ const o=__o; let son=null; setInterval(()=>{ const e=o.el; if(!e||e===son||o.mod!='el') return; son=e; window.__azami=0; if(e.k.nakKim&&!e.sessiz&&o.hakem){ new o.BotNakliyeci(e,o.HUYLAR[1]) } else if(o.ben){ new o.BotSaklanan(e,o.ben,.8) } },30) })()`
@@ -33,7 +31,8 @@ try {
   }
   if (process.env.KOPMA) { // saklanan kopar, bot devralır, dönünce sürer; sonra yeni el
     const m = await T[0].de('__o.sonrakiEl(); __o.el?1:0'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 2 % K : 1
-    await T[h].de('__o.el.hazirlik=1'); await uyu(2500); await T[k].de('__o.bag.w.close()'); await T[h].bekle(`__o.bag.kisiler.some(k=>!k.bagli)`, 6000).catch(() => {}); await T[k].bekle(`__o.bag.w.readyState==1`, 8000); await uyu(900)
+    await T[h].de('__o.el.hazirlik=1'); await uyu(2500); await T[h].de(`(()=>{ const n=__o.el.nak; __o.el.nakBot=null; n.is=null; n.gir={x:0,z:0} })()`) // bot nakliyeci oyuncuyu yakalayıp sonraki adımları bozmasın
+    await T[k].de('__o.bag.w.close()'); await T[h].bekle(`__o.bag.kisiler.some(k=>!k.bagli)`, 6000).catch(() => {}); await T[k].bekle(`__o.bag.w.readyState==1`, 8000); await uyu(900)
     const z = await Promise.all([T[h], T[k]].map(t => t.de('__o.el.sure'))); say('kopan oyuncu eline döndü', Math.abs(z[0] - z[1]) < 1.2 && (await T[k].de(`__o.mod`)) == 'el', z.map(x => x.toFixed(1)).join(' / ')); void m
     // sayfayı yenileyen aynı yere döner
     const ben = await T[k].de('__o.ben?.no'); await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.ben!=null`, 9000); say('sayfayı yenileyen aynı eşyaya döndü', (await T[k].de('__o.ben.no')) == ben)
@@ -65,6 +64,8 @@ try {
     const kur = (await Promise.all(T.map(t => t.de('__o.bag.kurucu')))).indexOf(true); await T[kur].de('__o.macBasla()'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); say('yeni maç başladı', true)
   }
   const H = T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)); say('konsol temiz', !H.length, H.slice(0, 3).join('\n'))
-} catch (e) { say('beklenmeyen', false, e.message); console.log(T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)).slice(0, 4).join('\n')) }
+} catch (e) {
+  for (const [i, t] of T.entries()) console.log(i, await t.de(`JSON.stringify({mod:__o.mod,evre:__o.el?.evre,sure:__o.el?.sure,neden:__o.el?.sonuc?.neden,bakis:__o.kam.bakis,ben:__o.ben?.no,S:__o.el?.saklananlar.map(s=>s.durum+' '+s.karar),hakem:!!__o.hakem,sessiz:__o.el?.sessiz})`).catch(h => h.message))
+  say('beklenmeyen', false, e.message); console.log(T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)).slice(0, 4).join('\n')) }
 for (const t of T) t.kapat()
-sunucu.kill(); process.exit(kontrol.every(Boolean) ? 0 : 1)
+process.exit(kontrol.every(Boolean) ? 0 : 1)

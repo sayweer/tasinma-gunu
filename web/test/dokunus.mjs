@@ -1,10 +1,8 @@
 // node test/dokunus.mjs : gerçek dokunma ve tuş girişiyle iki rol. Derlenmiş oyunu kendi sunucusunda açar.
-import { spawn } from 'node:child_process'
-import path from 'node:path'
-import { bosPort, tarayici, uyu } from './tarayici.mjs'
+import { oyunSunucusu, tarayici, uyu } from './tarayici.mjs'
 
-const PORT = await bosPort(), KOK = path.join(import.meta.dirname, '..'), url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk`
-const sunucu = spawn('node', ['sunucu.mjs', String(PORT)], { cwd: KOK, stdio: 'ignore' }), sonuc = []
+const PORT = await oyunSunucusu(), url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk`
+const sonuc = []
 const say = (ad, ok, ek = '') => { sonuc.push(ok); console.log(ok ? '  geçti ' : '  KALDI ', ad, ek) }
 /** Eşyayı odanın boş yerine, nakliyeciyi karşısına koyar. */
 const KUR = `window.__karsi=(e,u=.9)=>{ const o=__o.el; for(const q of o.L) if(q!==e&&Math.hypot(q.x-.9,q.z-.6)<1.8&&q.serbest){ q.x=-3; q.z=2.4; q.y=0 } e.x=.9; e.z=.6; e.y=0; e.yerde=true; o.nak.yerlestir(.9,.6+e.tur.yar+u,Math.PI); __o.kam.yaw=Math.PI; __o.kam.ilk=true }`
@@ -34,4 +32,4 @@ async function bilgisayar() {
 }
 await uyu(400)
 await Promise.all([telefon, bilgisayar].map(f => f().catch(e => say(f.name, false, e.message))))
-sunucu.kill(); process.exit(sonuc.every(Boolean) ? 0 : 1)
+process.exit(sonuc.every(Boolean) ? 0 : 1)

@@ -8,12 +8,23 @@ import path from 'node:path'
 export const uyu = t => new Promise(r => setTimeout(r, t))
 /** Boş kapıyı işletim sistemi verir: aynı anda çalışan sınamalar birbirinin sunucusuna bağlanmasın. */
 export const bosPort = () => new Promise(r => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)) }) })
-/** Başsız Chrome'u geçici profille açar; süreç nasıl biterse bitsin tarayıcıyı kapatır ve profili siler (yoksa her sınama ~50 MB bırakır). */
+const cikista = [] // süreç nasıl biterse bitsin açılan her şey kapanır
+process.once('exit', () => { for (const f of cikista) f() })
+const ac = (komut, arg, secenek) => { const c = spawn(komut, arg, { stdio: 'ignore', ...secenek }); cikista.push(() => c.kill('SIGKILL')); return c }
+/** Oyunun kendi sunucusunu boş bir kapıda açar. */
+export async function oyunSunucusu() { const port = await bosPort(); ac('node', ['sunucu.mjs', String(port)], { cwd: path.join(import.meta.dirname, '..') }); return port }
+/** Başsız Chrome'u geçici profille açar ve hazır olunca döner. Profil silinir, yoksa her sınama ~50 MB bırakır. Yük altında açılırken takılırsa yenisi denenir. */
 export async function chrome(ek = []) {
-  const port = await bosPort(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tasinma-'))
-  const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--no-first-run', ...ek, 'about:blank'], { stdio: 'ignore' })
-  process.once('exit', () => { c.kill('SIGKILL'); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 60 }) } catch { /* sistem temizler */ } })
-  return { c, port }
+  for (let kez = 0; kez < 3; kez++) {
+    const port = await bosPort(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tasinma-'))
+    const c = ac('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--no-first-run', ...ek, 'about:blank'])
+    cikista.push(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 60 }) } catch { /* sistem temizler */ } })
+    for (const b = Date.now(); Date.now() - b < 12000; await uyu(120)) {
+      try { const l = await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(2000) })).json(); if (l.some(x => x.type == 'page')) return { c, port } } catch { /* daha açılmadı */ }
+    }
+    c.kill('SIGKILL')
+  }
+  throw new Error('Chrome üç denemede de açılmadı')
 }
 for (const n of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(n, () => process.exit(1))
 export async function tarayici({ en = 700, boy = 400, dokunur = false, dpr = 1 } = {}) {
@@ -23,7 +34,7 @@ export async function tarayici({ en = 700, boy = 400, dokunur = false, dpr = 1 }
   const s = new WebSocket(ws), bek = new Map(), hatalar = []
   await new Promise(r => { s.onopen = r })
   let n = 0
-  const y = (method, params = {}) => new Promise(r => { bek.set(++n, r); s.send(JSON.stringify({ id: n, method, params })) })
+  const y = (method, params = {}) => new Promise((r, j) => { const no = ++n, t = setTimeout(() => { bek.delete(no); j(new Error('Chrome 30 sn cevap vermedi: ' + method)) }, 30000); bek.set(no, v => { clearTimeout(t); r(v) }); s.send(JSON.stringify({ id: no, method, params })) })
   s.onmessage = e => {
     const d = JSON.parse(e.data)
     if (d.id) { bek.get(d.id)?.(d.result ?? d.error); bek.delete(d.id) } else if (d.method == 'Runtime.exceptionThrown') hatalar.push((d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text).slice(0, 400)); else if (d.method == 'Runtime.consoleAPICalled' && d.params.type == 'error') hatalar.push(d.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 300))

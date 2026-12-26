@@ -1,9 +1,7 @@
 // node test/goruntu.mjs : üç kalitede ve günün her hâlinde oda gerçekten çiziliyor mu (kararma, boş ekran, gölgelendirici hatası).
-import { spawn } from 'node:child_process'
-import path from 'node:path'
-import { bosPort, tarayici, uyu } from './tarayici.mjs'
+import { oyunSunucusu, tarayici, uyu } from './tarayici.mjs'
 
-const PORT = await bosPort(), sunucu = spawn('node', ['sunucu.mjs', String(PORT)], { cwd: path.join(import.meta.dirname, '..'), stdio: 'ignore' })
+const PORT = await oyunSunucusu()
 let hepsi = true
 const say = (ad, ok, ek = '') => { hepsi &&= ok; console.log(ok ? '  geçti ' : '  KALDI ', ad, ek) }
 /** Çizilen karenin ortalama parlaklığı (0..255) ve renk çeşidi. */
@@ -21,4 +19,4 @@ await Promise.all(['yuksek', 'orta', 'dusuk'].map(async k => {
   } catch (e) { say(k, false, e.message) }
   t.kapat()
 }))
-sunucu.kill(); process.exit(hepsi ? 0 : 1)
+process.exit(hepsi ? 0 : 1)
