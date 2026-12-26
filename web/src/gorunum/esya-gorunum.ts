@@ -9,9 +9,11 @@ import { aci, kis, sonum, yum } from '../cekirdek/sayi.ts'
 import { ayakkabi } from './ayakkabi-gorunum.ts'
 import { S, esya as kalip, yan } from './dunya.js'
 
-const GOZ = olculer as unknown as Record<string, { goz: [number, number, number, number] }>
+/** Yarı aralık, yükseklik, öne uzaklık, yarıçap ve varsa yana kayma. */
+type GozYeri = [number, number, number, number, number?]
+const GOZ = olculer as unknown as Record<string, { goz: GozYeri }>
 // kendi gözü olan eşyalarda canlı gözler boyalı gözlerin üstüne oturur
-const GOZ_OZEL: Record<string, [number, number, number, number]> = { ordek: [0.043, 0.272, 0.132, 0.026], ayi: [0.047, 0.432, 0.1, 0.031], kumbara: [0.044, 0.183, 0.172, 0.026], sallanan_at: [0.04, 0.692, 0.262, 0.026], cuce: [0.03, 0.396, 0.066, 0.023], bust: [0.033, 0.402, 0.076, 0.022], kitaplar: [0.036, 0.128, 0.104, 0.029], tencere: [0.036, 0.118, 0.128, 0.03] }
+const GOZ_OZEL: Record<string, GozYeri> = { semaver: [0.05, 0.325, 0.112, 0.042], bitki: [0.07, 0.29, 0.168, 0.06], televizyon: [0.095, 0.5, 0.236, 0.074, -0.09], supurge: [0.06, 0.27, 0.15, 0.055], ordek: [0.043, 0.272, 0.132, 0.026], ayi: [0.047, 0.432, 0.1, 0.031], kumbara: [0.044, 0.183, 0.172, 0.026], sallanan_at: [0.04, 0.692, 0.262, 0.026], cuce: [0.03, 0.396, 0.066, 0.023], bust: [0.033, 0.402, 0.076, 0.022], kitaplar: [0.036, 0.128, 0.104, 0.029], tencere: [0.062, 0.085, 0.118, 0.03] }
 const beyaz = new T.MeshStandardMaterial({ color: '#fffaf0', roughness: 0.22, envMapIntensity: 0.9 })
 const siyah = new T.MeshStandardMaterial({ color: '#17110e', roughness: 0.12, envMapIntensity: 1.2 })
 const parlak = new T.MeshBasicMaterial({ color: '#ffffff' })
@@ -41,9 +43,9 @@ export class Gozler {
       b.castShadow = false; this.kok.add(b, p, l); this.goz.push({ b, p, l })
     }
   }
-  yerlestir(gor: string | [number, number, number, number]): void {
-    const [a, y, z, r] = typeof gor != 'string' ? gor : GOZ_OZEL[gor] ?? GOZ[gor]!.goz
-    this.r = r; this.kok.position.set(0, y, z)
+  yerlestir(gor: string | GozYeri): void {
+    const [a, y, z, r, x = 0] = typeof gor != 'string' ? gor : GOZ_OZEL[gor] ?? GOZ[gor]!.goz
+    this.r = r; this.kok.position.set(x, y, z)
     this.goz.forEach((g, i) => { g.b.position.set((i ? 1 : -1) * a, 0, 0) })
   }
   /** ac: 0 kapalı/yok, 1 açık. hedef: bakılan nokta (eşyanın kendi uzayında). saskin: göz bebekleri küçülür. */
