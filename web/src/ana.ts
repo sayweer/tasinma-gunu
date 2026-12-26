@@ -530,6 +530,12 @@ function yonIm(id: string, gor: boolean, m: { x: number; z: number }, h: { x: nu
   const a = (aci(kam.yon(), Math.atan2(h.x - m.x, h.z - m.z)) * -180) / Math.PI - 90
   s.style.transform = `rotate(${a}deg)`; (s.firstElementChild as HTMLElement).style.transform = `rotate(${-a}deg)`
 }
+/** Çivinin gideceği eşyanın çevresine ekranda çerçeve çizer. */
+function nisanCiz(e: Esya | null): void {
+  goster('nisan', !!e); if (!e) return
+  const u = bakilan.set(e.x, e.y + e.tur.h / 2, e.z).distanceTo(K.position), p = bakilan.project(K), k = (K.projectionMatrix.elements[5]! * innerHeight) / 2 / u, en = Math.max(34, e.tur.yar * 2.1 * k), boy = Math.max(34, e.tur.h * 1.08 * k), s = $('#nisan').style
+  s.width = en + 'px'; s.height = boy + 'px'; s.transform = `translate(${(p.x * 0.5 + 0.5) * innerWidth - en / 2}px,${(0.5 - p.y * 0.5) * innerHeight - boy / 2}px)`
+}
 const ekranda = (n: { x: number; y: number; z: number }): boolean => { const p = bakilan.set(n.x, n.y + 1.1, n.z).project(K); return p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.2 }
 function ekran(): void {
   const o = el!, n = o.nak
@@ -539,7 +545,8 @@ function ekran(): void {
   if (rol == 'nak' && !(o instanceof UzakEl)) {
     goster('nakTus', o.evre == 'tasi')
     const y = !!n.yuk, e = y || o.evre != 'tasi' ? null : o.yakin()
-    ef.halka = n.mesgul ? null : e; yaz('bAna', y ? 'İndir' : listede ? 'Kaldır' : 'Listede yok'); etkin('bAna', (y && n.z < 3.1) || !!e); goster('bCivi', !y); etkin('bCivi', !y && o.civi > 0 && o.evre == 'tasi' && !!o.nisanli()); goster('bSallaG', y)
+    ef.halka = n.mesgul ? null : e; yaz('anaY', y ? 'İndir' : listede ? 'Kaldır' : 'Listede yok'); yaz('anaE', (y ? n.yuk : e)?.tur.ad ?? ''); etkin('bAna', (y && n.z < 3.1) || !!e); goster('bCivi', !y); goster('bSallaG', y)
+    const h = !y && o.civi > 0 && o.evre == 'tasi' ? n.hedef ?? (n.mesgul ? null : o.nisanli()) : null; etkin('bCivi', !!h); yaz('civiY', h ? h.tur.ad : ''); nisanCiz(h)
     ef.yonOk = y && n.z < 5 && o.yuklu < 2 ? n : null
     if (n.kaldirma == 0 && o.yuklu > 0 && !y && dersT > 14 && ders('civi')) ipucu(dokunmatik ? 'Şüphelendiğine karşıdan bak ve ÇİVİLE.' : 'Şüphelendiğine bak, F ile çivile.', 3.6)
     sesYonT -= dt; yonIm('#sesYon', sesYonT > 0, n, sesYonK)

@@ -211,7 +211,8 @@ export class El {
     return b
   }
   yakin(): Esya | null { return this.aday(e => (e.y > 0.2 ? 1.05 : 0.85), 1.15, 1.6) }
-  nisanli(): Esya | null { return this.aday(() => KURAL.menzil, 0.6, 0.14) }
+  /** Çivinin gideceği eşya. Görünmeyen nişana girmez: ıskalayacağı şeye çivi harcatmaz. */
+  nisanli(): Esya | null { return this.aday(e => (gorur(this.nak, e, this.L, 1.35) ? KURAL.menzil : -1), 0.6, 0.14) }
   ana(): void {
     const n = this.nak
     if (this.evre != 'tasi' || n.mesgul) return
