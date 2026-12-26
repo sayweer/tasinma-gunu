@@ -16,7 +16,10 @@ async function telefon() {
   await t.dokun(...await orta('bZip')); await uyu(120); say('telefon: zıplıyor', await t.de('!__o.ben.esya.yerde')); await uyu(900)
   await t.de('__o.ben.zarT=0'); const k = await t.de('__o.ben.esya.tur.kod'); await uyu(80); await t.dokun(...await orta('bZar')); await uyu(150); say('telefon: zar başka eşyaya çeviriyor', k != await t.de('__o.ben.esya.tur.kod'))
   await t.de(`__o.el.hazirlik=.01; __o.el.nakBot.adim=()=>{}`); await t.bekle(`__o.el.evre=='tasi'`); await uyu(900); await t.de(`__karsi(__o.ben.esya); __o.el.kaldir(__o.ben.esya)`); await t.bekle(`__o.ben.durum=='kucakta'&&!__o.el.nak.mesgul`)
-  await t.de(`__o.el.salla(1)`); await uyu(120); await t.sur(260, 380, 150, 380, 0.16); await uyu(200); say('telefon: kaydırınca denge tuttu', await t.de(`__o.ben.tepki=='verdi'&&__o.ben.esya.yalpa.ek.length==0`))
+// Tepki süresi kural testlerinde ölçülür; burada makine yükünden bağımsız olarak kaydırmanın doğru yönde oyuna vardığına bakılır.
+  await t.de(`(()=>{ const o=__o.el, d=o.dengele.bind(o); window.__d=null; o.dengele=(s,y)=>{ if(s===__o.ben) window.__d??={y,tepki:s.tepki,geril:o.nak.geril}; d(s,y) } })()`)
+  // parmak indikten hemen sonra sayfa 300 ms takılır (kare atlayan telefon): kaydırma yine de anlaşılmalı
+  await t.de(`__o.el.salla(1); document.querySelector('#c').addEventListener('pointerdown',()=>setTimeout(()=>{ const b=performance.now(); while(performance.now()-b<300); },0),{once:true})`); await uyu(120); await t.sur(260, 380, 150, 380, 0.16); try { await t.bekle('__d', 2500) } catch { /* aşağıda kalır */ } const d = await t.de('__d'); say('telefon: kaydırma denge tepkisi oldu', d?.y == -1 && (d.tepki == 'bekle' || !!d.geril), JSON.stringify(d))
   say('telefon: konsol temiz', !t.hatalar.length, t.hatalar[0] ?? ''); t.kapat()
 }
 async function bilgisayar() {

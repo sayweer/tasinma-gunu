@@ -15,7 +15,7 @@ export const ayar = { denge: false }
 const cub = $('#cubuk2'), topuz = $('#topuz'), tv = $('#c'), YR = 56
 interface Parmak { id: number; x: number; y: number; son: number; iz: [number, number, number][] }
 let sol: Parmak | null = null, sag: Parmak | null = null
-const parmak = (e: PointerEvent): Parmak => ({ id: e.pointerId, x: e.clientX, y: e.clientY, son: 0, iz: [[performance.now(), e.clientX, e.clientY]] })
+const parmak = (e: PointerEvent): Parmak => ({ id: e.pointerId, x: e.clientX, y: e.clientY, son: 0, iz: [[e.timeStamp, e.clientX, e.clientY]] })
 tv.addEventListener('pointerdown', e => {
   sesAc(); tv.setPointerCapture(e.pointerId)
   const solda = e.pointerType != 'mouse' && e.clientX < innerWidth * 0.5 && !ayar.denge
@@ -30,11 +30,18 @@ tv.addEventListener('pointermove', e => {
     if (ayar.denge) kayma(sol, e)
   } else if (sag && e.pointerId == sag.id) { gir.bakDX += e.clientX - sag.x; gir.bakDY += e.clientY - sag.y; sag.x = e.clientX; sag.y = e.clientY; kayma(sag, e) }
 })
-/** Hızlı yatay kaydırma: sallama ya da denge. */
+/**
+ * Hızlı yatay kaydırma: sallama ya da denge. Süre, olayın işlendiği an değil parmağın hareket ettiği anla ölçülür;
+ * kare atlayan cihazda birleşen ara konumlar da sayılır.
+ */
 function kayma(p: Parmak, e: PointerEvent): void {
-  const t = performance.now(); p.iz = p.iz.filter(a => t - a[0] < 170); p.iz.push([t, e.clientX, e.clientY])
-  const a = p.iz[0]!, dx = e.clientX - a[1], dy = e.clientY - a[2]
-  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5 && t - p.son > 260) { p.son = t; p.iz = []; at('kaydir', Math.sign(dx)) }
+  const ara = e.getCoalescedEvents?.() ?? []
+  for (const q of ara.length ? ara : [e]) {
+    const t = q.timeStamp
+    p.iz = p.iz.filter(a => t - a[0] < 190); p.iz.push([t, q.clientX, q.clientY])
+    const a = p.iz[0]!, dx = q.clientX - a[1], dy = q.clientY - a[2]
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5 && t - p.son > 260) { p.son = t; p.iz = []; at('kaydir', Math.sign(dx)) }
+  }
 }
 const birak = (e: PointerEvent): void => { if (sol && e.pointerId == sol.id) { sol = null; gir.x = gir.z = 0; cub.style.opacity = '0' } if (sag && e.pointerId == sag.id) sag = null }
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) tv.addEventListener(n, birak as EventListener)
