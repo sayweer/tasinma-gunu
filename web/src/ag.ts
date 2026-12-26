@@ -126,7 +126,7 @@ export class Hakem {
     this.bag.yolla({ t: 'durum', d: {
       v: EVRE.indexOf(o.evre), h: y3(o.hazirlik), z: y3(o.sure), c: o.civi, y: o.yuklenen, l: o.liste.map(l => (l.tamam ? 1 : 0)),
       n: [n.x, n.z, n.yon, n.hiz, n.donHiz, n.comel, n.tut, n.kaldirma, n.itme, n.geril, n.nisan].map(y3).concat(n.yuk ? n.yuk.id : -1),
-      E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0]),
+      E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0, s.donus]),
       K: o.kediler.map(k => [k.x, k.y, k.z, k.yon, k.hiz, k.yerde ? 1 : 0, k.sahip].map(y3)),
     } })
   }
@@ -190,7 +190,7 @@ export class UzakEl extends El {
     g.S.forEach((a, i) => {
       const s = this.saklananlar[i]!, e = s.esya, t = TURLER[a[1]!]!, gor = TUR[t]!.gor[a[2]!]!
       if (e.gor != gor) e.donus(t, gor)
-      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]
+      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]; s.donus = a[9] ?? 0
     })
     this.kediP = g.K; while (this.kediler.length < g.K.length) { this.kediler.push(this.yeniKedi()); this.kediBagla(this.kediler.length - 1) }
     g.K.forEach((a, i) => { const k = this.kediler[i]!; if (a[6]! >= 0 && k.sahip != a[6]) { k.yonet(a[6]!); if (this.benimMi(a[6]!)) { k.uzak = null; k.x = a[0]!; k.y = a[1]!; k.z = a[2]!; this.dinle({ t: 'kedi', s: this.saklananlar[a[6]!]!, kedi: i }) } } })
@@ -225,7 +225,7 @@ export class UzakEl extends El {
     this.dinle({ ...kalan, ...(e ? { e } : {}), ...(s ? { s } : {}) } as unknown as Olay)
   }
   override miyavla(i: number): void { const k = this.kediler[i]; if (k && k.miyavT <= 0) { k.miyavT = 1.2; this.bag.yolla({ t: 'miyav', i }) } }
-  override zar(s: Saklanan): void { if (s.durum == 'serbest' && s.zarT <= 0 && this.evre != 'bitti') { s.zarT = 1; this.bag.yolla({ t: 'zar', no: s.no }) } }
+  override zar(s: Saklanan): void { if ((s.durum == 'serbest' || s.durum == 'kamyonda') && s.zarT <= 0 && this.evre != 'bitti') { s.zarT = 1; this.bag.yolla({ t: 'zar', no: s.no }) } }
   override sesCikar(s: Saklanan): void { if (this.evre == 'tasi' && s.durum == 'serbest') this.bag.yolla({ t: 'ses', no: s.no }) }
   override zipla(s: Saklanan): void { const y = s.esya.yerde; super.zipla(s); if (y && !s.esya.yerde) this.bag.yolla({ t: 'zipla', no: s.no }) }
   override dengele(s: Saklanan, yon: number): void {

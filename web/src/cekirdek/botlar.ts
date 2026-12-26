@@ -244,7 +244,7 @@ export class BotSaklanan {
     this.bek -= dt
     if (this.bek > 0) return
     if (!this.h) {
-      if (s.zarT <= 0 && r() < (o.evre == 'saklan' ? 0.25 : 0.12)) { o.zar(s); this.bek = 0.8; return }
+      if (s.zarT <= 0 && r() < (o.evre == 'saklan' ? 0.3 : uzak ? 0.45 : 0.06)) { o.zar(s); this.bek = 0.8; return }
       if (!uzak && r() < 0.6) { this.bek = 0.9 + r() * 1.4; return }
       this.yerSec()
       if (!this.h) this.bek = 1.2

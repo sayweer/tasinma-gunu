@@ -51,9 +51,11 @@ test('sallanan saklanan: ters yöne zamanında kayarsa belli olmaz, geç ya da y
     const { o, s, ilerle } = kur(9); karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.2); assert.equal(s.durum, 'kucakta'); o.salla(1); let t = 0; ilerle(0.95, () => { t += DT; if (t > bek && t < bek + 0.03) o.dengele(s, yon) }); assert.equal(s.esya.yalpa!.ek.length, ek, `bekleme ${bek} yön ${yon}`)
   }
 })
-test('çivi: saklananı yakalar; gerçek eşyayı kırar ve 8 saniye götürür', () => {
+test('çivi: saklananı yakalar; gerçek eşyayı kırar, süre götürür ve ilkinde salonu karıştırır', () => {
   const a = kur(13); karsi(a.o, a.s.esya, 1.4); a.o.civile(a.s.esya); a.ilerle(1.2); assert.equal(a.s.durum, 'yakalandi'); assert.equal(a.o.civi, KURAL.civi - 1)
-  const b = kur(13), e = b.o.L.find(e => e.kacak < 0)!; karsi(b.o, e, 1.4); const s0 = b.o.sure; b.o.civile(e); b.ilerle(1.2); assert.ok(e.kirik); assert.ok(b.o.sure < s0 - 8.5); assert.equal(b.o.kirilan, 1)
+  const b = kur(13), e = b.o.L.find(e => e.kacak < 0)!; karsi(b.o, e, 1.4); const s0 = b.o.sure; const t0 = b.s.esya.tur.kod; b.o.civile(e); b.ilerle(1.2); assert.ok(e.kirik); assert.ok(b.o.sure < s0 - KURAL.kirCeza - 0.5); assert.equal(b.o.kirilan, 1)
+  assert.notEqual(b.s.esya.tur.kod, t0); const dalga = b.olay.filter(o => o.t == 'dalga').length; assert.equal(dalga, 1)
+  const f = b.o.L.find(q => q.kacak < 0 && !q.kirik)!; karsi(b.o, f, 1.4); b.o.civile(f); b.ilerle(1.2); assert.equal(b.o.kirilan, 2); assert.equal(b.olay.filter(o => o.t == 'dalga').length, dalga)
 })
 test('yakalanan saklanan bir daha kaldırılamaz ve hedef olmaz', () => {
   const { o, s, ilerle } = kur(13, 2); karsi(o, s.esya, 0.5); o.civile(s.esya); ilerle(1.2); assert.equal(s.durum, 'yakalandi'); assert.notEqual(o.yakin(), s.esya); assert.notEqual(o.nisanli(), s.esya); o.kaldir(s.esya); ilerle(1); assert.equal(o.nak.yuk, null)
@@ -116,4 +118,18 @@ test('gece nakliyeci yanındakini görmez, önündekini görür', () => {
   const o = gunlu('gece', 5), g = kur(5).o, e = o.L[0]!, d = g.L[0]!
   for (const [m, q] of [[o, e], [g, d]] as const) { for (const a of m.L) if (a !== q) { a.x = 3.9; a.z = 3 } q.x = -2; q.z = 0; q.y = 0; m.nak.yerlestir(0, 0, -Math.PI / 2) }
   assert.ok(gorur(o.nak, e, o.L)); o.nak.yon = g.nak.yon = -Math.PI / 2 + 0.85; assert.ok(!gorur(o.nak, e, o.L)); assert.ok(gorur(g.nak, d, g.L))
+})
+
+test('her zar, kaçarsa +1; üçten fazlası sayılmaz; evde kalan alamaz', () => {
+  const { o, s } = kur(4, 2)
+  for (let i = 0; i < 4; i++) { s.zarT = 0; o.zar(s) }
+  assert.equal(s.donus, 4); o.saklananlar[1]!.donus = 2; s.durum = 'kamyonda'; o.bitir('sure'); assert.deepEqual(o.sonuc!.puan, [5 + KURAL.donusPuan, 0])
+})
+test('kamyondan zar listede olmayan gerçek bir eşyayı dönüştürür', () => {
+  const { o, s, olay } = kur(4, 2), once = o.L.map(e => e.tur.kod), k = o.kalanTurler(); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.zarT = 0; o.zar(s); o.zar(s)
+  const d = o.L.filter((e, i) => e.tur.kod != once[i]); assert.equal(d.length, 1); assert.ok(d[0]!.kacak < 0 && !k.includes(once[d[0]!.id]!)); assert.equal(olay.filter(o => o.t == 'degisti').length, 1); assert.equal(s.donus, 0)
+})
+test('cesaret gösterene iki gerçek eşya cevap verir', () => {
+  const { o, s, olay, ilerle } = kur(6); karsi(o, s.esya, 1.5); s.sesT = 10; olay.length = 0; o.sesCikar(s); assert.ok(s.cesaret); ilerle(1.2)
+  assert.ok(olay.filter(o => o.t == 'ses' && o.e.kacak < 0).length >= 2)
 })

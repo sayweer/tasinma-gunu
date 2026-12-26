@@ -9,7 +9,7 @@ import { Nakliyeci } from './nakliyeci.ts'
 import { aci, karistir, kis, sec, tohumla, uzaklik, type Rasgele } from './sayi.ts'
 import type { BotNakliyeci, BotSaklanan } from './botlar.ts'
 
-export const KURAL = { hazirlik: 13, sure: 120, liste: 8, civi: 3, zar: 14, ses: 24, sesMenzil: 3.6, kirCeza: 8, menzil: 4.8, dalga: 16 } as const
+export const KURAL = { hazirlik: 13, sure: 120, liste: 8, civi: 3, zar: 14, ses: 24, sesMenzil: 3.6, kirCeza: 6, menzil: 4.8, dalga: 16, donusPuan: 3 } as const
 export type Durum = 'serbest' | 'kucakta' | 'kamyonda' | 'yakalandi' | 'evde'
 export type Evre = 'saklan' | 'tasi' | 'bitti'
 
@@ -23,6 +23,8 @@ export interface Saklanan {
   istek: { x: number; z: number }
   /** Yeniden dönüşmeye ve istemsiz sese kalan süre. */
   zarT: number
+  /** Kendi attığı zar sayısı: kaçarsa her biri +1 (en çok donusPuan). */
+  donus: number
   sesT: number
   cesaret: boolean
   tepki: 'yok' | 'bekle' | 'verdi'
@@ -56,7 +58,7 @@ export type Olay =
   | { t: 'zipladi'; e: Esya }
   | { t: 'uyari'; yazi: string; s?: Saklanan }
   | { t: 'unlem'; im: '?' | '!' }
-  | { t: 'degisti'; e: Esya }
+  | { t: 'degisti'; e: Esya; s?: Saklanan }
   | { t: 'dalga'; kalan: number }
   | { t: 'soz'; an: SozAni; e?: Esya }
   | { t: 'miyav'; kedi: number }
@@ -96,6 +98,8 @@ export class El {
   private sonT = 0
   private gercekSes = 6
   private retT = 0
+  /** Cesaret gösterene gerçek eşyalardan gelen karşılıklar. */
+  private yanit: { t: number; e: Esya }[] = []
   /** Zar çıldırdığında sıradaki toplu dönüşmeye kalan süre. */
   dalgaT: number = KURAL.dalga
   k: Kurulum
@@ -122,7 +126,7 @@ export class El {
       this.L.push(e)
     })
     k.saklananlar.forEach((s, i) => this.saklananlar.push({
-      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, sesT: KURAL.hazirlik + 8 + this.r() * 12,
+      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, donus: 0, sesT: KURAL.hazirlik + 8 + this.r() * 12,
       cesaret: false, tepki: 'yok', erken: 0, yakinT: 0, metre: 0, bakildi: 0, kacinci: 0, tepkiPay: 0, uzak: null, bot: null,
     }))
     this.kediler.push(this.yeniKedi())
@@ -196,7 +200,8 @@ export class El {
         this.ol({ t: 'civi', e, isabet: true, kalan: this.civi })
         if (s.kim && this.tekOyuncu < 0) this.ol({ t: 'kedi', s, kedi: this.kediOl(s) })
       } else if (!s && e.serbest) {
-        e.kirik = true; this.kirilan++; this.sure = Math.max(1, this.sure - KURAL.kirCeza)
+        if (++this.kirilan == 1) this.topluDonus() // ilk yanlış çivi salonu karıştırır
+        e.kirik = true; this.sure = Math.max(1, this.sure - KURAL.kirCeza)
         this.ol({ t: 'civi', e, isabet: false, kalan: this.civi })
       } else this.ol({ t: 'uyari', yazi: 'Iskaladın' })
     }))
@@ -226,21 +231,34 @@ export class El {
   // ---------- saklananlar ----------
   /** Kör zar: listede kalan türlerden rastgele biri; sonuç geri alınmaz. */
   zar(s: Saklanan): void {
+    if (s.durum == 'kamyonda') { this.kamyonZar(s); return }
     if (this.evre == 'bitti' || s.durum != 'serbest' || s.zarT > 0 || !s.esya.serbest) return
-    this.donustur(s, 'zar')
+    s.donus++; this.donustur(s, 'zar')
   }
   /** Zar çıldırdı: saklananlarla birlikte listede olmayan gerçek eşyalar da dönüşür; kimin canlı olduğu dönüşmeden anlaşılmaz. */
   private dalga(dt: number): void {
     const once = this.dalgaT; this.dalgaT -= dt
     if (once > 3 && this.dalgaT <= 3) this.ol({ t: 'dalga', kalan: 3 })
     if (this.dalgaT > 0) return
-    this.dalgaT = KURAL.dalga; this.ol({ t: 'dalga', kalan: 0 })
-    const k = this.kalanTurler()
+    this.dalgaT = KURAL.dalga; this.topluDonus()
+  }
+  private topluDonus(): void {
+    this.ol({ t: 'dalga', kalan: 0 })
     for (const s of this.saklananlar) if (s.durum == 'serbest' && s.esya.serbest) this.donustur(s, 'dalga')
-    for (const e of karistir(this.L.filter(e => e.serbest && e.kacak < 0 && !e.kirik && !k.includes(e.tur.kod)), this.r).slice(0, 7)) {
-      const ayni = TURLER.filter(t => TUR[t]!.boy == e.tur.boy && t != e.tur.kod), liste = ayni.filter(t => k.includes(t)), t = sec(liste.length && this.r() < 0.5 ? liste : ayni, this.r)
-      e.donus(t, sec(TUR[t]!.gor, this.r)); this.ol({ t: 'degisti', e })
-    }
+    for (const e of karistir(this.degisebilir(), this.r).slice(0, 7)) this.baskalastir(e)
+  }
+  /** Listede olmayan gerçek eşyalar: dönüşseler de liste taşınabilir kalır. */
+  private degisebilir(): Esya[] { const k = this.kalanTurler(); return this.L.filter(e => e.serbest && e.kacak < 0 && !e.kirik && !k.includes(e.tur.kod)) }
+  private baskalastir(e: Esya, s?: Saklanan): void {
+    const k = this.kalanTurler(), ayni = TURLER.filter(t => TUR[t]!.boy == e.tur.boy && t != e.tur.kod), liste = ayni.filter(t => k.includes(t)), t = sec(liste.length && this.r() < 0.5 ? liste : ayni, this.r)
+    e.donus(t, sec(TUR[t]!.gor, this.r)); this.ol(s ? { t: 'degisti', e, s } : { t: 'degisti', e })
+  }
+  /** Kamyona binen, salondaki gerçek bir eşyayı dönüştürerek kalanlara yardım eder. */
+  private kamyonZar(s: Saklanan): void {
+    if (this.evre != 'tasi' || s.zarT > 0) return
+    const a = this.degisebilir()
+    if (!a.length) return
+    s.zarT = KURAL.zar; this.baskalastir(sec(a, this.r), s)
   }
   private donustur(s: Saklanan, neden: Neden): void {
     const k = this.kalanTurler(), o = k.filter(t => t != s.esya.tur.kod)
@@ -257,7 +275,7 @@ export class El {
   sesCikar(s: Saklanan, istemsiz = false): void {
     if (this.evre != 'tasi' || s.durum != 'serbest' || (!istemsiz && s.sesT > KURAL.ses - 2)) return
     const cesaret = !istemsiz && !s.cesaret && uzaklik(this.nak, s.esya) < KURAL.sesMenzil && this.nak.z < 3.4
-    if (cesaret) s.cesaret = true
+    if (cesaret) { s.cesaret = true; this.L.filter(e => e.kacak < 0 && e.serbest && !e.kirik).sort((a, b) => uzaklik(a, s.esya) - uzaklik(b, s.esya)).slice(0, 2).forEach((e, i) => this.yanit.push({ t: 0.45 + 0.4 * i, e })) }
     s.sesT = KURAL.ses; this.ol({ t: 'ses', e: s.esya, istemsiz, cesaret }); if (this.nak.z < 3.8) this.nakBot?.duydu(s.esya)
   }
   /** Sallanınca ters yöne kaydırma. */
@@ -278,6 +296,7 @@ export class El {
     const n = this.nak
     if (this.evre == 'saklan') {
       const o = this.hazirlik; this.hazirlik = Math.max(0, this.hazirlik - dt)
+      if (o > 4.5 && this.hazirlik <= 4.5) for (const s of this.saklananlar) s.zarT = 0 // yerini bulana son anda bir kumar daha
       if (this.hazirlik < 5 && Math.ceil(o) != Math.ceil(this.hazirlik)) this.ol({ t: 'tik', kalan: Math.ceil(this.hazirlik) })
       if (this.hazirlik <= 0) { this.evre = 'tasi'; n.yerlestir(KAPI_X, 4.4, Math.PI); this.ol({ t: 'evre', evre: 'tasi' }) }
     } else if (this.evre == 'tasi') {
@@ -318,6 +337,7 @@ export class El {
   private saklananAdim(s: Saklanan, dt: number): void {
     const e = s.esya
     s.zarT = Math.max(0, s.zarT - dt)
+    if (s.durum == 'kamyonda' && s.bot && s.zarT <= 0 && this.r() < dt / 5) this.kamyonZar(s)
     if (this.evre == 'bitti' || (s.durum != 'serbest' && s.durum != 'kucakta')) return
     if (s.durum == 'serbest' && e.serbest) {
       if (s.uzak) s.uzak(dt)
@@ -343,6 +363,8 @@ export class El {
   }
   /** Gerçek eşyalar da arada ses çıkarır: ses tek başına kanıt değildir. */
   private gercekSesler(dt: number): void {
+    for (const y of this.yanit) if ((y.t -= dt) <= 0 && y.e.serbest) { this.ol({ t: 'ses', e: y.e, istemsiz: true, cesaret: false }); if (this.nak.z < 3.8) this.nakBot?.duydu(y.e) }
+    this.yanit = this.yanit.filter(y => y.t > 0)
     if (this.evre != 'tasi' || (this.gercekSes -= dt) > 0) return
     this.gercekSes = 7 + this.r() * 8
     const a = this.L.filter(e => e.kacak < 0 && e.serbest && !e.kirik)
@@ -360,7 +382,7 @@ export class El {
     for (const s of this.saklananlar) if (s.durum == 'serbest' || s.durum == 'kucakta') s.durum = 'evde'
     const say = (d: Durum) => this.saklananlar.filter(s => s.durum == d).length, gercek = this.liste.filter(l => l.tamam && l.kacak < 0).length
     const yakalanan = say('yakalandi'), kacak = say('kamyonda')
-    this.sonuc = { neden, gercek, kacak, yakalanan, kirilan: this.kirilan, puanNak: Math.max(0, gercek + yakalanan * 3 - this.kirilan + (this.liste.every(l => l.tamam) && !kacak ? 3 : 0)), puan: this.saklananlar.map(s => (s.durum == 'kamyonda' ? 5 : 0) + (s.cesaret ? 1 : 0)) }
+    this.sonuc = { neden, gercek, kacak, yakalanan, kirilan: this.kirilan, puanNak: Math.max(0, gercek + yakalanan * 3 - this.kirilan + (this.liste.every(l => l.tamam) && !kacak ? 3 : 0)), puan: this.saklananlar.map(s => (s.durum == 'kamyonda' ? 5 + Math.min(KURAL.donusPuan, s.donus) : 0) + (s.cesaret ? 1 : 0)) }
     this.ol({ t: 'evre', evre: 'bitti' }); this.ol({ t: 'son', sonuc: this.sonuc })
   }
 }
