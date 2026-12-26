@@ -63,6 +63,9 @@ export class Kamera {
   kedi: { x: number; y: number; z: number } | null = null
   /** Nakliyeci yükü sallarken kameranın öne geçme payı, geçtiği yön ve kalan süre. */
   private onde = 0
+  /** Dönüşürken kamera kısa süre yaklaşır. */
+  private odak = 0
+  odakla(): void { this.odak = 1 }
   private ondeA = 0
   private ondeT = 0
   gec(b: Bakis, ani = false): void { if (b != this.bakis) this.aciY = null; this.bakis = b; if (ani) this.ilk = true }
@@ -280,6 +283,7 @@ export class Kamera {
     }
     if (this.bakis != 'sak' || !ben?.esya.kamyonda) this.kasada = false
     if (engelli && el) { const b = this.kapali(el, this.bakis == 'sak' ? ben!.esya : null) > 0.3 ? 1 : 0; this.kalk += (b - this.kalk) * sonum(b ? 4.5 : 1.1, dt) } else this.kalk = 0
+    if (this.odak > 0) { this.odak = Math.max(0, this.odak - dt / 0.9); f -= 9 * Math.sin(Math.PI * this.odak) }
     const k = this.ilk ? 1 : sonum(hp, dt), k2 = this.ilk ? 1 : sonum(hh, dt)
     if (!this.ilk && (this.bakis == 'nak' || this.bakis == 'izle' || (this.bakis == 'sak' && !ben?.esya.kamyonda)) && this.cepheS.solma > 0.4) suz(this.p, P, k); else this.p.lerp(P, k)
     this.atladi = this.ilk; this.ilk = false; this.h.lerp(H, k2);

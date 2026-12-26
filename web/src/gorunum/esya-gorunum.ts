@@ -86,6 +86,7 @@ export class EsyaGorunum {
   private yerde = true
   private donT = 0
   private donS = 0
+  private kendi = false
   private slotT = 0
   private acik = 0
   private ayakA = 0
@@ -124,7 +125,8 @@ export class EsyaGorunum {
     for (let i = 0; i < 2; i++) { const a = ayakkabi(this.cift); this.kok.add(a); this.ayaklar.push(a) }
   }
   /** Slot gösterisi: eşya sırayla başka eşyalara benzer, sonra yerine oturur. */
-  donusGoster(sn: number): void { this.donT = this.donS = sn; this.slotT = 0; this.canliKur() }
+  /** kendi: oyuncunun kendi dönüşümü; yerinden zıplayıp bir tur döner. */
+  donusGoster(sn: number, kendi = false): void { this.donT = this.donS = sn; this.slotT = 0; this.kendi = kendi; this.canliKur() }
   get donuyor(): boolean { return this.donT > 0 }
   /** Zıplama itkisi gibi dışarıdan verilen esneme. */
   esnet(v: number): void { this.esH += v }
@@ -156,10 +158,11 @@ export class EsyaGorunum {
     const f = e.faz, kalk = 0.135 * boyut * this.ayakA, sal = Math.sin(f) * 0.075 * this.ayakA * (e.tur.h > 1.2 ? 0.55 : 1)
     if (e.kirik) this.kirikT += dt
     const kr = e.kirik ? yum(0, 0.25, this.kirikT) * (e.kucuk ? 1.4 : 1) : 0, o = this.el
+    const u = this.kendi && this.donT > 0 ? 1 - this.donT / this.donS : 0, havada = Math.sin(Math.PI * Math.min(1, u * 1.04)) * 0.42, tur = Math.PI * 2 * yum(0, 1, u)
     const y = this.donuk ?? e; this.yon = e.serbest ? this.yon + aci(this.yon, y.yon) * sonum(30, dt) : e.yon
-    this.kok.position.set(o ? o.x : y.x, (o ? o.y : y.y) + kalk + Math.abs(Math.cos(f)) * 0.035 * boyut * this.ayakA - kr * 0.02, o ? o.z : y.z)
+    this.kok.position.set(o ? o.x : y.x, (o ? o.y : y.y) + kalk + havada + Math.abs(Math.cos(f)) * 0.035 * boyut * this.ayakA - kr * 0.02, o ? o.z : y.z)
     this.yalpaRz += ((o ? o.rz : sal) - this.yalpaRz) * (o ? 1 : sonum(30, dt))
-    this.kok.rotation.set((o ? o.rx : 0) + kr * 0.1, o ? o.ry : this.yon, this.yalpaRz + kr * 0.17, 'YXZ')
+    this.kok.rotation.set((o ? o.rx : 0) + kr * 0.1, o ? o.ry : this.yon + tur, this.yalpaRz + kr * 0.17, 'YXZ')
     this.govde.scale.set(sx, sy, sx)
     if (this.gozler) {
       if (hedef) { X.copy(hedef); this.kok.updateMatrixWorld(); this.kok.worldToLocal(X) }
