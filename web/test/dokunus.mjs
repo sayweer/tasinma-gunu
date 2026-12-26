@@ -1,9 +1,9 @@
 // node test/dokunus.mjs : gerçek dokunma ve tuş girişiyle iki rol. Derlenmiş oyunu kendi sunucusunda açar.
 import { spawn } from 'node:child_process'
 import path from 'node:path'
-import { tarayici, uyu } from './tarayici.mjs'
+import { bosPort, tarayici, uyu } from './tarayici.mjs'
 
-const PORT = 5280 + Math.floor(Math.random() * 40), KOK = path.join(import.meta.dirname, '..'), url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk`
+const PORT = await bosPort(), KOK = path.join(import.meta.dirname, '..'), url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk`
 const sunucu = spawn('node', ['sunucu.mjs', String(PORT)], { cwd: KOK, stdio: 'ignore' }), sonuc = []
 const say = (ad, ok, ek = '') => { sonuc.push(ok); console.log(ok ? '  geçti ' : '  KALDI ', ad, ek) }
 /** Eşyayı odanın boş yerine, nakliyeciyi karşısına koyar. */

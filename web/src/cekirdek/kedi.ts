@@ -18,8 +18,11 @@ export class Kedi {
   miyavT = 0
   private dur = 0
   private bot: KediBot | null
-  constructor(x: number, z: number, yon: number, r: Rasgele) { this.x = x; this.z = z; this.yon = yon; this.bot = new KediBot(this, r) }
+  private r: Rasgele
+  constructor(x: number, z: number, yon: number, r: Rasgele) { this.x = x; this.z = z; this.yon = yon; this.r = r; this.bot = new KediBot(this, r) }
   yonet(no: number): void { this.sahip = no; this.bot = null; this.istek = { x: 0, z: 0 } }
+  /** Yöneten koptu: dönene kadar kedi kendi başına gezer. */
+  bosta(): void { this.uzak = null; this.istek = { x: 0, z: 0 }; this.bot = new KediBot(this, this.r) }
   zipla(): boolean { if (!this.yerde) return false; this.vy = ZIPLA; this.yerde = false; return true }
   adim(dt: number, L: readonly Esya[], nak: { x: number; z: number; y: number }): void {
     this.miyavT = Math.max(0, this.miyavT - dt)

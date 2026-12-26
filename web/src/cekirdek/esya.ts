@@ -47,6 +47,7 @@ export class Esya {
   donus(kod: string, gor?: string): void {
     this.tur = TUR[kod]!
     this.gor = gor ?? this.tur.gor[0]!
+    this.A = 8 * D * BOY[this.tur.boy].yalpa; this.k = 3.5
     this.yerde = false
   }
   /** Yürüyüş isteği (dünya yönünde, boyu 0..1). */

@@ -247,7 +247,7 @@ export class El {
   }
   kilik(s: Saklanan, tur: string, neden: Neden): void {
     const e = s.esya
-    e.donus(tur, sec(TUR[tur]!.gor, this.r)); e.A = 8 * Math.PI / 180 * BOY[e.tur.boy].yalpa; e.k = 3.5
+    e.donus(tur, sec(TUR[tur]!.gor, this.r))
     this.ol({ t: 'donustu', s, neden }); if (this.evre == 'tasi' && neden != 'dalga') this.nakBot?.pufladi(e)
   }
   zipla(s: Saklanan): void { if (this.evre != 'bitti' && s.durum == 'serbest' && s.esya.zipla()) this.ol({ t: 'zipladi', e: s.esya }) }

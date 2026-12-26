@@ -104,7 +104,7 @@ export class Hakem {
   }
   /** Kedi oyuncunun cihazında yürür; eşyaları ittiği burada hesaplanır. */
   private kediBagla(i: number): void {
-    const k = this.el.kediler[i]!
+    const k = this.el.kediler[i]!; k.yonet(k.sahip)
     k.uzak = dt => { const p = this.kediP.get(i); if (!p) return; kediUygula(k, p, dt); carpis({ x: k.x, y: k.y, z: k.z, temas: k.temas }, 0.15, 0.4, this.el.L, dt, null, true, true) }
   }
   private yurut(s: Saklanan, dt: number): void {
@@ -137,6 +137,12 @@ export class Hakem {
       const var_ = this.bag.bagli(s.kim)
       if (!var_ && !s.bot) { s.uzak = null; new BotSaklanan(this.el, s, 0.5) } else if (var_ && s.bot) { s.bot = null; s.istek = { x: 0, z: 0 }; s.uzak = dt => this.yurut(s, dt) }
     }
+    this.el.kediler.forEach((k, i) => {
+      const s = this.el.saklananlar[k.sahip]
+      if (!s?.kim || s.kim == KIM) return
+      const bagli = this.bag.bagli(s.kim)
+      if (!bagli && k.uzak) { this.kediP.delete(i); k.bosta() } else if (bagli && !k.uzak) this.kediBagla(i)
+    })
     this.son.clear(); if (this.el.sonuc) this.bag.yolla({ t: 'olay', o: { t: 'son', sonuc: this.el.sonuc } }); else this.gonder(true)
   }
 }
@@ -249,6 +255,8 @@ export class UzakEl extends El {
     }
     n.yukuTasi()
     if (this.evre != 'bitti') this.kediler.forEach((k, i) => { k.adim(dt, this.L, n); if (ben && k.sahip == ben.no && !k.uzak && (this.kediT += dt) > 0.05) { this.kediT = 0; this.bag.yolla({ t: 'kedi', i, p: [k.x, k.y, k.z, k.yon, k.hiz].map(y3).concat(k.yerde ? 1 : 0) }) } })
+    // kendi yerini bu cihaz hesaplar: kedinin itişi de burada uygulanmalı, yoksa hakemdeki itiş geri alınır
+    if (ben?.durum == 'serbest' && this.evre != 'bitti') for (const k of this.kediler) if (k.sahip != ben.no) carpis({ x: k.x, y: k.y, z: k.z, temas: k.temas }, 0.15, 0.4, [ben.esya], dt, null, true, true)
     if (!ben || this.evre == 'bitti') return
     ben.zarT = Math.max(0, ben.zarT - dt); if (this.evre == 'tasi' && ben.durum == 'serbest') ben.sesT -= dt
     const e = ben.esya
