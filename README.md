@@ -6,6 +6,8 @@ Evin bütün eşyası salona yığılmış, kamyon kapıda. Bazı eşyalar canl�
 ![Kapanış](web/ekran/kapanis.jpg)
 ![Yakalandın](web/ekran/yakalandi.jpg)
 ![Albüm](web/ekran/album.jpg)
+![Gün batımı](web/ekran/batim.jpg)
+![Yağmur](web/ekran/yagmur.jpg)
 ![Elektrik kesildi](web/ekran/gece.jpg)
 
 ## Oyna
@@ -42,6 +44,7 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 
 ## Günün hâli
 İlk iki elden sonra eller ara ara özel bir günle gelir:
+- **Günün saati:** Aynı salon sabah serin, gün batımında turuncu, yağmurda loştur; oynanışı değiştirmez.
 - **Zar çıldırdı:** Her 16 saniyede bir saklananlar ve gerçek eşyaların bir bölümü birden dönüşür.
 - **İstila:** Oda tek bir eşyayla dolar (kitap, ördek, tuvalet pompası…), herkes onlardan biridir.
 - **Elektrik kesildi:** Işık yalnız nakliyecinin kafa lambasından ve şömineden gelir. Lambanın dışındaki gözler arada parlar.

@@ -17,11 +17,23 @@ export function sesAc(): void {
       const s = c.createDynamicsCompressor(); ana.connect(s).connect(c.destination)
       muzikK = c.createGain(); muzikK.gain.value = 0.0; muzikK.connect(ana)
       gur = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = gur.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+      if (yagmurIst) yagmurSesi(true)
     } catch { return }
   }
   if (c.state != 'running') c.resume().catch(() => {})
 }
 document.addEventListener('visibilitychange', () => { if (!c) return; if (document.hidden) c.suspend().catch(() => {}); else c.resume().catch(() => {}) })
+let yagmurK: GainNode | null = null, yagmurIst = false
+/** Yağmurlu elin sürekli hışırtısı: iki ayrı hızda dönen gürültü, tekrar ettiği duyulmaz. */
+export function yagmurSesi(v: boolean): void {
+  yagmurIst = v
+  if (!c || !gur || !ana || (!v && !yagmurK)) return
+  if (!yagmurK) {
+    yagmurK = c.createGain(); yagmurK.gain.value = 0; yagmurK.connect(ana)
+    for (const [hiz, f, guc] of [[0.83, 900, 0.5], [1.13, 3400, 0.22]] as const) { const n = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); n.buffer = gur; n.loop = true; n.playbackRate.value = hiz; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 0.5; g.gain.value = guc; n.connect(b).connect(g).connect(yagmurK); n.start() }
+  }
+  yagmurK.gain.setTargetAtTime(v ? 0.11 : 0, c.currentTime, 0.7)
+}
 export function sesDegis(): boolean { acik = !acik; yazD('tg:ses', acik ? '1' : '0'); if (ana) ana.gain.value = acik ? ANA_SES : 0; return acik }
 export function dinle(x: number, z: number, yon: number): void { kulak.x = x; kulak.z = z; kulak.yon = yon; kulak.icerde = z < 3.4 }
 

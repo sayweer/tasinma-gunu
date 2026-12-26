@@ -23,11 +23,12 @@ import { albumeYaz, kayit, sakla } from './kayit.ts'
 import { ayakkabiDagit, CIFTLER } from './cekirdek/ayakkabi.ts'
 import { ayakkabi } from './gorunum/ayakkabi-gorunum.ts'
 import { tamEkran } from './uyanik.ts'
+import { HAVALAR, havaAdim, havaKur, saatHavasi, type Hava } from './gorunum/hava.ts'
 import { Lamba } from './gorunum/lamba.ts'
 import { Solan } from './gorunum/solan.ts'
 import { gece } from './gorunum/malzeme.js'
 import { sozSec } from './sozler.ts'
-import { dinle, muzik, ses, sesDegis, titret, acik as sesAcik } from './ses.ts'
+import { dinle, muzik, ses, sesDegis, titret, yagmurSesi, acik as sesAcik } from './ses.ts'
 
 type Rol = 'nak' | 'sak' | 'izle'
 type Mod = 'acilis' | 'el' | 'kapanis' | 'sonuc'
@@ -46,8 +47,16 @@ const benMi = (e: Esya): boolean => ben != null && ben.esya === e
 
 // ---------- el kurma ----------
 function temizle(): void { bekle = []; kediNo = -1; for (const k of kediG) k.sil(); kediG.length = 0; for (const g of gorunum.values()) g.sil(); gorunum.clear(); ef.temizle(); yaziSil(); tusBirak(); $('#ok').dataset.yon = '' }
+/** Günün saati: açılışta oyuncunun kendi saati, ilk elde hep öğle, sonra elin tohumundan; yani herkeste aynı. */
+function havaSec(k: Kurulum): Hava {
+  const p = P.get('hava') as Hava | null
+  if (p && HAVALAR.includes(p)) return p
+  if (k.gun == 'gece') return 'ogle'
+  if (!k.nakAd) return saatHavasi()
+  return k.gorevsiz && kayit.el < 2 ? 'ogle' : (['ogle', 'ogle', 'sabah', 'batim', 'batim', 'yagmur'] as const)[k.tohum % 6]!
+}
 function elKur(k: Kurulum, huy: number): void {
-  temizle(); sonSonuc = null; kapanisTemizle(); karart(k.gun == 'gece')
+  temizle(); sonSonuc = null; kapanisTemizle(); karart(k.gun == 'gece'); const hava = havaSec(k); havaKur(hava); yagmurSesi(hava == 'yagmur')
   bugun = HUYLAR[huy]!; const kilik = k.nakKim ? HUYLAR[k.tohum % HUYLAR.length]! : bugun // insan nakliyeci de her elde başka görünür
   yelek.value.set(kilik.renk); nakG.tak(kilik.aksesuar)
   const uzakta = bag != null && k.nakKim != null && k.nakKim != KIM
@@ -414,7 +423,7 @@ uzerine('albumKapat', () => goster('album', false))
 function girdi(): { x: number; z: number } { const g = istek(), y = kam.yon(), s = Math.sin(y), c = Math.cos(y); return { x: -g.z * s - g.x * c, z: -g.z * c + g.x * s } }
 function adim(): void {
   zaman.value += dt
-  const t = zaman.value; kor.color.setRGB(3, 0.9, 0.2).multiplyScalar(0.75 + 0.18 * Math.sin(t * 7.3) + 0.12 * Math.sin(t * 12.7 + 1))
+  const t = zaman.value, titre = 0.75 + 0.18 * Math.sin(t * 7.3) + 0.12 * Math.sin(t * 12.7 + 1); havaAdim(titre); kor.color.setRGB(3, 0.9, 0.2).multiplyScalar(titre)
   for (const b of bekle) b.t -= dt
   const hazir = bekle.filter(b => b.t <= 0); if (hazir.length) { bekle = bekle.filter(b => b.t > 0); for (const b of hazir) b.f() }
   if (koptuT > 0) { koptuT -= dt; yaz('kopukS', Math.max(0, Math.ceil(koptuT))); if (koptuT <= 0) { bagKapat(); acilis(); yaz('altY', 'Bağlantı koptu.'); return } return } // kopukken el durur: hakem süreyi tek başına bitirmesin
