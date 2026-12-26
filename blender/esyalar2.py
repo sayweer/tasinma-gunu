@@ -445,7 +445,7 @@ def vantilator():
 def akvaryum():
     """Fanusta balık: cam yerine açık mavi su, cam parlaklığı pürüzden gelir."""
     P = []; su = malzeme('su', '#9fd3dc', .06); t = PLASTIK('turuncu', '#ee6a1c'); k = malzeme('kum', '#dcc38d', .9); s = KOYU(); b = malzeme('beyaz', '#ffffff', .4); y = malzeme('yosun', '#4d8a45', .6)
-    P.append(torna('fanus', kopya([(0, 0), (.085, 0), (.095, .008), (.150, .075), (.162, .140), (.140, .215), (.118, .240)], n=7), su, seg=40)); P.append(torna('agiz', kopya([(.114, .236), (.122, .246), (.134, .258), (.130, .264), (.116, .250)], n=3), b, seg=36)); P.append(torna('yuz', [(0, .236), (.116, .236)], malzeme('su2', '#bfe6ea', .05), seg=32))
+    P.append(torna('fanus', kopya([(0, 0), (.085, 0), (.095, .008), (.150, .075), (.162, .140), (.140, .215), (.118, .240)], n=7), su, seg=40)); P.append(torna('agiz', kopya([(.114, .236), (.122, .246), (.134, .258), (.130, .264), (.116, .250)], n=3), b, seg=36)); P.append(torna('yuz', [(0, .238), (.117, .235)], malzeme('su2', '#bfe6ea', .05), seg=32))
     pr = [(.0, .0), (.095, .008), (.150, .075), (.162, .140), (.140, .215)]; yr = lambda z: float(np.interp(z, [q[1] for q in pr], [q[0] for q in pr]))
     P.append(torna('kum', [(yr(z) + .0008, z) for z in np.linspace(.004, .040, 6)], k, seg=40))
     def yuzeye(o, z, a):                                                        # süsleri camın içindeymiş gibi yüzeye oturtur
@@ -617,7 +617,7 @@ def ayak():
     P.append(yont('g', lambda p: yk(birlestir([elips(p, (0, -.030, .045), (.050, .085, .046)), elips(p, (0, .035, .052), (.043, .050, .052)), kapsul(p, (0, .030, .060), (0, .030, .092), .036, .034)], .025), f32(.012) - p[2], .006), (-.07, -.13, 0), (.07, .10, .14), .0045, k))
     P.append(yont('taban', lambda p: yk(elips(p, (0, -.022, .012), (.057, .104, .05)), np.abs(p[2] - f32(.011)) - f32(.011), .006), (-.07, -.14, -.01), (.07, .10, .04), .0045, b)); P.append(yont('burun', lambda p: yk(elips(p, (0, -.030, .040), (.052, .088, .046)), p[1] + f32(.080), .006), (-.06, -.13, .0), (.06, -.07, .09), .0045, b))
     for i in range(3): P.append(boru('bag', [(-.024, -.045 + i * .022, .083 + i * .009), (0, -.048 + i * .022, .092 + i * .009), (.024, -.045 + i * .022, .083 + i * .009)], .0045, b, 6))
-    P.append(torna('bacak', [(.030, .10), (.027, .13), (.025, .30), (0, .30)], c, (0, .030, 0), 16)); P.append(torna('serit', [(.0275, .150), (.0285, .152), (.0285, .164), (.0275, .166)], s, (0, .030, 0), 16)); P.append(torna('serit', [(.0270, .176), (.0280, .178), (.0280, .190), (.0268, .192)], k, (0, .030, 0), 16))
+    P.append(torna('bacak', [(.030, .10), (.027, .13), (.026, .205), (0, .207)], c, (0, .030, 0), 16)); P.append(torna('serit', [(.0272, .138), (.0284, .140), (.0284, .150), (.0272, .152)], s, (0, .030, 0), 16)); P.append(torna('serit', [(.0268, .160), (.0280, .162), (.0280, .172), (.0268, .174)], k, (0, .030, 0), 16))
     return tekle('ayak', P)
 
 

@@ -7,6 +7,7 @@ from pisir import C, uv_ac, pisir, kaydet, yer_golgesi, disa
 BUYUK = {'buzdolabi', 'camasir', 'televizyon', 'bavul', 'pazar_arabasi', 'camasirlik', 'gitar', 'masa', 'sehpa', 'sifonyer', 'portmanto', 'davul_firin', 'klozet', 'fici'}   # 1024 doku
 YUKSEKTEN = {'puf', 'top', 'pazar_arabasi'}                                      # yüz yüz boyanan yoğun ağ: hafif ağa normaliyle aktarılır
 UCGEN = {'ayak': 1300, 'gitar': 6500, 'supurge': 6500, 'klozet': 5200, 'cuce': 6500, 'sallanan_at': 6500, 'ayi': 5200, 'pazar_arabasi': 6500, 'camasirlik': 6500, 'vantilator': 6500, 'kaktus': 5000, 'bust': 5200, 'televizyon': 5200, 'semaver': 6000, 'portmanto': 6000}
+KORU = ('havlu', 'gomlek', 'ortu', 'atki', 'dantel', 'balik')                      # ince kumaşlar sadeleşince diş diş oluyor
 _tekle = tekle
 
 
@@ -16,10 +17,10 @@ def hafif_tekle(ad, objs):
     for o in objs:
         if o.modifiers: m = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = m
         say[o] = sum(len(p.vertices) - 2 for p in o.data.polygons)
-    kucuk = sum(n for n in say.values() if n <= 420); buyuk = sum(n for n in say.values() if n > 420); oran = max(.02, (hedef - kucuk) / max(1, buyuk))
+    tut = {o for o, n in say.items() if n <= 420 or o.name.startswith(KORU)}; kucuk = sum(say[o] for o in tut); buyuk = sum(n for o, n in say.items() if o not in tut); oran = max(.02, (hedef - kucuk) / max(1, buyuk))
     if oran < 1:
         for o, n in say.items():
-            if n <= 420: continue
+            if o in tut: continue
             m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, max(oran, 420 / n))
     return _tekle(ad, objs)
 
