@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+__pycache__/
+blender/cikti/
+*.blend1
+*.log
+.env*
