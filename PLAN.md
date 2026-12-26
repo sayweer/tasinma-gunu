@@ -14,6 +14,7 @@ Cihazlar: iPhone 16 Pro, Realme C55 (en zayıf ölçüt), MacBook Air M2. Taray�
 - [x] Kaçış fotoğrafı (`foto.ts`): resim yalnız cihazda üretilir, hiçbir yere yüklenmez
 - [x] Müşterinin acele isteği: iki tarafa da +2, elde 2-3 kez (`el.ts` aceleAdim)
 - [x] Taşınma haftası: yedi günlük yolculuk, gün başına üç yıldız, iki hafta düzeni (`hafta.ts`)
+- [x] Tren yolu günü: saat `trenSaati` ile kalan süreden okunur, ağ mesajı yok; canlı ve gerçek aynı titrer (`sarsinti`)
 - [x] Kedi baskını günü, kedi siperi (bot `kedide`), kedilerin kürk rengi
 - [x] Günün saati: öğle, sabah, gün batımı, yağmur. Tek renk çarpanı ve güneşin rengi, ek ışık yok (`gorunum/hava.ts`, `?hava=`)
 - [x] Gizli görevler: on küçük hedef, kamyona binince +2 (`cekirdek/gorevler.ts`)

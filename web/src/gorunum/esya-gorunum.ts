@@ -69,6 +69,9 @@ export class Gozler {
   }
 }
 
+/** Tren geçerken evin titremesi, 0..1: canlı da gerçek de aynı titrer. */
+export const sarsinti = { v: 0, t: 0 }
+
 export class EsyaGorunum {
   kok = new T.Group()
   private govde = new T.Group()
@@ -163,6 +166,7 @@ export class EsyaGorunum {
     this.kok.position.set(o ? o.x : y.x, (o ? o.y : y.y) + kalk + havada + Math.abs(Math.cos(f)) * 0.035 * boyut * this.ayakA - kr * 0.02, o ? o.z : y.z)
     this.yalpaRz += ((o ? o.rz : sal) - this.yalpaRz) * (o ? 1 : sonum(30, dt))
     this.kok.rotation.set((o ? o.rx : 0) + kr * 0.1, o ? o.ry : this.yon + tur, this.yalpaRz + kr * 0.17, 'YXZ')
+    if (sarsinti.v > 0 && e.serbest) { const b = sarsinti.v * (e.kucuk ? 1.3 : e.tur.boy == 'orta' ? 0.9 : 0.55), i = e.id; this.kok.position.y += Math.abs(Math.sin(sarsinti.t * 19 + i * 1.7)) * 0.03 * b; this.kok.rotation.z += Math.sin(sarsinti.t * 33 + i * 2.3) * 0.045 * b; this.kok.rotation.y += Math.sin(sarsinti.t * 23 + i) * 0.05 * b }
     this.govde.scale.set(sx, sy, sx)
     if (this.gozler) {
       if (hedef) { X.copy(hedef); this.kok.updateMatrixWorld(); this.kok.worldToLocal(X) }

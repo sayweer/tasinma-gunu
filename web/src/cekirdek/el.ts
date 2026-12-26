@@ -10,7 +10,7 @@ import { Nakliyeci } from './nakliyeci.ts'
 import { aci, karistir, kis, sec, tohumla, uzaklik, type Rasgele } from './sayi.ts'
 import type { BotNakliyeci, BotSaklanan } from './botlar.ts'
 
-export const KURAL = { hazirlik: 13, sure: 120, liste: 8, civi: 3, zar: 14, ses: 24, sesMenzil: 3.6, kirCeza: 6, menzil: 4.8, dalga: 16, kamyonPuan: 5, seferPuan: 4, gorevPuan: 2, /** Zar puanı: hazırlıkta atılan bir kez 1, nakliyeci evdeyken atılan her biri 2. */ zarHazirlik: 1, zarPuan: 2, zarTavan: 5, /** Kedinin ya da kamyondakinin kurduğu tuzağın ömrü ve elde verebileceği en çok puan. */ tuzakSure: 8, tuzakTavan: 3, yakala: 3, yakalaOyuncu: 4, yakalaBot: 1, /** Müşterinin acele isteği: süresi, ilk gelişi, iki istek arası ve puanı. */ acele: 25, aceleIlk: 14, aceleAra: 16, acelePuan: 2, karar: 7, geriSon: 12, kurum: 1.6, buhar: 2.2, kor: 1.3, hunerBekle: 9 } as const
+export const KURAL = { hazirlik: 13, sure: 120, liste: 8, civi: 3, zar: 14, ses: 24, sesMenzil: 3.6, kirCeza: 6, menzil: 4.8, dalga: 16, /** Tren: ilk gelişi, iki tren arası, geçişi ve düdüğün önceden duyulduğu süre. */ trenIlk: 9, trenAra: 18, trenSure: 3.4, trenHaber: 2.2, kamyonPuan: 5, seferPuan: 4, gorevPuan: 2, /** Zar puanı: hazırlıkta atılan bir kez 1, nakliyeci evdeyken atılan her biri 2. */ zarHazirlik: 1, zarPuan: 2, zarTavan: 5, /** Kedinin ya da kamyondakinin kurduğu tuzağın ömrü ve elde verebileceği en çok puan. */ tuzakSure: 8, tuzakTavan: 3, yakala: 3, yakalaOyuncu: 4, yakalaBot: 1, /** Müşterinin acele isteği: süresi, ilk gelişi, iki istek arası ve puanı. */ acele: 25, aceleIlk: 14, aceleAra: 16, acelePuan: 2, karar: 7, geriSon: 12, kurum: 1.6, buhar: 2.2, kor: 1.3, hunerBekle: 9 } as const
 export type Durum = 'serbest' | 'kucakta' | 'kamyonda' | 'yakalandi' | 'evde'
 export type Evre = 'saklan' | 'tasi' | 'bitti'
 
@@ -99,13 +99,14 @@ export type Olay =
   | { t: 'tik'; kalan: number }
   | { t: 'son'; sonuc: Sonuc }
 
-/** Günün hâli: o elin kuralını değiştirir. zar: herkes durmadan dönüşür; istila: oda tek türle dolar; kedi: beş kedi her şeyi devirir; gece: ışık yalnız nakliyecinin lambası. */
-export type GunHali = 'zar' | 'istila' | 'gece' | 'kedi'
+/** Günün hâli: o elin kuralını değiştirir. zar: herkes durmadan dönüşür; istila: oda tek türle dolar; kedi: beş kedi her şeyi devirir; gece: ışık yalnız nakliyecinin lambası; tren: arada bütün ev titrer, o sırada kıpırdayan seçilmez. */
+export type GunHali = 'zar' | 'istila' | 'gece' | 'kedi' | 'tren'
 export const GUNLER: Record<GunHali, { ad: string; soz: string }> = {
   zar: { ad: 'Zar çıldırdı', soz: 'Her 16 saniyede bir herkes ve her şey dönüşür.' },
   istila: { ad: 'İstila', soz: 'Oda tek bir eşyayla doldu. Aralarına karış.' },
   gece: { ad: 'Elektrik kesildi', soz: 'Nakliyeci yalnız lambasının vurduğu yeri görür.' },
   kedi: { ad: 'Kedi baskını', soz: 'Kedinin dibinde kıpırda: suç ona kalır!' },
+  tren: { ad: 'Tren yolu', soz: 'Tren geçerken bütün ev titrer. O sırada KOŞ!' },
 }
 export interface Kurulum { gun?: GunHali; /** İlk eller: görev verilmez. */ gorevsiz?: boolean; nakAd: string; nakKim: string | null; saklananlar: { ad: string; kim: string | null; cift?: number }[]; tohum: number; zor?: number; liste?: number; sure?: number; hazirlik?: number }
 
@@ -428,6 +429,15 @@ export class El {
   }
 
   // ---------- akış ----------
+  /** Tren saati: gelişine kalan (eksi) ya da geçişinde ilerleyen (artı) saniye; tren günü değilse null. Kalan süreden okunur, her cihazda aynıdır. */
+  get trenSaati(): number | null {
+    if (this.k.gun != 'tren' || this.evre != 'tasi') return null
+    const g = (this.k.sure ?? KURAL.sure) - this.sure - KURAL.trenIlk
+    if (g < 0) return g
+    const t = g % KURAL.trenAra; return t < KURAL.trenSure ? t : t - KURAL.trenAra
+  }
+  /** Evin titremesi, 0..1. */
+  get titreme(): number { const t = this.trenSaati; return t == null || t < 0 ? 0 : Math.min(1, t * 3, (KURAL.trenSure - t) * 3) }
   adim(dt: number): void {
     this.zaman += dt
     const n = this.nak

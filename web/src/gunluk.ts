@@ -7,7 +7,7 @@ import type { Gun } from './hafta.ts'
 /** gun: 20261226 gibi; puan: o günün en iyisi; seri: üst üste oynanan gün. */
 export interface Gunluk { gun: number; puan: number; seri: number }
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
-const HAVA: readonly Hava[] = ['ogle', 'sabah', 'batim', 'yagmur'], HAL: readonly (GunHali | undefined)[] = [undefined, undefined, 'zar', 'istila', 'gece', 'kedi']
+const HAVA: readonly Hava[] = ['ogle', 'sabah', 'batim', 'yagmur'], HAL: readonly (GunHali | undefined)[] = [undefined, undefined, 'zar', 'istila', 'gece', 'kedi', 'tren']
 
 export const tarih = (d = new Date()): number => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()
 export const tarihYaz = (t: number): string => `${t % 100} ${AY[(Math.floor(t / 100) % 100) - 1]}`

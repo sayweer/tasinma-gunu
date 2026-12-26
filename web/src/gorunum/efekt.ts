@@ -69,6 +69,8 @@ export class Efekt {
   isik(e: Esya): void { const y = e.y + e.tur.h * 0.8; for (let i = 0; i < 5; i++) this.at(e.x, y, e.z, 0, 0, 0, 0.35 + i * 0.09, 1.7 - i * 0.28, ISIK[0]!, 0, -0.8); for (let i = 0; i < 22; i++) { const a = r(0, 6.3), v = r(1.2, 3); this.at(e.x, y, e.z, Math.cos(a) * v, r(-0.6, 1.6), Math.sin(a) * v, r(0.25, 0.5), r(0.03, 0.07), ISIK[1]!, 0, 0.95) } }
   /** n: bütün salon birden dönüşürken az; havuz taşarsa ilk dönüşenler tozsuz kalıp belli olur. */
   puf(e: Esya, n = 30): void { const h = Math.min(1.5, e.tur.h); for (let i = 0; i < n; i++) { const a = r(0, 6.3); this.at(e.x + Math.cos(a) * r(0.05, 0.3), e.y + r(0.05, h), e.z + Math.sin(a) * r(0.05, 0.3), Math.cos(a) * r(0.4, 1.3), r(0.1, 0.8), Math.sin(a) * r(0.4, 1.3), r(0.35, 0.7), r(0.1, 0.24), PUF, 0, 0.85, e.y) } }
+  /** Titreyen tavandan dökülen toz. */
+  tavan(): void { const x = r(-3.6, 3.6), z = r(-2.6, 2.6); for (let i = 0; i < 3; i++) this.at(x + r(-0.1, 0.1), 3.1, z + r(-0.1, 0.1), r(-0.05, 0.05), r(-0.5, -0.1), r(-0.05, 0.05), r(1.4, 2.2), r(0.02, 0.05), TOZ, -0.7, 0.75) }
   kirik(e: Esya): void { for (let i = 0; i < 26; i++) { const a = r(0, 6.3); this.at(e.x, e.y + r(0.1, 0.6), e.z, Math.cos(a) * r(0.5, 2.2), r(1, 3), Math.sin(a) * r(0.5, 2.2), r(0.5, 1), r(0.025, 0.06), KIY[i % 3]!, -7, 1, e.y) } this.toz(e, e.tur.yar, 10) }
   konfeti(x: number, y: number, z: number, n = 60): void { for (let i = 0; i < n; i++) { const a = r(0, 6.3); this.at(x, y, z, Math.cos(a) * r(0.4, 2), r(1.4, 3.8), Math.sin(a) * r(0.4, 2), r(1.2, 2.4), r(0.035, 0.065), KON[i % 5]!, -3.6) } }
   atis(n: Nakliyeci, e: Esya): void {

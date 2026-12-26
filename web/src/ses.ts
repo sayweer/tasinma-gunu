@@ -123,6 +123,14 @@ export const ses = {
     if (g == 'gece') { ton(180, 42, 0.9, 0.3, { tip: 'sawtooth' }); hisir(240, 2, 0.7, 0.2, { ge: 0.05 }); ton(1900, 60, 0.12, 0.12, { tip: 'square' }) } // şalter atar
     else for (let i = 0; i < 7; i++) ton(330 * 1.122 ** i, 340 * 1.122 ** i, 0.09, 0.13, { tip: 'triangle', ge: i * 0.06 })
   },
+  /** Uzaktan gelen trenin iki sesli düdüğü. */
+  duduk: (): void => { for (const [ge, s] of [[0, 0.32], [0.42, 0.85]] as const) for (const f of [311, 370, 466]) ton(f * 0.985, f, s, 0.075, { tip: 'sawtooth', ge, a: 0.05 }) },
+  /** Evin dibinden geçen tren: gürültü, ray ekleri, tıngırdayan camlar. */
+  tren: (sn: number): void => {
+    hisir(85, 0.7, sn, 0.5, { a: sn * 0.25 }); hisir(420, 0.6, sn, 0.13, { a: sn * 0.25 })
+    for (let t = 0.25; t < sn - 0.3; t += 0.46) for (const [d, g] of [[0, 1], [0.13, 0.75]] as const) { ton(120, 52, 0.09, 0.26 * g, { ge: t + d }); hisir(900, 1.4, 0.05, 0.13 * g, { ge: t + d }) }
+    for (let i = 0; i < 16; i++) ton(rs(2300, 3600), rs(2200, 3400), 0.05, 0.022, { tip: 'triangle', ge: rs(0.3, sn - 0.4) })
+  },
   tik: (): void => ton(1100, 1000, 0.04, 0.13, { tip: 'square' }),
   dugme: (): void => ton(620, 760, 0.05, 0.08, { tip: 'triangle' }),
   yakala: (): void => [392, 523, 659, 784].forEach((f, i) => ton(f, f, 0.2, 0.16, { tip: 'triangle', ge: i * 0.08 })),

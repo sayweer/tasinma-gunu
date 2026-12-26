@@ -107,6 +107,7 @@ test('yakalanan oyuncu çok oyunculuda kediye geçer', () => {
   const i = o.kediOl(s); assert.equal(o.kediler[i]!.sahip, s.no); assert.equal(o.kediOl(s), i); assert.notEqual(o.kediOl(o.saklananlar[1]!), i)
 })
 
+const karsiBak = (o: El, e: Esya): void => { o.nak.yon = Math.atan2(e.x - o.nak.x, e.z - o.nak.z) }
 const gunlu = (gun: GunHali, tohum: number): El => new El({ nakAd: 'N', nakKim: 'n', saklananlar: [{ ad: 'A', kim: 'a' }, { ad: 'B', kim: 'b' }], tohum, gun }, () => {})
 test('istila: oda tek türle dolar ve liste taşınabilir', () => {
   for (let t = 1; t < 12; t++) {
@@ -373,4 +374,13 @@ test('yazılar: haber dersi silemez, uyarı her şeyin önüne geçer, okunmayan
   y.ekle('Nakliyeci dışarıda: ZAR AT!', 3, 1, 'zar'); y.duyuru(); assert.match(y.simdi!.metin, /ZAR/); gec(4); y.sil()
   y.ekle('Bir haber', 2); y.duyuru(); assert.equal(y.simdi, null); y.ekle('Uyarı', 1, 2); y.ekle('Ders metni burada', 2, 1, 'd'); gec(2, true); assert.equal(y.simdi, null, 'ders büyük duyurunun bitmesini bekler'); gec(0.1); assert.match(y.simdi!.metin, /Ders/)
   assert.ok(okuma('tek') < 1 && okuma('Solda sürükle: yürü. Sağda sürükle: çevrene bak.') > 2)
+})
+test('tren günü: saat her cihazda aynı; titrerken yürüyen fark edilmez, tren yokken edilir', () => {
+  const o = gunlu('tren', 6); assert.equal(o.trenSaati, null); while (o.evre == 'saklan') o.adim(DT); let gecis = 0, once = 0; for (let i = 0; i < 60 * 60; i++) { o.adim(DT); const v = o.titreme; assert.ok(v >= 0 && v <= 1); if (v > 0 && !once) gecis++; once = v }
+  assert.equal(gecis, 3); assert.equal(gunlu('gece', 6).titreme, 0)
+  const kusku = (tren: boolean): boolean => {
+    const { o, s, ilerle } = kur(8, 2); if (tren) o.k.gun = 'tren'; let gordu = false; karsi(o, s.esya, 2.2); const b = new BotNakliyeci(o, HUYLAR[1]!), sahte = b as unknown as { avla(e: Esya): void }; sahte.avla = e => { if (e === s.esya) gordu = true }
+    o.sure = KURAL.sure - KURAL.trenIlk - 0.3; for (let i = 0; i < 2.4 / DT; i++) { karsiBak(o, s.esya); s.istek = { x: i % 60 < 30 ? 1 : -1, z: 0 }; ilerle(DT) } return gordu
+  }
+  assert.ok(!kusku(true)); assert.ok(kusku(false))
 })

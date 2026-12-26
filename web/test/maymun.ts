@@ -6,7 +6,7 @@ import type { Esya } from '../src/cekirdek/esya.ts'
 import { mobilyadanCik, SINIR } from '../src/cekirdek/oda.ts'
 import { tohumla, uzaklik } from '../src/cekirdek/sayi.ts'
 
-const DT = 1 / 60, HAL: (GunHali | undefined)[] = [undefined, 'zar', 'istila', 'gece', 'kedi']
+const DT = 1 / 60, HAL: (GunHali | undefined)[] = [undefined, 'zar', 'istila', 'gece', 'kedi', 'tren']
 const ustUste = (a: Esya, b: Esya): boolean => a.y > b.y + b.tur.h - 0.05 || (!!b.tur.ustu && a.y >= b.y + b.tur.ustu - 0.05)
 
 export function maymun(rol: 'nak' | 'sak', eller: number): string[] {

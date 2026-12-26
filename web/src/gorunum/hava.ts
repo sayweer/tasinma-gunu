@@ -40,6 +40,8 @@ export function havaKur(h: Hava): void {
   if (h == 'yagmur') yagmur ??= yagmurKur(); if (yagmur) yagmur.visible = h == 'yagmur'
   R.shadowMap.needsUpdate = true
 }
+/** Geçen vagonlar pencereden giren güneşi keser. v: geçişin gücü. */
+export function vagonGolgesi(v: number, t: number): void { if (gece[0]) return; const g = gunes.userData.guc as number; gunes.intensity = v > 0 ? g * (1 - 0.75 * v * (Math.sin(t * 11) > -0.2 ? 1 : 0)) : g }
 /** Köz ışığı titrer. Açılışta kamera evin dışındadır: yağmur perdesi salonun önüne düşmesin. */
 export function havaAdim(kor: number): void { for (const p of perdeler) p.visible = duvarOn.visible; if (AYAR[simdi].koz) gece[11] = AYAR[simdi].koz * kor }
 /** Açılışta oyuncunun kendi saati. */

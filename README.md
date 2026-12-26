@@ -65,6 +65,7 @@ Haftanın bazı günleri, nakliyeciyken ve çok oyunculuda da ara ara gelir:
 - **İstila:** Oda tek bir eşyayla dolar (kitap, ördek, tuvalet pompası…), herkes onlardan biridir.
 - **Kedi baskını:** Beş kedi her şeyi devirir. Nakliyeci, kedinin dibinde kıpırdayanı kediden bilir.
 - **Elektrik kesildi:** Işık yalnız nakliyecinin kafa lambasından ve şömineden gelir. Lambanın dışındaki gözler arada parlar.
+- **Tren yolu:** 18 saniyede bir tren geçer, bütün ev 3 saniye titrer. O sırada yürüyen seçilmez: düdüğü duyunca hazırlan, titreyince koş. Eşyaların yerini aklında tutan Hafız Recep yine de aldanmaz.
 
 ![Kedi baskını](web/ekran/kedi-baskini.jpg)
 

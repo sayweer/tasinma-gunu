@@ -11,7 +11,7 @@ type Kisa = readonly [huy: number, hava: Hava, hal?: GunHali]
 /** İlk hafta her gün tek yeni şey tanıtır; sonraki haftalar iki düzen arasında gidip gelir. */
 const DUZEN: readonly (readonly Kisa[])[] = [
   [[0, 'ogle'], [1, 'sabah'], [2, 'batim'], [3, 'yagmur'], [0, 'ogle', 'zar'], [1, 'ogle', 'gece'], [2, 'batim', 'kedi']],
-  [[0, 'sabah', 'istila'], [3, 'ogle', 'zar'], [1, 'batim'], [2, 'ogle', 'gece'], [3, 'yagmur', 'kedi'], [0, 'ogle', 'gece'], [2, 'batim', 'istila']],
+  [[0, 'sabah', 'istila'], [3, 'ogle', 'zar'], [1, 'batim'], [2, 'sabah', 'tren'], [3, 'yagmur', 'kedi'], [0, 'ogle', 'gece'], [2, 'batim', 'istila']],
 ]
 export const haftaNo = (y: Yol): number => Math.floor(y.gun / GUN_SAYISI)
 /** Bu haftanın açık olan son günü. */

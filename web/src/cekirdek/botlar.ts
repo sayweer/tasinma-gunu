@@ -1,6 +1,6 @@
 // Botlar yalnız bir insanın görüp duyabileceğini bilir: gizli kimliğe bakmazlar (bkz. gorur, sup).
 import { yolda } from './dizilis.ts'
-import type { El, Saklanan, SozAni } from './el.ts'
+import { KURAL, type El, type Saklanan, type SozAni } from './el.ts'
 import type { Esya } from './esya.ts'
 import { GOREVLER, type Gorev } from './gorevler.ts'
 import { gorur } from './gorus.ts'
@@ -128,9 +128,11 @@ export class BotNakliyeci {
     if (n.yuk?.yalpa) this.sonYalpa = { A: n.yuk.yalpa.A, ek: Math.max(0, ...n.yuk.yalpa.ek.map(k => k.A)) }
     for (const [k, v] of this.sup) this.sup.set(k, v - v * 0.03 * dt)
     // gözü hep açık: kıpırdayanı görür
+    // tren geçerken titreyen salonda yürüyeni seçemez; yerleri ezberleyen Hafız dışında kimse oynayanı sonradan da fark etmez
+    const tren = o.titreme > 0.3; if (tren && this.huy.kod != 'hafiz') for (const e of o.L) if (this.yer.has(e.id)) this.yer.set(e.id, { x: e.x, z: e.z })
     for (const e of o.L) {
       if (!e.serbest || e.kirik || e.donuk) continue
-      const kip = e.hiz > 0.35 || e.atladi, g = this.gorme.get(e.id) ?? 0
+      const kip = !tren && (e.hiz > 0.35 || e.atladi), g = this.gorme.get(e.id) ?? 0
       if (kip && gorur(n, e, o.L)) {
         const v = g + dt * (uzaklik(n, e) < 3 ? 2.4 : 1.35) * this.huy.dikkat * (e.kucuk ? 0.8 : 1.1) * (e.tur.huner == 'sinsi' ? 0.6 : 1) * (this.kedide(e) ? 0.35 : 1)
         this.gorme.set(e.id, v)
@@ -252,10 +254,12 @@ export class BotSaklanan {
     const o = this.o, s = this.s, e = s.esya, n = o.nak, r = o.r
     s.istek = { x: 0, z: 0 }
     if (s.durum == 'kucakta') { this.h = null; if (this.tepki && e.yalpa && e.yalpa.t >= this.tepki.g) { o.dengele(s, this.tepki.yon); this.tepki = null } return }
+    const ts = o.trenSaati, tren = ts != null && ts > 0.2 && ts < KURAL.trenSure - 0.5 // ev titrerken gözün önünde bile koşar
+    if (tren) this.bek = Math.min(this.bek, 0.1)
     const uzak = o.evre == 'saklan' || (disarida(n.z) && n.z > 4.4), gor = o.evre == 'tasi' && (gorur(n, e, o.L, 1.12) || (s.ekranda && this.cekingen())), yakin = uzaklik(n, e) < 1.9
     // buharlı ve parlak eşya, bakılırken hünerini kullanıp kurtulmaya çalışır
     if (gor && s.durum == 'serbest' && (e.tur.huner == 'buhar' || e.tur.huner == 'isik') && uzaklik(n, e) < 3.4 && r() < dt * 0.6 * this.usta) o.sesCikar(s)
-    if ((gor || (yakin && !uzak)) && r() < 0.985 + 0.015 * this.usta) { this.bek = Math.max(this.bek, 0.3); return }
+    if (!tren && (gor || (yakin && !uzak)) && r() < 0.985 + 0.015 * this.usta) { this.bek = Math.max(this.bek, 0.3); return }
     // ses vermeyi nakliyeci dışarıdayken aradan çıkarır
     if (o.evre == 'tasi' && s.sesT < 9 && (uzak || (s.sesT < 4 && !gor)) && r() < dt * 0.9 * this.usta) o.sesCikar(s)
     this.bek -= dt
