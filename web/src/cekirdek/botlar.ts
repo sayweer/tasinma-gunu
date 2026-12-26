@@ -5,7 +5,7 @@ import type { Esya } from './esya.ts'
 import { GOREVLER, type Gorev } from './gorevler.ts'
 import { gorur } from './gorus.ts'
 import { duvaraUzak, DUZLUKLER, KAPI_X, SINIR, disarida, mobilyadanCik, esyaDuvari } from './oda.ts'
-import { aci, kis, uzaklik } from './sayi.ts'
+import { aci, kis, uzaklik, kesir } from './sayi.ts'
 import { Rota } from './yol.ts'
 
 export interface Huy {
@@ -229,6 +229,8 @@ export class BotSaklanan {
     const r = this.o.r
     this.tepki = { g: 0.22 + r() * (0.42 - 0.24 * this.usta), yon: r() < 0.16 - 0.13 * this.usta ? yon : -yon }
   }
+  /** İnsan nakliyecinin kamerasına girdiğini fark eder mi: usta bot çoğu zaman, acemi arada bir. Birkaç saniyede bir değişir. */
+  private cekingen(): boolean { return kesir(this.s.no * 0.37 + Math.floor(this.o.zaman / 5) * 0.618) < this.usta }
   private gorev(): Gorev | null { return this.s.gorevOldu ? null : GOREVLER[this.s.gorev] ?? null }
   private yerSec(): void {
     const o = this.o, e = this.s.esya, r = o.r; let b: { x: number; y: number; z: number } | null = null, p = -Infinity
@@ -250,7 +252,7 @@ export class BotSaklanan {
     const o = this.o, s = this.s, e = s.esya, n = o.nak, r = o.r
     s.istek = { x: 0, z: 0 }
     if (s.durum == 'kucakta') { this.h = null; if (this.tepki && e.yalpa && e.yalpa.t >= this.tepki.g) { o.dengele(s, this.tepki.yon); this.tepki = null } return }
-    const uzak = o.evre == 'saklan' || (disarida(n.z) && n.z > 4.4), gor = o.evre == 'tasi' && gorur(n, e, o.L, 1.12), yakin = uzaklik(n, e) < 1.9
+    const uzak = o.evre == 'saklan' || (disarida(n.z) && n.z > 4.4), gor = o.evre == 'tasi' && (gorur(n, e, o.L, 1.12) || (s.ekranda && this.cekingen())), yakin = uzaklik(n, e) < 1.9
     // buharlı ve parlak eşya, bakılırken hünerini kullanıp kurtulmaya çalışır
     if (gor && s.durum == 'serbest' && (e.tur.huner == 'buhar' || e.tur.huner == 'isik') && uzaklik(n, e) < 3.4 && r() < dt * 0.6 * this.usta) o.sesCikar(s)
     if ((gor || (yakin && !uzak)) && r() < 0.985 + 0.015 * this.usta) { this.bek = Math.max(this.bek, 0.3); return }

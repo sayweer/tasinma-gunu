@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { El, GUNLER, KURAL, puanla, type GunHali, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
 import { Esya } from '../src/cekirdek/esya.ts'
 import { ayakkabiDagit, CIFTLER } from '../src/cekirdek/ayakkabi.ts'
-import { BotNakliyeci, HUYLAR } from '../src/cekirdek/botlar.ts'
+import { BotNakliyeci, BotSaklanan, HUYLAR } from '../src/cekirdek/botlar.ts'
 import { GOREVLER, gorevSec } from '../src/cekirdek/gorevler.ts'
 import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
@@ -359,4 +359,8 @@ test('hazırlıkta yalnız ilk zar puandır; nakliyeci evdeyken atılanlar sayı
 })
 test('nakliyecinin seçtiği sipariş ilk acele yük olur', () => {
   const O: Olay[] = [], o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: [{ ad: 'a', kim: 'a' }], tohum: 4 }, e => O.push(e)); assert.equal(new Set(o.siparisler).size, 2); o.siparisSec(1); while (o.evre == 'saklan') o.adim(DT); assert.equal(o.acele!.tur, o.siparisler[1]); assert.ok(O.some(q => q.t == 'acele' && q.nasil == 'istek')); o.siparisSec(0); assert.equal(o.siparis, o.siparisler[1])
+})
+test('usta bot, insan nakliyecinin ekranındayken yürümez; acemi yürür', () => {
+  const yol = (usta: number, ekranda: boolean): number => { const { o, ilerle } = kur(9, 2), s = o.saklananlar[1]!; o.kediler.length = 0; new BotSaklanan(o, s, usta); o.nak.yerlestir(3.6, 2.4, 0); let m = 0, x = s.esya.x, z = s.esya.z; ilerle(20, () => { s.ekranda = ekranda; m += Math.hypot(s.esya.x - x, s.esya.z - z); x = s.esya.x; z = s.esya.z }); return m }
+  assert.ok(yol(1, false) > 0.5); assert.ok(yol(1, true) < 0.05); assert.ok(yol(0, true) > 0.5)
 })
