@@ -16,12 +16,13 @@ Telefon açamıyorsa macOS güvenlik duvarı Node'a izin istiyordur: çıkan pen
 
 ## Kurallar
 - **Saklanan:** El başında rastgele bir eşyaya dönüşürsün. 13 saniyede yerini al. Nakliyeci bakarken kıpırdama.
-- **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
+- **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. **Attığın her zar, kaçabilirsen +1 puandır (en çok 3).** Nakliyeci dönüştüğünü görürse peşine düşer. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
 - **Boy:** Küçük eşya hızlıdır, masaya ve şömineye zıplar. Büyük eşya yavaştır ama sallanınca az yalpalar.
-- **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Gerçek eşyalar da arada ses çıkarır.
+- **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Dibinde ses çıkarınca yakındaki iki gerçek eşya da cevap verir. Gerçek eşyalar arada kendiliğinden de öter.
 - **Kucakta:** Nakliyeci seni sallarsa ok yönünde karşılık ver; gecikirsen fazladan yalpalarsın.
-- **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 8 saniye götürür.
-- **Puan:** Kamyona binen saklanan +5, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
+- **Kamyonda:** Çok oyunculuda kaçan oyuncu kamyondan zar atar, salondaki gerçek bir eşyayı dönüştürür.
+- **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
+- **Puan:** Kamyona binen saklanan +5 (ve zarları), dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
 
 ## Günün hâli
 İlk iki elden sonra eller ara ara özel bir günle gelir:
@@ -29,7 +30,7 @@ Telefon açamıyorsa macOS güvenlik duvarı Node'a izin istiyordur: çıkan pen
 - **İstila:** Oda tek bir eşyayla dolar (kitap, ördek, tuvalet pompası…), herkes onlardan biridir.
 - **Elektrik kesildi:** Işık yalnız nakliyecinin kafa lambasından ve şömineden gelir. Lambanın dışındaki gözler arada parlar.
 
-Evde bir de **kedi** var: gezer, eşyaları iter, devirir. Yeri değişen her eşya canlı değildir. Çok oyunculuda yakalanan oyuncu kediye dönüşüp oyuna devam eder.
+Evde bir de **kedi** var: gezer, eşyaları iter, devirir. Yeri değişen her eşya canlı değildir. Çok oyunculuda yakalanan oyuncu kediye dönüşüp oyuna devam eder; miyavlayınca eski eşyası gibi öter.
 
 Tek başına dört nakliyeciye karşı oynanır (Aceleci Cemal, Evhamlı Nuri, Hafız Recep, Kurnaz Şaban). Arkadaşlarla 2-6 cihaz: herkes sırayla nakliyeci olur, boş yerleri botlar doldurur.
 
