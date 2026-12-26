@@ -63,7 +63,7 @@ void main(){ float y=p.y; vec3 c=mix(vec3(1.,.93,.80),vec3(.42,.68,.96),smoothst
 // ---------- pencere dışı, ışık huzmesi, toz ----------
 export const zaman={value:0}, gunduz=[], bahce=[]; let toz // gunduz: karanlıkta gizlenenler
 /** Elektrik kesintisi: güneş, huzme ve gökyüzü kapanır; gerisini malzeme.js'teki gece çarpanı yapar. */
-export function karart(v){ gece[0]=v?1:0; for(const o of gunduz) o.visible=!v; gunes.intensity=v?0:gunes.userData.guc; gunes.castShadow=!v; S.background.set(v?'#070a14':'#1d120b'); for(const m of bahce) v?m.color.setRGB(.30,.55,1.25):m.color.setRGB(2.7,2.6,2.3) }
+export function karart(v){ gece[0]=v?1:0; for(const o of gunduz) o.visible=!v; gunes.intensity=v?0:gunes.userData.guc; R.shadowMap.autoUpdate=!v; /* gölgeyi kapatmak bütün malzemeleri yeniden derletir */ S.background.set(v?'#070a14':'#1d120b'); for(const m of bahce) v?m.color.setRGB(.30,.55,1.25):m.color.setRGB(2.7,2.6,2.3) }
 function disari(gd){
   const b=doku('bahce',true); b.flipY=true; for(const z of[-1.2,1.1]){ const m=new T.Mesh(new T.PlaneGeometry(4.6,4.2),new T.MeshBasicMaterial({map:b,color:new T.Color(2.7,2.6,2.3)})); m.position.set(-5.5,1.7,z); m.rotation.y=Math.PI/2; bahce.push(m.material); S.add(m) }
   const hm=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{zaman},vertexShader:'attribute vec2 u;varying vec2 w;varying vec3 p;void main(){w=u;vec4 d=modelMatrix*vec4(position,1.);p=d.xyz;gl_Position=projectionMatrix*viewMatrix*d;}',
