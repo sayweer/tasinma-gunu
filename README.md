@@ -1,30 +1,44 @@
 # Taşınma Günü
 
-Sen evdeki bir koltuksun. Nakliyeciler evi boşaltıyor; seni fark etmeden kamyona taşırlarsa kazanıyorsun.
+Evin bütün eşyası salona yığılmış, kamyon kapıda. Bazı eşyalar canlı: rastgele bir şeye dönüşüyorlar (çaydanlık, klozet, davul fırın…) ve nakliyeciye kendilerini **kucakta kamyona taşıtmaya** çalışıyorlar. Tarayıcıda oynanır; telefon, tablet, bilgisayar.
 
-Şu an: tek odalık oynanabilir deneme. Yalnızken bota karşı iki rol, ya da linkle iki cihaz. Durum ve sıradaki işler `PLAN.md` içinde.
+![Salon](web/ekran/acilis.jpg)
+![Kapanış](web/ekran/kapanis.jpg)
 
-![Nakliyeci](referans/ekran-1.jpg)
-![Kapanış](referans/ekran-2.jpg)
-
-Tuşlar: WASD/oklar yürü · Boşluk kaldır/indir · Q/E salla · F çivile · 1-2-3 kılık değiştir · kucaktayken A/D denge. Telefonda ekrandaki düğmeler ve kaydırma.
-
-`pnpm dev` yalnız geliştirme içindir; iki cihaz modu `pnpm oyna` ister. `pnpm sina` bütün sınamaları koşar (~1 dk, Chrome ister).
-
-## Çalıştırma
+## Oyna
 ```sh
-cd web && pnpm install && pnpm oyna    # derler, yerel ağda sunar; terminalde yazan "telefon" adresini aç (aynı Wi-Fi)
+cd web
+pnpm install
+pnpm oyna        # derler ve http://localhost:5198 adresinde sunar; aynı Wi-Fi'daki telefon adresi de yazılır
 ```
+Telefon açamıyorsa macOS güvenlik duvarı Node'a izin istiyordur: çıkan pencerede **İzin Ver**. Pencere çıkmadıysa Sistem Ayarları › Ağ › Güvenlik Duvarı › Seçenekler'den `node` için gelen bağlantılara izin ver.
 
-Telefon adresi açılmıyorsa: macOS güvenlik duvarı `node` için izin bekliyordur. Çıkan "gelen bağlantıları kabul etsin mi" penceresinde **İzin Ver** de; pencere yoksa Sistem Ayarları > Ağ > Güvenlik Duvarı > Seçenekler'den `node` ekle. Node güncellenince izin yeniden istenir.
+## Kurallar
+- **Saklanan:** El başında rastgele bir eşyaya dönüşürsün. 13 saniyede yerini al. Nakliyeci bakarken kıpırdama.
+- **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
+- **Boy:** Küçük eşya hızlıdır, masaya ve şömineye zıplar. Büyük eşya yavaştır ama sallanınca az yalpalar.
+- **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Gerçek eşyalar da arada ses çıkarır.
+- **Kucakta:** Nakliyeci seni sallarsa ok yönünde karşılık ver; gecikirsen fazladan yalpalarsın.
+- **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 8 saniye götürür.
+- **Puan:** Kamyona binen saklanan +5, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan puan almaz.
 
-## Modelleri yeniden üretme (Blender 5.3, macOS)
+Tek başına dört nakliyeciye karşı oynanır (Aceleci Cemal, Evhamlı Nuri, Hafız Recep, Kurnaz Şaban). Arkadaşlarla 2-6 cihaz: herkes sırayla nakliyeci olur, boş yerleri botlar doldurur.
+
+| | Telefon | Bilgisayar |
+|---|---|---|
+| Yürü / çevrene bak | solda sürükle / sağda sürükle | WASD / fareyle sürükle |
+| Saklanan | Zıpla, Dönüş, Ses çıkar düğmeleri | Boşluk, R, E |
+| Kucakta denge | ok yönünde kaydır | A / D |
+| Nakliyeci | Kaldır, Çivile; sağda kaydır: salla | Boşluk, F, Q / E |
+
+## Geliştir
 ```sh
-cd blender
-./calis.sh pisir.py berjer             # tek eşya: berjer, berjer2, kanepe, sehpa, saat, lambader, bitki, sifonyer, koli, hali
-./calis.sh adam_pisir.py               # nakliyeci
-./calis.sh ev_pisir.py --son           # ev ve ışık haritası (yüksek kalite)
-cd ../web && pnpm varlik               # sıkıştırıp web/public/v içine koyar
+pnpm dev     # canlı geliştirme (5199: pnpm dev --port 5199)
+pnpm sina    # tip denetimi, kural testleri, dokunma, üç cihazla tam el, kopma (~1 dk)
+pnpm lig     # botlar tarayıcısız yüzlerce el oynar, denge tablosu
 ```
+- `web/src/cekirdek/` kurallar, fizik ve botlar: tarayıcısız çalışır, testleri `web/test/`.
+- `web/src/gorunum/` three.js görünümü; `web/src/ana.ts` akış; `web/src/ag.ts` ağ (nakliyecinin cihazı hakemdir); `web/sunucu.mjs` yalnız mesaj taşır.
+- `blender/` bütün modeller Python betiği (Blender 5.3): `./hepsi.sh`, tek tek `YALNIZ="evdekiler" ./hepsi.sh`. Yeni eşya: `esyalar2.py`'a işlev ekle, pişir, `pnpm varlik`, `katalog.ts`'e bir satır, `node ikon.mjs`.
 
-Dokular: [Poly Haven](https://polyhaven.com/license) (CC0). Modellerin tamamı buradaki betiklerle üretiliyor.
+Dokular: [Poly Haven](https://polyhaven.com) (CC0). Geri kalan her şey bu depodaki betiklerden üretilir.
