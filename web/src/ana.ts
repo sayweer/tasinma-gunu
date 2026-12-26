@@ -652,7 +652,7 @@ function resimCek(): Record<string, string> {
 async function ac(): Promise<void> {
   await MeshoptDecoder.ready; await kur(); await Promise.all(bekleyen)
   if (kal == 'dusuk') { for (const g of [...Object.values(kalipler), adam as T.Group]) g.traverse(o => { o.castShadow = false }); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true } // zayıf cihaz: pencere gölgesi bir kez çizilir
-  for (const s of SABITLER) { const g = kalipler[s.model]!.clone(true); g.visible = true; g.position.set(s.x, 0, s.z); g.rotation.y = s.yon; g.traverse(o => { if (o.name == 'golge') yan.gizle.push(o) }); S.add(g); const b = new T.Box3(); kalipler[s.model]!.traverse(o => { if ((o as T.Mesh).isMesh && o.name != 'golge') b.expandByObject(o) }); sabitG.push({ kok: g, solan: new Solan(), x: s.x, z: s.z, yon: s.yon, hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2, ust: b.max.y }) }
+  for (const s of SABITLER) { const g = kalipler[s.model]!.clone(true); g.visible = true; g.position.set(s.x, 0, s.z); g.rotation.y = s.yon; g.traverse(o => { if (o.name == 'golge') yan.gizle.push(o) }); S.add(g); const b = new T.Box3(); kalipler[s.model]!.traverse(o => { if ((o as T.Mesh).isMesh && o.name != 'golge') b.expandByObject(o) }); sabitG.push({ kok: g, solan: new Solan(true), x: s.x, z: s.z, yon: s.yon, hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2, ust: b.max.y }) }
   nakG = new NakliyeciGorunum(adam, G, Y); ef = new Efekt(); lamba = new Lamba(); nakG.fenerTak(lamba.fener); acilis()
   const r = P.get('rol') as Rol | null, oda = (P.get('oda') ?? '').toUpperCase()
   if (/^[A-Z0-9]{4}$/.test(oda)) lobi(oda); else if (r) basla(r)
@@ -661,7 +661,7 @@ async function ac(): Promise<void> {
   const a = duvarOn.visible, b = disi.visible; duvarOn.visible = disi.visible = true; await R.compileAsync(S, K); duvarOn.visible = a; disi.visible = b
   $('#yukle').classList.add('bitti'); if (P.has('kare') || P.has('denetim')) denetim()
   ;(window as any).__hazir = 1
-  void solanHazirla(R, S, K, [...Object.values(kalipler), adam as T.Group, ...kediG.map(k => k.kok)], yan.acik ? yan.h : null)
+  void solanHazirla(R, S, K, [...Object.values(kalipler), adam as T.Group, ...kediG.map(k => k.kok), duvarOn, disi], yan.acik ? yan.h : null)
   if (P.has('kare')) { yan.ciz(R, S, K); R.render(S, K) } else requestAnimationFrame(x => { sonK = x; dongu(x) })
 }
 ac().catch(e => { console.error(e); $('#hata').textContent = 'Sahne açılamadı: ' + (e as Error).message })
