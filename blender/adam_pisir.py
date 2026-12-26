@@ -1,6 +1,6 @@
 """Nakliyeci -> iskelet + ağırlıklar + hafif ağ. Kemik ağırlıkları parça parça hesaplanır, ayna taraf ada göre (.p = +x, .n = -x)."""
 from pisir import *
-from karakter import nakliyeci,E_
+from karakter import nakliyeci,E_,govde_sdf,kol_sdf
 KE=[('kalca','kalca','bel',None),('bel','bel','gogus','kalca'),('gogus','gogus','boyun','bel'),('bas','boyun','tepe','gogus')]
 YA=[('ustkol','omuz','dirsek','gogus'),('onkol','dirsek','bilek','ustkol'),('el','bilek','el','onkol'),('uyluk','kbas','diz','kalca'),('baldir','diz','ayak','uyluk'),('ayak','ayak','parmak','baldir')]
 yum=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
@@ -12,7 +12,8 @@ def agirlik(ad,v):
     if ad in('kafa',): h=yum(1.31,1.395,z); w['bas']=h; w['gogus']=1-h
     elif ad in('sakal','biyik','kas','goz','isilti','kep','kep-on','siper','sac','kep-dugme'): w['bas']=one
     elif ad=='gomlek':
-        t=boyunca(a,'omuz','dirsek'); k=yum(-.42,.30,t)*yum(.135,.215,a[:,0]); d=yum(-.20,.20,boyunca(a,'dirsek','bilek')); govde(1-k); yan('ustkol',k*(1-d)); yan('onkol',k*d)
+        t=boyunca(a,'omuz','dirsek'); q=tuple(v.T.astype(f32)); k=yum(-.42,.30,t)*yum(-.012,.045,govde_sdf(q)-kol_sdf(q));   # gövde yanı değil, gerçekten kola yakın olan yüzey kola bağlanır
+        d=yum(-.20,.20,boyunca(a,'dirsek','bilek')); govde(1-k); yan('ustkol',k*(1-d)); yan('onkol',k*d)
     elif ad=='manset': yan('onkol',one)
     elif ad=='eldiven': e=yum(-.18,.16,boyunca(a,'bilek','el')*.2); yan('onkol',1-e); yan('el',e)
     elif ad in('yelek','serit'):
