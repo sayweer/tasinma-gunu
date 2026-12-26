@@ -38,6 +38,13 @@ try {
     // sayfayı yenileyen aynı yere döner
     const ben = await T[k].de('__o.ben?.no'); await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.ben!=null`, 9000); say('sayfayı yenileyen aynı eşyaya döndü', (await T[k].de('__o.ben.no')) == ben)
   }
+  if (process.env.KOPMA) { // kamyona binen, salondaki bir eşyayı kamyondan dönüştürür
+    const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1, no = await T[k].de('__o.ben.no'), gor = t => t.de('__o.el.L.map(e=>e.gor).join()')
+    await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.durum='kamyonda'; s.esya.kamyonda=true; s.esya.x=0; s.esya.z=8.6; s.esya.y=.967; s.zarT=0; o.sure=90; o.bildir({t:'yuklendi',e:s.esya,sira:1}) })()`)
+    await T[k].bekle(`__o.ben.durum=='kamyonda'&&__o.kam.bakis=='izle'&&!document.querySelector('#bZar').classList.contains('yok')&&document.querySelector('#bZip').classList.contains('yok')`, 7000); const once = await gor(T[h]); if (process.env.FOTO) await T[k].foto(process.env.FOTO + '-kamyon.jpg')
+    await T[k].de(`document.querySelector('#bZar').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await uyu(900); const [x, y] = [await gor(T[h]), await gor(T[k])]; say('kamyondan zar iki cihazda da aynı eşyayı dönüştürdü', x != once && x == y)
+    await T[h].de(`(()=>{ const s=__o.el.saklananlar[${no}]; s.durum='serbest'; s.esya.kamyonda=false; s.esya.x=0; s.esya.z=1; s.esya.y=0 })()`); await uyu(300)
+  }
   if (process.env.KOPMA) { // yakalanan oyuncu kedi olur; koparsa kedi kendi başına gezer, dönünce yeniden onun olur
     const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1
     await T[k].bekle('__o.ben!=null'); const no = await T[k].de('__o.ben.no'); await T[h].de(`__o.el.nakBot=null; __o.el.nak.is=null; __o.el.kediOl(__o.el.saklananlar[${no}]); (()=>{ const i=__o.el.kediler.findIndex(k=>k.sahip==${no}); __o.el.saklananlar[${no}].durum='yakalandi'; __o.el.bildir({t:'kedi',s:__o.el.saklananlar[${no}],kedi:i}) })()`)
