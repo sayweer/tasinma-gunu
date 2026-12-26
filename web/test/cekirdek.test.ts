@@ -231,7 +231,7 @@ test('hafta: kaçınca ertesi gün açılır, kaçamayınca kalır, pazar bitinc
   gunBitti(y, 0, 3, true); assert.deepEqual([acikGun(y), y.yildiz[0]], [1, 3], 'eski gün yeniden oynanınca yalnız yıldızı artar'); gunBitti(y, 0, 1, true); assert.equal(y.yildiz[0], 3)
   for (let i = 1; i < 6; i++) assert.equal(gunBitti(y, i, 1, true), -1)
   assert.equal(gunBitti(y, 6, 2, true), 10); assert.deepEqual(y, { gun: 7, yildiz: [], toplam: 10 })
-  for (let h = 0; h < 6; h++) for (let i = 0; i < 7; i++) { const g = gunu({ ...y, gun: h * 7 }, i); assert.ok(HUYLAR[g.huy] && (!g.hal || g.hal in GUNLER)); assert.ok(zorluk({ ...y, gun: h * 7 }, i) <= 4) }
+  for (let h = 0; h < 6; h++) for (let i = 0; i < 7; i++) { const g = gunu({ ...y, gun: h * 7 }, i); assert.ok(HUYLAR[g.huy] && (!g.hal || g.hal in GUNLER)); const z = zorluk({ ...y, gun: h * 7 }, i); assert.ok(z >= -3 && z <= 4); if (i) assert.ok(z >= zorluk({ ...y, gun: h * 7 }, i - 1)) }
   for (const g of Object.keys(GUNLER)) assert.ok([0, 7].some(b => [0, 1, 2, 3, 4, 5, 6].some(i => gunu({ ...y, gun: b }, i).hal == g)), g + ' iki haftada bir kez olsun gelir')
 })
 test('kedinin dibinde kıpırdayan çok daha geç fark edilir', () => {

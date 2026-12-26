@@ -2,6 +2,7 @@
 import { oyunSunucusu, tarayici, uyu } from './tarayici.mjs'
 
 const K = +(process.argv[2] ?? 3), PORT = await oyunSunucusu()
+const SABIR = 20000 // koşul sağlanınca hemen biter; yavaş çizilen sayfada oyun saati geride kaldığı için bol tutulur
 const url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk${process.env.GUN ? "&gun=" + process.env.GUN : ""}`
 const T = await Promise.all(Array.from({ length: K }, () => tarayici({ en: 520, boy: 320 })))
 const kontrol = []; const say = (ad, ok, ek = '') => { kontrol.push(ok); console.log(ok ? '  geçti ' : '  KALDI ', ad, ek) }
@@ -25,27 +26,27 @@ try {
     const son = await Promise.all(T.map(t => t.de('__o.el.L.map(e=>e.gor).join()'))); if ((await T[el].de('__o.mod')) == 'el') say('eşya türleri herkeste aynı', new Set(son).size == 1, son[0] == tur[0] ? 'hiç dönüşen olmadı' : '')
     say('yerler birbirini tutuyor', n > 10 && sapma < 1.1, `${n} örnek, en çok ${sapma.toFixed(2)} m`)
     if ((await T[el].de('__o.mod')) == 'el') await T[el].de(`__o.el.sure=0.05`)
-    await Promise.all(T.map(t => t.bekle(`__o.mod=='sonuc'`, 12000))).catch(async h => { console.log((await Promise.all(T.map(t => t.de(`JSON.stringify({mod:__o.mod,evre:__o.el?.evre,sure:__o.el?.sure,sonuc:!!__o.el?.sonuc,sessiz:__o.el?.sessiz,hakem:!!__o.hakem,yuk:__o.el?.nak.yuk?.tur.kod,mesgul:__o.el?.nak.mesgul,S:__o.el?.saklananlar.map(s=>s.durum),kopuk:!document.querySelector('#kopuk').classList.contains('yok')})`)))).join('\n')); throw h })
+    await Promise.all(T.map(t => t.bekle(`__o.mod=='sonuc'`, SABIR))).catch(async h => { console.log((await Promise.all(T.map(t => t.de(`JSON.stringify({mod:__o.mod,evre:__o.el?.evre,sure:__o.el?.sure,sonuc:!!__o.el?.sonuc,sessiz:__o.el?.sessiz,hakem:!!__o.hakem,yuk:__o.el?.nak.yuk?.tur.kod,mesgul:__o.el?.nak.mesgul,S:__o.el?.saklananlar.map(s=>s.durum),kopuk:!document.querySelector('#kopuk').classList.contains('yok')})`)))).join('\n')); throw h })
     const P = await Promise.all(T.map(t => t.de(`JSON.stringify([__o.puan,__o.el.saklananlar.map(s=>s.durum),__o.el.sonuc])`))); say('sonuç ve puan herkeste aynı', new Set(P).size == 1, P[0].slice(0, 230)); if (new Set(P).size > 1) console.log(P.join('\n'))
     if (process.env.FOTO) await Promise.all(T.map((t, i) => t.foto(`${process.env.FOTO}-${el}-son-${i}.jpg`)))
   }
   if (process.env.KOPMA) { // saklanan kopar, bot devralır, dönünce sürer; sonra yeni el
     const m = await T[0].de('__o.sonrakiEl(); __o.el?1:0'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 2 % K : 1
     await T[h].de('__o.el.hazirlik=1'); await uyu(2500); await T[h].de(`(()=>{ const n=__o.el.nak; __o.el.nakBot=null; n.is=null; n.gir={x:0,z:0} })()`) // bot nakliyeci oyuncuyu yakalayıp sonraki adımları bozmasın
-    await T[k].de('__o.bag.w.close()'); await T[h].bekle(`__o.bag.kisiler.some(k=>!k.bagli)`, 6000).catch(() => {}); await T[k].bekle(`__o.bag.w.readyState==1`, 8000); await uyu(900)
+    await T[k].de('__o.bag.w.close()'); await T[h].bekle(`__o.bag.kisiler.some(k=>!k.bagli)`, SABIR).catch(() => {}); await T[k].bekle(`__o.bag.w.readyState==1`, SABIR); await uyu(900)
     const z = await Promise.all([T[h], T[k]].map(t => t.de('__o.el.sure'))); say('kopan oyuncu eline döndü', Math.abs(z[0] - z[1]) < 1.2 && (await T[k].de(`__o.mod`)) == 'el', z.map(x => x.toFixed(1)).join(' / ')); void m
     // sayfayı yenileyen aynı yere döner
-    const ben = await T[k].de('__o.ben?.no'); await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.ben!=null`, 9000); say('sayfayı yenileyen aynı eşyaya döndü', (await T[k].de('__o.ben.no')) == ben)
+    const ben = await T[k].de('__o.ben?.no'); await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.ben!=null`, SABIR); say('sayfayı yenileyen aynı eşyaya döndü', (await T[k].de('__o.ben.no')) == ben)
   }
   if (process.env.KOPMA) { // kamyona binen, salondaki bir eşyayı kamyondan dönüştürür
     const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1, no = await T[k].de('__o.ben.no'), gor = t => t.de('__o.el.L.map(e=>e.gor).join()')
     await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.durum='kamyonda'; s.esya.kamyonda=true; s.esya.x=0; s.esya.z=8.6; s.esya.y=.967; s.zarT=0; s.karar=60; o.sure=90; o.bildir({t:'yuklendi',e:s.esya,sira:1}) })()`)
-    await T[k].bekle(`__o.ben.durum=='kamyonda'&&__o.kam.bakis=='izle'&&!document.querySelector('#bZar').classList.contains('yok')&&document.querySelector('#bZip').classList.contains('yok')`, 7000); const once = await gor(T[h]); if (process.env.FOTO) await T[k].foto(process.env.FOTO + '-kamyon.jpg')
+    await T[k].bekle(`__o.ben.durum=='kamyonda'&&__o.kam.bakis=='izle'&&!document.querySelector('#bZar').classList.contains('yok')&&document.querySelector('#bZip').classList.contains('yok')`, SABIR); const once = await gor(T[h]); if (process.env.FOTO) await T[k].foto(process.env.FOTO + '-kamyon.jpg')
     await T[k].de(`document.querySelector('#bZar').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await uyu(900); const [x, y] = [await gor(T[h]), await gor(T[k])]; say('kamyondan zar iki cihazda da aynı eşyayı dönüştürdü', x != once && x == y)
     // bacadan geri sızar: iki cihazda da aynı yeni eşya, aynı yerde; puanı cebinde durur
     const nerede = t => t.de(`(()=>{ const s=__o.el.saklananlar[${no}], e=s.esya; return [s.durum,e.gor,+e.x.toFixed(2),+e.y.toFixed(2),+e.z.toFixed(2),s.sefer,e.kamyonda] })()`)
     await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.sefer=1; s.karar=60; o.nakBot=null; o.nak.is=null; o.sure=90; for(const l of o.liste.slice(0,4)) l.tamam=false; for(const e of o.L) if(e.serbest&&e.kacak<0&&Math.hypot(e.x-1.35,e.z+1.9)<1){ e.x=-3.2; e.z=2.4; e.y=0 } })()`); await uyu(300)
-    await T[k].de(`(()=>{ __o.ben.bot=null; document.querySelector('#geriB').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})) })()`); await T[k].bekle(`__o.ben.durum=='serbest'&&__o.kam.bakis=='sak'`, 4000); await uyu(1600)
+    await T[k].de(`(()=>{ __o.ben.bot=null; document.querySelector('#geriB').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})) })()`); await T[k].bekle(`__o.ben.durum=='serbest'&&__o.kam.bakis=='sak'`, SABIR); await uyu(1600)
     const [g1, g2] = [await nerede(T[h]), await nerede(T[k])]; say('bacadan geri sızan iki cihazda da aynı eşya, aynı yerde', g1[0] == 'serbest' && g1[1] == g2[1] && !g1[6] && !g2[6] && g1[5] == 1 && g2[5] == 1 && Math.hypot(g1[2] - g2[2], g1[3] - g2[3], g1[4] - g2[4]) < 0.6 && g2[4] < 3, g1.join(' ') + ' / ' + g2.join(' '))
     await T[h].de(`(()=>{ const s=__o.el.saklananlar[${no}]; s.durum='serbest'; s.esya.kamyonda=false; s.esya.x=0; s.esya.z=1; s.esya.y=0 })()`); await uyu(300)
   }
@@ -53,19 +54,19 @@ try {
     const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1
     await T[k].bekle('__o.ben!=null'); const no = await T[k].de('__o.ben.no'); await T[h].de(`__o.el.nakBot=null; __o.el.nak.is=null; __o.el.kediOl(__o.el.saklananlar[${no}]); (()=>{ const i=__o.el.kediler.findIndex(k=>k.sahip==${no}); __o.el.saklananlar[${no}].durum='yakalandi'; __o.el.bildir({t:'kedi',s:__o.el.saklananlar[${no}],kedi:i}) })()`)
     await T[h].de(`for(const e of __o.el.L) if(e.serbest&&e.kacak<0){ e.x=-3.2; e.z=2.4; e.y=0 }`) // kedinin yolu boş olsun
-    await T[k].bekle(`__o.kam.bakis=='kedi'`, 6000); const yer = () => T[h].de(`(()=>{ const k=__o.el.kediler.find(k=>k.sahip==${no}); return [k.x,k.z,!!k.uzak,!!k.bot] })()`), a0 = await T[k].de(`(()=>{ const q=__o.el.kediler.find(k=>k.sahip==${no}); q.x=1.3; q.z=1.2; q.y=0; __o.kam.yaw=Math.PI; __o.kam.serbest=9 })()`); void a0; await uyu(700); const a = await yer(); await T[k].tus('KeyW', 0.6); await uyu(500); const b = await yer(); say('kedi hakemde de yürüdü', b[2] && Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.3, Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2) + ' m')
-    await T[k].de(`(()=>{ const w=__o.bag.w; window.WebSocket=class{ constructor(){ this.readyState=3 } close(){} }; w.close() })()`); await T[h].bekle('__o.bag.kisiler.some(k=>!k.bagli)', 5000); await uyu(200); const c = await yer(); say('sahibi kopan kedi kendi başına gezer', !c[2] && c[3])
-    await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.kam.bakis=='kedi'`, 9000); const d = await yer(); say('dönünce kedi yine onun', d[2] && !d[3])
+    await T[k].bekle(`__o.kam.bakis=='kedi'`, SABIR); const yer = () => T[h].de(`(()=>{ const k=__o.el.kediler.find(k=>k.sahip==${no}); return [k.x,k.z,!!k.uzak,!!k.bot] })()`), a0 = await T[k].de(`(()=>{ const q=__o.el.kediler.find(k=>k.sahip==${no}); q.x=1.3; q.z=1.2; q.y=0; __o.kam.yaw=Math.PI; __o.kam.serbest=9 })()`); void a0; await uyu(700); const a = await yer(); await T[k].tus('KeyW', 0.6); await uyu(500); const b = await yer(); say('kedi hakemde de yürüdü', b[2] && Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.3, Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2) + ' m')
+    await T[k].de(`(()=>{ const w=__o.bag.w; window.WebSocket=class{ constructor(){ this.readyState=3 } close(){} }; w.close() })()`); await T[h].bekle('__o.bag.kisiler.some(k=>!k.bagli)', SABIR); await uyu(200); const c = await yer(); say('sahibi kopan kedi kendi başına gezer', !c[2] && c[3])
+    await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.kam.bakis=='kedi'`, SABIR); const d = await yer(); say('dönünce kedi yine onun', d[2] && !d[3])
   }
   if (process.env.YARIM) { // el ortasında giren izler; nakliyeci sayfayı yenilerse el iptal olur, oda dağılmaz
     await T[0].de('__o.macBasla()'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); await T[0].bekle('__o.hakem!=null'); await T[0].de('__o.el.hazirlik=.5'); await uyu(1500)
-    const yeni = await tarayici({ en: 520, boy: 320 }); T.push(yeni); await yeni.ac(url + '&oda=' + kod); await yeni.bekle(`__o.mod=='el'&&__o.ben==null&&__o.kam.bakis=='izle'`, 9000); say('el ortasında giren izliyor', true)
-    await T[0].ac(url + '&oda=' + kod); await Promise.all(T.map(t => t.bekle(`__o.mod=='acilis'&&!document.querySelector('#lobi').classList.contains('yok')`, 14000))); say('nakliyeci yenileyince herkes lobiye döndü', (await T[1].de('__o.bag.kisiler.length')) == K + 1)
+    const yeni = await tarayici({ en: 520, boy: 320 }); T.push(yeni); await yeni.ac(url + '&oda=' + kod); await yeni.bekle(`__o.mod=='el'&&__o.ben==null&&__o.kam.bakis=='izle'`, SABIR); say('el ortasında giren izliyor', true)
+    await T[0].ac(url + '&oda=' + kod); await Promise.all(T.map(t => t.bekle(`__o.mod=='acilis'&&!document.querySelector('#lobi').classList.contains('yok')`, SABIR))); say('nakliyeci yenileyince herkes lobiye döndü', (await T[1].de('__o.bag.kisiler.length')) == K + 1)
     const kur = (await Promise.all(T.map(t => t.de('__o.bag.kurucu')))).indexOf(true); await T[kur].de('__o.macBasla()'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); say('yeni maç başladı', true)
   }
   const H = T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)); say('konsol temiz', !H.length, H.slice(0, 3).join('\n'))
 } catch (e) {
-  for (const [i, t] of T.entries()) console.log(i, await t.de(`JSON.stringify({mod:__o.mod,evre:__o.el?.evre,sure:__o.el?.sure,neden:__o.el?.sonuc?.neden,bakis:__o.kam.bakis,ben:__o.ben?.no,S:__o.el?.saklananlar.map(s=>s.durum+' '+s.karar),hakem:!!__o.hakem,sessiz:__o.el?.sessiz})`).catch(h => h.message))
+  for (const [i, t] of T.entries()) console.log(i, await t.de(`JSON.stringify({mod:__o.mod,evre:__o.el?.evre,sure:__o.el?.sure,neden:__o.el?.sonuc?.neden,bakis:__o.kam.bakis,ben:__o.ben?.no,kediNo:__o.kediNo,tus:['bZar','bZip','karar','sakTus'].filter(i=>!document.getElementById(i).classList.contains('yok')).join(),S:__o.el?.saklananlar.map(s=>s.durum+' '+s.karar),hakem:!!__o.hakem,sessiz:__o.el?.sessiz})`).catch(h => h.message))
   say('beklenmeyen', false, e.message); console.log(T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)).slice(0, 4).join('\n')) }
 for (const t of T) t.kapat()
 process.exit(kontrol.every(Boolean) ? 0 : 1)

@@ -20,8 +20,8 @@ export function gunu(y: Yol, i: number): Gun {
   const [huy, hava, hal] = DUZEN[haftaNo(y) % DUZEN.length]![i]!
   return { ad: AD[i]!, kisa: KISA[i]!, huy, hava, hal }
 }
-/** Haftalar geçtikçe ve hafta sonuna doğru nakliyeci keskinleşir. */
-export const zorluk = (y: Yol, i: number): number => Math.min(4, haftaNo(y) + (i > 3 ? 1 : 0))
+/** İlk haftanın başında nakliyeci dalgındır; hafta sonuna doğru ve her hafta keskinleşir. 0: ligde ölçülen düz hâl. */
+export const zorluk = (y: Yol, i: number): number => Math.min(4, haftaNo(y) * 2 - 3 + Math.floor(i / 2))
 export const haftaYildizi = (y: Yol): number => y.yildiz.reduce((a, b) => a + (b || 0), 0)
 /** Günün sonucu işlenir. Dönen: haftayı bitirdiyse toplanan yıldız, yoksa -1. */
 export function gunBitti(y: Yol, i: number, yildiz: number, kacti: boolean): number {

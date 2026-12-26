@@ -24,7 +24,7 @@ Cihazlar: iPhone 16 Pro, Realme C55 (en zayıf ölçüt), MacBook Air M2. Taray�
 - [x] Sınama: `pnpm sina` (kurallar, dokunma, 3 cihaz, kopma, yarıda giren, her kalitede görüntü)
 
 ## Ölçülen (bot-bot, tür başına 60 el; insanla henüz oynanmadı)
-El sonunda kamyonda olan saklanan, acemi / orta / usta: Cemal %54/65/78, Nuri %30/43/60, Recep %27/43/63, Şaban %31/44/53 (geri sızan botlar dahil). Yakalanmaların çoğu sallama düellosundan gelir.
+El sonunda kamyonda olan saklanan, acemi / orta / usta: Cemal %67/73/81, Nuri %30/41/56, Recep %33/44/52, Şaban %33/42/52 (görev, kedi siperi ve acele isteklerden sonra). Haftada zorluk −3'ten 4'e çıkar: Nuri'ye karşı acemi −2'de %42, 0'da %30, 4'te %21. Nakliyeci yıldızı 5 / 10 / 15 puan.
 
 Geri sızma kararı, hep kalan ile hep geri sızanın ortalama puanı: acemi kaybeder (Nuri'de 1,9 → 1,2), orta seviye başa baş (Cemal dışında), usta kazanır (Recep'te 4,1 → 5,5). Ek sefer 3 puanken orta seviye hep kaybediyordu, 5 puanken usta için kalmanın anlamı yoktu.
 
