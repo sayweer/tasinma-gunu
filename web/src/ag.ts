@@ -59,7 +59,7 @@ export class Bag {
 const y3 = (x: number): number => Math.round(x * 1000) / 1000
 const DURUM: Durum[] = ['serbest', 'kucakta', 'kamyonda', 'yakalandi', 'evde']
 const EVRE = ['saklan', 'tasi', 'bitti'] as const
-interface Goruntu { v: number; h: number; z: number; c: number; y: number; l: number[]; n: number[]; E: number[][]; S: number[][]; K: number[][]; /** Kurum ya da buhar içindekiler: [eşya, kalan süre]. */ B: number[][] }
+interface Goruntu { v: number; h: number; z: number; c: number; y: number; l: number[]; n: number[]; E: number[][]; S: number[][]; K: number[][]; /** Müşterinin acele isteği: [tür, kalan süre]. */ A?: number[]; /** Kurum ya da buhar içindekiler: [eşya, kalan süre]. */ B: number[][] }
 type OlayM = { t: Olay['t']; e?: number; s?: number; p?: number[]; g?: [number, number]; [k: string]: unknown }
 
 const turNo = (e: Saklanan['esya']): [number, number] => [TURLER.indexOf(e.tur.kod), e.tur.gor.indexOf(e.gor)]
@@ -130,7 +130,8 @@ export class Hakem {
       v: EVRE.indexOf(o.evre), h: y3(o.hazirlik), z: y3(o.sure), c: o.civi, y: o.yuklenen, l: o.liste.map(l => (l.tamam ? 1 : 0)),
       n: [n.x, n.z, n.yon, n.hiz, n.donHiz, n.comel, n.tut, n.kaldirma, n.itme, n.geril, n.nisan].map(y3).concat(n.yuk ? n.yuk.id : -1, y3(n.kor)),
       B: o.L.filter(e => e.kurum > 0).map(e => [e.id, y3(e.kurum)]),
-      E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0, s.donus, s.sefer, s.zarCep, s.esya.git ? 0 : y3(s.karar), s.gorev, s.gorevOldu ? 1 : 0, s.gorevCep]),
+      E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0, s.donus, s.sefer, s.zarCep, s.esya.git ? 0 : y3(s.karar), s.gorev, s.gorevOldu ? 1 : 0, s.gorevCep, s.aceleCep]),
+      ...(o.acele ? { A: [TURLER.indexOf(o.acele.tur), y3(o.acele.t)] } : {}),
       K: o.kediler.map(k => [k.x, k.y, k.z, k.yon, k.hiz, k.yerde ? 1 : 0, k.sahip].map(y3)),
     } })
   }
@@ -190,11 +191,12 @@ export class UzakEl extends El {
   private goruntu(g: Goruntu): void {
     if (this.evre == 'bitti') return
     this.g = g; this.sessiz = 0; this.hazirlik = g.h; this.sure = g.z; this.civi = g.c; this.yuklenen = g.y; g.l.forEach((v, i) => { this.liste[i]!.tamam = !!v })
+    this.acele = g.A ? { tur: TURLER[g.A[0]!]!, t: g.A[1]! } : null
     if (EVRE[g.v] == 'tasi') this.basladi(g.n[0]!, g.n[1]!, g.n[2]!)
     g.S.forEach((a, i) => {
       const s = this.saklananlar[i]!, e = s.esya, t = TURLER[a[1]!]!, gor = TUR[t]!.gor[a[2]!]!
       if (e.gor != gor) e.donus(t, gor)
-      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]; s.donus = a[9] ?? 0; s.sefer = a[10] ?? 0; s.zarCep = a[11] ?? 0; s.karar = a[12] ?? 0; s.gorev = a[13] ?? -1; s.gorevOldu = !!a[14]; s.gorevCep = a[15] ?? 0
+      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]; s.donus = a[9] ?? 0; s.sefer = a[10] ?? 0; s.zarCep = a[11] ?? 0; s.karar = a[12] ?? 0; s.gorev = a[13] ?? -1; s.gorevOldu = !!a[14]; s.gorevCep = a[15] ?? 0; s.aceleCep = a[16] ?? 0
     })
     this.kediP = g.K; while (this.kediler.length < g.K.length) { this.kediler.push(this.yeniKedi()); this.kediBagla(this.kediler.length - 1) }
     g.K.forEach((a, i) => { const k = this.kediler[i]!; if (a[6]! >= 0 && k.sahip != a[6]) { k.yonet(a[6]!); if (this.benimMi(a[6]!)) { k.uzak = null; k.x = a[0]!; k.y = a[1]!; k.z = a[2]!; this.dinle({ t: 'kedi', s: this.saklananlar[a[6]!]!, kedi: i }) } } })
@@ -220,6 +222,7 @@ export class UzakEl extends El {
     if (m.t == 'denge' && s) { if (s.kim == KIM) return; const ek = m.ek as EkYalpa | null; if (ek && s.esya.yalpa) s.esya.yalpa.ek.push({ ...ek, t: s.esya.yalpa.t }) }
     if (m.t == 'ses' && e) { if (e.tur.huner == 'buhar') e.kurum = KURAL.buhar; if (m.kor) this.nak.kor = KURAL.kor }
     if (m.t == 'gorev' && s) s.gorevOldu = true
+    if (m.t == 'acele') { this.acele = m.nasil == 'istek' ? { tur: m.tur as string, t: KURAL.acele } : null; const q = m.nasil == 'oldu' && e ? this.sahip(e) : null; if (q) q.aceleCep++ }
     if (m.t == 'dalga') this.dalgaT = (m.kalan as number) || KURAL.dalga
     if (m.t == 'geri' && s && m.g && m.p) { const q = s.esya, t = TURLER[m.g[0]]!; q.kamyonda = false; q.git = null; q.yalpa = null; q.donus(t, TUR[t]!.gor[m.g[1]]); q.x = m.p[0]!; q.y = m.p[1]!; q.z = m.p[2]!; q.yon = m.p[3]!; q.vy = 0; q.kurum = KURAL.kurum; s.durum = 'serbest'; s.tepki = 'yok'; this.hed.delete(q.id) }
     if (m.t == 'degisti' && e && m.g) { const t = TURLER[m.g[0]]!; e.donus(t, TUR[t]!.gor[m.g[1]]) }

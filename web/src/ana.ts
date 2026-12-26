@@ -237,7 +237,7 @@ function dinleyici(o: Olay): void {
       const g = gorunum.get(o.s.esya)!
       ef.puf(o.s.esya); if (!demo) ses.puf(o.s.esya)
       g.donusGoster(o.s === ben ? 0.75 : 0.5)
-      if (o.s === ben) { const e = o.s.esya; albumeYaz(e.tur.kod, 'gor'); titret([20, 30, 40]); const bitti = o.neden == 'bitti'; sonra(0.75, () => { if (mod == 'el') { afis(`${e.tur.ad} oldun!`, `${bitti ? 'Eski eşyanın sonuncusu gitti. ' : ''}${HUNER[e.tur.huner].soz}`, 1.9); ses.oturdu(); ef.puf(e) } }) }
+      if (o.s === ben) { const e = o.s.esya; albumeYaz(e.tur.kod, 'gor'); titret([20, 30, 40]); const bitti = o.neden == 'bitti'; sonra(0.75, () => { if (mod == 'el') { afis(`${e.tur.ad} oldun!`, el!.acele?.tur == e.tur.kod ? `Müşteri SENİ istiyor! Şimdi taşınırsan +${KURAL.acelePuan}` : `${bitti ? 'Eski eşyanın sonuncusu gitti. ' : ''}${HUNER[e.tur.huner].soz}`, 1.9); ses.oturdu(); ef.puf(e) } }) }
       break
     }
     case 'ses': {
@@ -268,6 +268,7 @@ function dinleyici(o: Olay): void {
       if (o.s === ben) { bekle = []; albumeYaz(o.e.tur.kod, 'gor'); kam.yaw = o.e.yon + Math.PI; kam.gec('sak', true); sonra(0.75, () => { if (mod == 'el') { afis(`${o.e.tur.ad} oldun!`, `${HUNER[o.e.tur.huner].soz} Yakalanırsan hepsi yanar!`, 2.6); ses.oturdu() } }) } else if (!demo && rol != 'nak') ipucu(`${o.s.ad} bacadan geri döndü`, 1.8)
       break
     }
+    case 'acele': aceleYaz(o); break
     case 'gorev':
       if (o.s === ben) { ses.cesaret(); titret([15, 25, 15]); ipucu(o.s.durum == 'kamyonda' ? `Görev tamam: +${KURAL.gorevPuan} cebinde!` : `Görev tamam! Kaçarsan +${KURAL.gorevPuan}`, 2.2) }
       break
@@ -351,6 +352,16 @@ function kapanisAdim(): void {
 
 // ---------- sonuç ----------
 const topla = (s: Saklanan): number => puanla(s).reduce((a, q) => a + q.p, 0)
+/** Müşterinin acele isteği: nakliyeciye iş, o kılıktaki saklanana fırsat. */
+function aceleYaz(o: Olay & { t: 'acele' }): void {
+  if (mod != 'el') return
+  const ad = TUR[o.tur]!.ad
+  if (o.nasil == 'istek') {
+    ses.zil()
+    if (rol == 'nak') ipucu(`Müşteri acele istiyor: ${ad}! +${KURAL.acelePuan}`, 3.4)
+    else if (ben?.durum == 'serbest' && ben.esya.tur.kod == o.tur) { ipucu(`Müşteri SENİ istiyor: ${ad}! Şimdi taşınırsan +${KURAL.acelePuan}`, 3.6); titret([20, 40, 20, 40, 20]) } else if (ben?.durum == 'serbest') ipucu(`Müşteri acele istiyor: ${ad}`, 2.2)
+  } else if (rol == 'nak') ipucu(o.nasil == 'oldu' ? 'Yetiştin! Gerçekse +2' : 'Müşteri vazgeçti', 1.8)
+}
 /** Biten elin ekrana yazılacak hâli. Kayıt el biter bitmez işlenir; kapanış sahnesinde çıkan ya da yenileyen ilerlemesini yitirmez. */
 interface ElSonucu { b: string; a: string; iyi: boolean; p: number; dokum: string; rekor: string; y: [string, boolean][] }
 let bitis: ElSonucu | null = null, bitisAg = ''
@@ -367,7 +378,7 @@ function elIsle(o: El, s: Sonuc): ElSonucu {
   } else {
     const tamam = o.liste.every(l => l.tamam); iyi = s.kacak == 0 && (tamam || s.yakalanan == o.saklananlar.length); p = s.puanNak
     b = iyi ? 'Temiz iş!' : s.kacak ? 'Kandırıldın!' : 'Süre doldu'; a = s.kacak ? `Kamyonda ${s.kacak} kaçak vardı. ${s.yakalanan ? `${s.yakalanan} tanesini yakaladın.` : ''}` : `${s.gercek} eşya taşıdın, ${s.yakalanan} kaçak yakaladın.`
-    dokum = [`${s.gercek} yük`, `${s.yakalanan} yakalama ×3`, s.kirilan ? `${s.kirilan} kırık −${s.kirilan}` : '', o.temizListe ? 'Temiz liste 3' : ''].filter(Boolean).join(' + '); rekor = rekorYaz(p, 'rekorN'); y = [4, 8, 12].map(n => [`${n} puan`, p >= n])
+    dokum = [`${s.gercek} yük`, `${s.yakalanan} yakalama ×3`, s.kirilan ? `${s.kirilan} kırık −${s.kirilan}` : '', s.acele ? `Acele ${s.acele * KURAL.acelePuan}` : '', o.temizListe ? 'Temiz liste 3' : ''].filter(Boolean).join(' + '); rekor = rekorYaz(p, 'rekorN'); y = [5, 10, 15].map(n => [`${n} puan`, p >= n])
     kayit.nakUsta = Math.max(0, Math.min(6, kayit.nakUsta + (iyi ? 1 : s.kacak ? -1 : 0)))
   }
   sakla(); return { b, a, iyi, p, dokum, rekor, y }
@@ -505,7 +516,7 @@ let adimT = 0
 function ekran(): void {
   const o = el!, n = o.nak
   dersT += dt; yaz('sure', sureYaz(o.evre == 'saklan' ? o.hazirlik : o.sure)); yaz('sureY', o.evre == 'saklan' ? 'Saklan' : ''); $('#sureK').classList.toggle('az', o.evre == 'tasi' && o.sure < 15)
-  liste(o.liste, ben && ben.durum == 'serbest' ? ben.esya.tur.kod : null)
+  liste(o.liste, ben && ben.durum == 'serbest' ? ben.esya.tur.kod : null, mod == 'el' ? o.acele : null)
   if (rol == 'nak' && !(o instanceof UzakEl)) {
     goster('nakTus', o.evre == 'tasi')
     const y = !!n.yuk, e = y || o.evre != 'tasi' ? null : o.yakin()

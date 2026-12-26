@@ -113,6 +113,8 @@ export const ses = {
   slot: (i: number): void => ton(520 + i * 34, 500 + i * 34, 0.05, 0.11, { tip: 'square' }),
   oturdu: (): void => { ton(660, 660, 0.14, 0.16, { tip: 'triangle' }); ton(990, 990, 0.26, 0.16, { tip: 'triangle', ge: 0.09 }) },
   teslim: (): void => { ton(523, 523, 0.12, 0.14, { tip: 'triangle' }); ton(784, 784, 0.18, 0.14, { tip: 'triangle', ge: 0.09 }) },
+  /** Müşterinin zili: iki kısa çalış. */
+  zil: (): void => { for (let i = 0; i < 8; i++) ton(i % 2 ? 1560 : 1240, i % 2 ? 1560 : 1240, 0.05, 0.05, { tip: 'triangle', ge: i * 0.045 + (i > 3 ? 0.16 : 0) }) },
   cesaret: (): void => { [784, 988, 1175].forEach((f, i) => ton(f, f, 0.12, 0.13, { tip: 'triangle', ge: i * 0.07 })) },
   ret: (): void => ton(200, 150, 0.2, 0.16, { tip: 'square' }),
   fark: (): void => { ton(880, 1240, 0.12, 0.2, { tip: 'square' }); ton(1240, 1240, 0.16, 0.16, { tip: 'square', ge: 0.1 }) },

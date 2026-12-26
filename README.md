@@ -38,6 +38,7 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
   | Ağır | buzdolabı, çamaşır makinesi, klozet, koltuk, büst, damacana, kitaplar | sallanınca az yalpalar |
   | Sinsi | geri kalanlar | yürürken geç fark edilir |
 - **Gizli görev:** Üçüncü elden başlayarak her elde (çok oyunculuda hep) sana özel küçük bir hedef gelir: "14 saniye gözünün önünde dur", "Kedinin dibinde 3 saniye dur", "Üç ayrı hünerle yürü"… Yapıp kaçarsan +2.
+- **Müşteri acele ediyor:** Üçüncü elden başlayarak arada listeden bir eşya öne çıkar, 25 saniyesi vardır. Onu kamyona götüren nakliyeci +2 alır; o eşya sensen +2 senin olur. Nakliyeci götürdüğünün gerçek olup olmadığını el bitince öğrenir.
 - **Kamyonda karar anı:** Puanın cebinde. Kapağı kapatıp bitir ya da 7 saniye içinde **bacadan geri sız**: yeni bir eşya olursun, kamyona yeniden binersen +4. Yakalanırsan bütün puanın yanar; evde kalırsan önceki seferlerin durur. Çok oyunculuda kamyondan zar atıp salondaki gerçek bir eşyayı da dönüştürebilirsin.
 - **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
 - **Puan:** Kamyona binen saklanan +5 (ve zarları), her ek sefer +4, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.

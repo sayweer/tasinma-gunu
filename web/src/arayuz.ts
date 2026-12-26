@@ -105,11 +105,12 @@ export function hunerYaz(h: Huner): void {
 }
 export const ikon = (tur: string): string => `v/ikon-${tur}.webp`
 let listeSon = ''
-export function liste(L: { tur: string; tamam: boolean }[], ben: string | null): void {
-  const s = L.map(l => l.tur + +l.tamam).join() + ben
+/** acele: müşterinin o an istediği tür ve kalan süresi; listede çerçevesi yanar, süresi altında erir. */
+export function liste(L: { tur: string; tamam: boolean }[], ben: string | null, acele: { tur: string; t: number } | null): void {
+  const s = L.map(l => l.tur + +l.tamam).join() + ben + (acele?.tur ?? '')
   if (s == listeSon) return
-  listeSon = s; let b = ben
-  $('#liste').innerHTML = L.map(l => { const o = !l.tamam && l.tur == b; if (o) b = null; return `<span class="es${l.tamam ? ' ok' : ''}${o ? ' ben' : ''}"><img src="${ikon(l.tur)}" alt=""></span>` }).join('')
+  listeSon = s; let b = ben, a = acele?.tur
+  $('#liste').innerHTML = L.map(l => { const o = !l.tamam && l.tur == b; const h = !l.tamam && l.tur == a; if (o) b = null; if (h) a = undefined; return `<span class="es${l.tamam ? ' ok' : ''}${o ? ' ben' : ''}${h ? ' acele' : ''}"${h ? ` style="--t:${acele!.t.toFixed(1)}s"` : ''}><img src="${ikon(l.tur)}" alt=""></span>` }).join('')
 }
 /** Haftanın yedi günü: geçilenin yıldızları, açık gün ve kilitliler. */
 export function hafta(L: { ad: string; kisa: string; yildiz: number; kilit: boolean; sec: boolean }[]): void {

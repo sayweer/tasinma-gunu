@@ -102,6 +102,11 @@ body.dokunmatik:not([data-mod=acilis]) #sesB,body.dokunmatik #cikB{opacity:.72;t
 #album>button{position:static;margin:2px 0 calc(var(--alt) + 8px)}#album::after{display:none}#albumI{padding-bottom:14px}
 /* yatayda karar düğmeleri en altta: üstlerinde kamyondaki eşyan görünür */
 @media (orientation:landscape){#karar.tus{bottom:calc(var(--alt) + 4px)}}
+/* müşterinin acele istediği */
+.es.acele{background:#ffd9a0;box-shadow:0 0 0 2.5px #e2571b;animation:acl .7s ease-in-out infinite alternate}
+.es.acele::after{content:"";position:absolute;left:3px;right:3px;bottom:-1px;height:4px;border-radius:2px;background:#e2571b;transform-origin:left;animation:eri var(--t) linear forwards}
+@keyframes acl{to{box-shadow:0 0 0 4.5px #e2571b88}}@keyframes eri{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.es.acele{animation:none}}
 </style></head><body data-mod="acilis"><canvas id="c" aria-label="Taşınma günü: eşya dolu salon ve nakliyeci"></canvas><div id="vinyet"></div><div id="kamas"></div>
 <div id="acilis" class="yok"><header><h1>Taşınma Günü</h1><p id="altY">Eşyaya dönüş. Kendini kamyona taşıt.</p></header><div id="hafta" class="yok" role="group" aria-label="Haftanın günleri"><button data-is="gunAc" data-n="0"></button><button data-is="gunAc" data-n="1"></button><button data-is="gunAc" data-n="2"></button><button data-is="gunAc" data-n="3"></button><button data-is="gunAc" data-n="4"></button><button data-is="gunAc" data-n="5"></button><button data-is="gunAc" data-n="6"></button></div><div class="secim"><button class="ana" data-is="oynaSak">Eşyaya dönüş</button><button data-is="oynaNak">Nakliyeci ol</button><button data-is="arkadas">Arkadaşlarla oyna</button><button class="yazi" data-is="album" id="albumB">Albüm</button></div></div>
 <div id="lobi" class="yok"><div class="kart"><div id="lobiKod">----</div><div id="lobiQr" role="img" aria-label="Odaya giriş karekodu"></div><div id="lobiLink"></div><label id="lobiAdK">Adın <input id="lobiAd" maxlength="12" autocomplete="off" spellcheck="false"></label><div id="lobiKisi"></div><div id="lobiY" role="status"></div><div class="secim"><button id="lobiBasla" class="ana" data-is="lobiBasla">Başlat</button><button id="lobiPay" data-is="paylas">Linki paylaş</button><button data-is="lobiCik">Vazgeç</button></div></div></div>

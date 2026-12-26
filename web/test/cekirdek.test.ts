@@ -243,3 +243,15 @@ test('kedinin dibinde kıpırdayan çok daha geç fark edilir', () => {
   }
   const acikta = sure(false), kedili = sure(true); assert.ok(acikta < 1.2, `açıkta ${acikta}`); assert.ok(kedili > acikta * 2, `kedili ${kedili}, açıkta ${acikta}`)
 })
+test('müşterinin acele isteği: gerçeği götüren nakliyeci, kılığındaki saklanan +2 alır; süresi geçerse söner', () => {
+  const yeni = (): { o: El; s: Saklanan; olay: Olay[]; ilerle: (sn: number, f?: () => void) => void } => {
+    const olay: Olay[] = [], o = new El({ nakAd: 'N', nakKim: 'n', saklananlar: [{ ad: 'S', kim: 's' }], tohum: 21, hazirlik: 0 }, e => olay.push(e))
+    const ilerle = (sn: number, f?: () => void): void => { for (let t = 0; t < sn; t += DT) { f?.(); o.adim(DT) } }
+    ilerle(KURAL.aceleIlk + 0.5); return { o, s: o.saklananlar[0]!, olay, ilerle }
+  }
+  const gotur = (q: ReturnType<typeof yeni>, e: Esya): void => { karsi(q.o, e); q.o.kaldir(e); q.ilerle(1.6); q.o.nak.x = -0.1; q.o.nak.z = 6; q.o.nak.yon = 0; q.ilerle(3, () => { q.o.nak.gir.z = 1; q.o.nak.gir.x = 0 }) }
+  const a = yeni(), tur = a.o.acele!.tur; assert.ok(a.o.kalanTurler().includes(tur)); assert.ok(a.olay.some(e => e.t == 'acele' && e.nasil == 'istek'))
+  gotur(a, a.o.L.find(e => e.kacak < 0 && e.serbest && e.tur.kod == tur)!); assert.equal(a.o.acele, null); a.o.bitir('sure'); assert.deepEqual([a.o.sonuc!.acele, a.o.sonuc!.puanNak], [1, 1 + KURAL.acelePuan])
+  const b = yeni(); b.s.esya.donus(b.o.acele!.tur); gotur(b, b.s.esya); assert.equal(b.s.durum, 'kamyonda'); assert.equal(puanla(b.s).find(q => q.ad == 'Acele')?.p, KURAL.acelePuan); b.o.bitir('sure'); assert.equal(b.o.sonuc!.acele, 0)
+  const c = yeni(); c.ilerle(KURAL.acele + 0.2); assert.equal(c.o.acele, null); assert.ok(c.olay.some(e => e.t == 'acele' && e.nasil == 'bitti')); c.ilerle(KURAL.aceleAra + 0.2); assert.ok(c.o.acele, 'aradan sonra yenisi gelir')
+})

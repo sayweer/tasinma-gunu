@@ -92,7 +92,7 @@ export class BotNakliyeci {
     const o = this.o, k = o.kalanTurler(); let b: Esya | null = null, p = Infinity
     for (const e of o.L) {
       if (!e.serbest || e.kirik || e.donuk || !k.includes(e.tur.kod)) continue
-      const v = uzaklik(o.nak, e) + this.huy.kapi * Math.hypot(e.x - KAPI_X, e.z - 3) + o.r() * 2.6 + this.suphe(e) * 2.2
+      const v = uzaklik(o.nak, e) + this.huy.kapi * Math.hypot(e.x - KAPI_X, e.z - 3) + o.r() * 2.6 + this.suphe(e) * 2.2 - (o.acele?.tur == e.tur.kod ? 3 : 0)
       if (v < p) { p = v; b = e }
     }
     return b
@@ -231,7 +231,7 @@ export class BotSaklanan {
   private gorev(): Gorev | null { return this.s.gorevOldu ? null : GOREVLER[this.s.gorev] ?? null }
   private yerSec(): void {
     const o = this.o, e = this.s.esya, r = o.r; let b: { x: number; y: number; z: number } | null = null, p = -Infinity
-    const gorev = this.gorev()
+    const gorev = this.gorev(), istenen = o.acele?.tur == e.tur.kod // müşterinin istediği kılıktaysa kapıya sokulur
     const ustler = e.kucuk ? DUZLUKLER.filter(d => d.yer && d.ust < 1.2) : []
     for (let i = 0; i < 26; i++) {
       const d = ustler.length && r() < 0.4 ? ustler[Math.floor(r() * ustler.length)]! : null
@@ -239,7 +239,7 @@ export class BotSaklanan {
       if (!d) { mobilyadanCik(q, e.tur.yar, false); esyaDuvari(q, e.tur.yar) }
       const bos = Math.min(...o.L.filter(a => a !== e && a.serbest && Math.abs(a.y - q.y) < 0.3).map(a => uzaklik(a, q) - a.tur.yar - e.tur.yar), 1)
       if (bos < 0.05 || (!d && Math.abs(q.x - KAPI_X) < 0.6 && q.z > 1.6)) continue
-      const v = Math.min(bos, 0.5) * 2 - 0.18 * Math.hypot(q.x - KAPI_X, q.z - 2.2) - 0.16 * uzaklik(q, e) + (gorev?.cek?.(o, q) ?? 0) * this.usta + r() * 1.8
+      const v = Math.min(bos, 0.5) * 2 - (istenen ? 0.45 : 0.18) * Math.hypot(q.x - KAPI_X, q.z - 2.2) - 0.16 * uzaklik(q, e) + (gorev?.cek?.(o, q) ?? 0) * this.usta + r() * 1.8
       if (v > p) { p = v; b = q }
     }
     this.h = b; this.t = 0
@@ -258,7 +258,7 @@ export class BotSaklanan {
     if (this.bek > 0) return
     if (!this.h) {
       const ist = this.gorev()?.degis?.(s) ? 0.3 * this.usta : 0
-      if (s.zarT <= 0 && r() < (o.evre == 'saklan' ? 0.3 + ist : uzak ? 0.45 + ist : 0.06)) { o.zar(s); this.bek = 0.8; return }
+      if (s.zarT <= 0 && o.acele?.tur != e.tur.kod && r() < (o.evre == 'saklan' ? 0.3 + ist : uzak ? 0.45 + ist : 0.06)) { o.zar(s); this.bek = 0.8; return }
       if (!uzak && r() < 0.6) { this.bek = 0.9 + r() * 1.4; return }
       this.yerSec()
       if (!this.h) this.bek = 1.2
