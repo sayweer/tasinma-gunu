@@ -42,15 +42,15 @@ def pisir(ust,alt,ad,n=1024,ornek_ao=48,kafes=.012):
     A=(A+np.roll(A,1,0)+np.roll(A,-1,0)+np.roll(A,1,1)+np.roll(A,-1,1))/5
     return R,np.concatenate([A,O[...,1:3]],-1),N
 def srgbe(x): return np.where(x>.0031308,1.055*np.maximum(x,1e-9)**(1/2.4)-.055,12.92*x)
-def yer_golgesi(o,ad,n=256):
+def yer_golgesi(o,ad,n=256,g=.30):
     """Eşyanın altındaki yumuşak temas gölgesi; plan görünüşünden pişer."""
-    s=bpy.context.scene; b=[o.matrix_world@Vector(c) for c in o.bound_box]; x0,x1,y0,y1=min(v.x for v in b),max(v.x for v in b),min(v.y for v in b),max(v.y for v in b); g=.30; kx,ky,cx,cy=(x1-x0)/2+g,(y1-y0)/2+g,(x0+x1)/2,(y0+y1)/2
+    s=bpy.context.scene; b=[o.matrix_world@Vector(c) for c in o.bound_box]; x0,x1,y0,y1=min(v.x for v in b),max(v.x for v in b),min(v.y for v in b),max(v.y for v in b); kx,ky,cx,cy=(x1-x0)/2+g,(y1-y0)/2+g,(x0+x1)/2,(y0+y1)/2
     z=ag('yg',[(cx-kx,cy-ky,-.002),(cx+kx,cy-ky,-.002),(cx+kx,cy+ky,-.002),(cx-kx,cy+ky,-.002)],[(0,1,2,3)],None,True); u=z.data.uv_layers.new(name='u'); [setattr(u.data[i],'uv',k) for i,k in enumerate(((0,0),(1,0),(1,1),(0,1)))]
     m=bpy.data.materials.new('ygm'); m.use_nodes=True; z.data.materials.append(m); im=resim('yg',n); t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=im; m.node_tree.nodes.active=t
     if s.world is None: s.world=bpy.data.worlds.new('w')
     bpy.ops.object.select_all(action='DESELECT'); z.select_set(True); bpy.context.view_layer.objects.active=z; s.cycles.samples=160; a=0
-    for uz,g in((.55,.80),(.10,1.0)):                                          # geniş yumuşak gölge + ayak diplerinde koyu temas
-        s.world.light_settings.distance=uz; bpy.ops.object.bake(type='AO',margin=0); a=1-(1-a)*(1-g*(1-oku(im)[...,0]))
+    for uz,k_ in((.55,.80),(.10,1.0)):                                          # geniş yumuşak gölge + ayak diplerinde koyu temas
+        s.world.light_settings.distance=uz; bpy.ops.object.bake(type='AO',margin=0); a=1-(1-a)*(1-k_*(1-oku(im)[...,0]))
     
     for _ in range(2): a=(a+np.roll(a,1,0)+np.roll(a,-1,0)+np.roll(a,1,1)+np.roll(a,-1,1))/5
     e=np.minimum(np.minimum(np.arange(n),np.arange(n)[::-1])/6,1); a=np.clip((a-.02)*1.05,0,1)*e[:,None]*e[None]; yaz(ad+'-golge.webp',np.repeat(a[...,None],3,-1),80); bpy.data.objects.remove(z); return dict(gx=cx,gy=cy,gw=2*kx,gh=2*ky)
