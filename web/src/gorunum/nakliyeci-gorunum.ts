@@ -5,6 +5,7 @@ import type { Nakliyeci } from '../cekirdek/nakliyeci.ts'
 import { kis, sonum, yum } from '../cekirdek/sayi.ts'
 import { esya as kalip } from './dunya.js'
 import type { EsyaGorunum } from './esya-gorunum.ts'
+import { Solan } from './solan.ts'
 
 const V = (x: number, y: number, z: number): T.Vector3 => new T.Vector3(x, y, z)
 const _v = V(0, 0, 0), _y = V(0, 0, 0), _b = V(0, 0, 0), _q = new T.Quaternion(), _m = new T.Matrix4(), _t = new T.Object3D()
@@ -26,6 +27,7 @@ export class NakliyeciGorunum {
   tepme = 0
   adimda: ((agir: number) => void) | null = null
   gorunur = true
+  solan = new Solan()
   n!: Nakliyeci
   kok: T.Group
   private G: any

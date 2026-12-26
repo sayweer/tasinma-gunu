@@ -219,7 +219,7 @@ function dinleyici(o: Olay): void {
     case 'salla': if (!demo) { ses.salla(n); if (o.e.gevsek) sonra(0.5, () => { if (n.yuk === o.e) ses.yalpa(n) }) } // gevşek gerçek de tıkırdar: tıkırtı tek başına kanıt değildir
        if (benMi(o.e)) { titret([14, 30, 14]); $('#ok').dataset.yon = String(o.yon) } else if (rol == 'nak' && ders('yalpa')) ipucu('Her eşya biraz sallanır. FAZLADAN yalpalayan şüphelidir, bir daha salla!', 3.6); break
     case 'denge':
-      if (!demo && o.nasil != 'iyi') ses.yalpa(n)
+      if (!demo && o.nasil != 'iyi' && !o.s.esya.gevsek) ses.yalpa(n) // gevşek olan zaten bir kez tıkırdadı
       if (o.s === ben) { $('#ok').dataset.yon = ''; ipucu(o.nasil == 'iyi' ? 'Kıpırdamadın, aferin!' : o.nasil == 'gec' ? 'Geç kaldın, yalpaladın' : 'Ters yöne kaydın!', 1.3); titret(o.nasil == 'iyi' ? 10 : 60) }
       break
     case 'civi': {
@@ -491,7 +491,7 @@ function adim(): void {
   // görünüm
   const yuk = n.yuk ? gorunum.get(n.yuk)! : null
   for (const g of gorunum.values()) if (g !== yuk) g.el = null
-  nakG.ciz(dt, yuk)
+  nakG.ciz(dt, yuk); nakG.solan.ciz(nakG.kok)
   lamba.ciz(dt, n, G.bas.egim, gece[0]! > 0)
   const gozleyen = mod == 'el' && (rol == 'nak' || !ben) // elde olmayan izleyici de nakliyeci kadar görür: ikinci cihaz hile aracı olmasın
   for (const [e, q] of gorunum) {
@@ -520,7 +520,7 @@ function adim(): void {
   if (mod == 'el') ekran(); else ef.halka = ef.benim = null
   balonCiz()
   kam.sonucta = mod == 'sonuc'; if (kam.sonucta && kareNo++ % 20 == 0) kam.yaziUst = $('#sonB').getBoundingClientRect().top / innerHeight
-  ef.adim(dt); sonT += dt; kam.adim(dt, el, ben, sonT); kam.solma(gorunum.values(), gozleyen, kediG, sabitG, ben?.esya ?? n.yuk, dt); dinle(K.position.x, K.position.z, kam.yon())
+  ef.adim(dt); sonT += dt; kam.adim(dt, el, ben, sonT); kam.solma(gorunum.values(), gozleyen, kediG, sabitG, nakG, ben?.esya ?? n.yuk, dt); dinle(K.position.x, K.position.z, kam.yon())
 }
 let adimT = 0
 function ekran(): void {

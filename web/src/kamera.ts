@@ -9,9 +9,10 @@ import type { EsyaGorunum } from './gorunum/esya-gorunum.ts'
 import type { KediGorunum } from './gorunum/kedi-gorunum.ts'
 import type { Solan } from './gorunum/solan.ts'
 import { K, R, disi, duvarOn } from './gorunum/dunya.js'
+import { pencere } from './gorunum/malzeme.js'
 
 export type Bakis = 'acilis' | 'hazirlik' | 'nak' | 'sak' | 'izle' | 'kedi' | 'yakalandi' | 'kapanis'
-const V = (): T.Vector3 => new T.Vector3(), P = V(), H = V(), Q = V()
+const V = (): T.Vector3 => new T.Vector3(), P = V(), H = V(), Q = V(), TUVAL = new T.Vector2()
 const kelepce = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x))
 /** Kamerayı odanın duvarları içinde tutar. */
 const iceri = (p: T.Vector3): void => {
@@ -72,8 +73,15 @@ export class Kamera {
     }
     return n
   }
+  /** Solan nesnede oyuncunun çevresine açılan pencere: noktalı perdenin ardında kendini seçemiyordu. */
+  private pencereAc(ben: Esya | null): void {
+    pencere.z = 0; if (!ben?.serbest) return
+    K.updateMatrixWorld(); const tuval = R.getDrawingBufferSize(TUVAL), r = Math.max(ben.tur.h * 0.5, ben.tur.yar) + 0.3
+    Q.set(ben.x, ben.y + ben.tur.h * 0.5, ben.z); const u = Q.distanceTo(K.position); Q.project(K)
+    pencere.set((Q.x * 0.5 + 0.5) * tuval.x, (Q.y * 0.5 + 0.5) * tuval.y, (r / u) * K.projectionMatrix.elements[5]! * 0.5 * tuval.y)
+  }
   /** Kamera ile hedef arasında kalan eşyayı saydamlaştırır. */
-  solma(L: Iterable<EsyaGorunum>, gizle: boolean, kediler: readonly KediGorunum[], sabit: readonly SabitGorunum[], haric: Esya | null, dt: number): void {
+  solma(L: Iterable<EsyaGorunum>, gizle: boolean, kediler: readonly KediGorunum[], sabit: readonly SabitGorunum[], adam: { n: { x: number; y: number; z: number }; solan: Solan }, haric: Esya | null, dt: number): void {
     const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || this.bakis == 'yakalandi', p = this.p, ben = this.bakis == 'sak' ? haric : null
     const h = ben ? { x: ben.x, y: ben.y + ben.tur.h * 0.35, z: ben.z } : this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1, son = ben ? 1 - 0.12 / Math.sqrt(u) : 0.8 // kendine bakarken dibindeki eşya da perde sayılır
     for (const g of L) {
@@ -89,12 +97,17 @@ export class Kamera {
       const k = g.k, t = kelepce(((k.x - p.x) * dx + (k.z - p.z) * dz) / u, 0, 1), onde = ac && k !== this.kedi && t < 0.8 && Math.hypot(p.x + dx * t - k.x, p.z + dz * t - k.z) < 0.4 && p.y + (h.y - p.y) * t < k.y + 1
       sol(g.solan, onde ? 0.12 : 1, dt)
     }
+    this.pencereAc(ben)
+    { // kameranın dibine giren ya da önünü kesen nakliyeci: nerede olduğu belli kalır ama ekranı kapatmaz
+      const n = adam.n, t = kelepce(((n.x - p.x) * dx + (n.z - p.z) * dz) / u, 0, 1), dip = Math.hypot(n.x - p.x, n.z - p.z) < 1.1, onde = t < 0.92 && Math.hypot(p.x + dx * t - n.x, p.z + dz * t - n.z) < 0.34
+      sol(adam.solan, ben?.serbest && p.y < n.y + 2.1 ? (dip ? 0.16 : onde ? 0.5 : 1) : 1, dt)
+    }
     const ty = ben ? ben.y + 0.1 : h.y // kendi eşyanın dibi görünsün
     for (const g of sabit) { // sabit mobilya kutuludur: bakış çizgisi üstünden geçiyorsa solmaz
       let hedef = 1
       if (ac) for (let i = 0; i < 11; i++) {
         const t = i * 0.088, x = p.x + dx * t - g.x, z = p.z + dz * t - g.z, c = Math.cos(g.yon), s = Math.sin(g.yon)
-        if (Math.abs(x * c - z * s) < g.hx + 0.07 && Math.abs(x * s + z * c) < g.hz + 0.07 && p.y + (ty - p.y) * t < g.ust + 0.02) { hedef = this.bakis == 'yakalandi' ? 0 : 0.24; break }
+        if (Math.abs(x * c - z * s) < g.hx + 0.07 && Math.abs(x * s + z * c) < g.hz + 0.07 && p.y + (ty - p.y) * t < g.ust + 0.02) { hedef = this.bakis == 'yakalandi' ? 0 : ben ? 0.5 : 0.24; break }
       }
       sol(g.solan, hedef, dt); g.solan.ciz(g.kok)
     }
