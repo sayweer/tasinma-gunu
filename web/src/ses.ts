@@ -96,6 +96,10 @@ export const ses = {
   cesaret: (): void => { [784, 988, 1175].forEach((f, i) => ton(f, f, 0.12, 0.13, { tip: 'triangle', ge: i * 0.07 })) },
   ret: (): void => ton(200, 150, 0.2, 0.16, { tip: 'square' }),
   fark: (): void => { ton(880, 1240, 0.12, 0.2, { tip: 'square' }); ton(1240, 1240, 0.16, 0.16, { tip: 'square', ge: 0.1 }) },
+  gun: (g: string): void => {
+    if (g == 'gece') { ton(180, 42, 0.9, 0.3, { tip: 'sawtooth' }); hisir(240, 2, 0.7, 0.2, { ge: 0.05 }); ton(1900, 60, 0.12, 0.12, { tip: 'square' }) } // şalter atar
+    else for (let i = 0; i < 7; i++) ton(330 * 1.122 ** i, 340 * 1.122 ** i, 0.09, 0.13, { tip: 'triangle', ge: i * 0.06 })
+  },
   tik: (): void => ton(1100, 1000, 0.04, 0.07, { tip: 'square' }),
   dugme: (): void => ton(620, 760, 0.05, 0.08, { tip: 'triangle' }),
   yakala: (): void => [392, 523, 659, 784].forEach((f, i) => ton(f, f, 0.2, 0.16, { tip: 'triangle', ge: i * 0.08 })),

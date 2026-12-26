@@ -3,7 +3,7 @@ import * as T from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { $, afis, ayar, civiler, dokunmatik, etkin, goster, halka, ikon, ipucu, istek, liste, sureYaz, tusBirak, uzerine, yaz, yaziSil } from './arayuz.ts'
 import { BotNakliyeci, BotSaklanan, HUYLAR } from './cekirdek/botlar.ts'
-import { El, KURAL, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
+import { El, GUNLER, KURAL, type GunHali, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
 import type { Esya } from './cekirdek/esya.ts'
 import { gorur } from './cekirdek/gorus.ts'
 import { TUR, TURLER } from './cekirdek/katalog.ts'
@@ -13,11 +13,13 @@ import { EsyaGorunum } from './gorunum/esya-gorunum.ts'
 import { Efekt } from './gorunum/efekt.ts'
 import { KediGorunum } from './gorunum/kedi-gorunum.ts'
 import { NakliyeciGorunum } from './gorunum/nakliyeci-gorunum.ts'
-import { AY, G, K, P, R, S, Y, adam, bekleyen, disi, duvarOn, esya as kalip, gl, kal, kor, kur, pr0, yan, yelek, zaman } from './gorunum/dunya.js'
+import { AY, G, K, P, R, S, Y, adam, bekleyen, disi, duvarOn, esya as kalip, gl, kal, karart, kor, kur, pr0, yan, yelek, zaman } from './gorunum/dunya.js'
 import { Bag, Hakem, KIM, UzakEl, kodUret, type Mesaj } from './ag.ts'
 import { Kamera } from './kamera.ts'
 import { oku, yazD } from './depo.ts'
 import { albumeYaz, kayit, sakla } from './kayit.ts'
+import { Lamba } from './gorunum/lamba.ts'
+import { gece } from './gorunum/malzeme.js'
 import { sozSec } from './sozler.ts'
 import { dinle, muzik, ses, sesDegis, titret, acik as sesAcik } from './ses.ts'
 
@@ -28,7 +30,7 @@ const V = (x = 0, y = 0, z = 0): T.Vector3 => new T.Vector3(x, y, z)
 const kalipler = kalip as Record<string, T.Group>
 
 let mod: Mod = 'acilis', rol: Rol = 'sak', el: El | null = null, ben: Saklanan | null = null, dt = 0.016, sonT = 0, sonSonuc: Sonuc | null = null
-let nakG: NakliyeciGorunum, ef: Efekt, dersT = 0, sesYonT = 0, sesYonK = { x: 0, z: 0 }, hizlan = 0
+let nakG: NakliyeciGorunum, ef: Efekt, lamba: Lamba, dersT = 0, sesYonT = 0, sesYonK = { x: 0, z: 0 }, hizlan = 0
 let kediNo = -1
 const kediG: KediGorunum[] = [], KEDI_RENK = [null, '#8f9aa8', '#5d524c', '#ffe9c8', '#c9a0a0'] // tekir, duman, kömür, krem, gül
 const kam = new Kamera(), gorunum = new Map<Esya, EsyaGorunum>(), bakilan = V()
@@ -38,7 +40,7 @@ const benMi = (e: Esya): boolean => ben != null && ben.esya === e
 // ---------- el kurma ----------
 function temizle(): void { bekle = []; kediNo = -1; for (const k of kediG) k.sil(); kediG.length = 0; for (const g of gorunum.values()) g.sil(); gorunum.clear(); ef.temizle(); yaziSil(); tusBirak(); $('#ok').dataset.yon = '' }
 function elKur(k: Kurulum, huy: number): void {
-  temizle(); sonSonuc = null; kapanisTemizle()
+  temizle(); sonSonuc = null; kapanisTemizle(); karart(k.gun == 'gece')
   bugun = HUYLAR[huy]!; yelek.value.set(k.nakKim ? '#f2621b' : bugun.renk)
   const uzakta = bag != null && k.nakKim != null && k.nakKim != KIM
   hakem = null
@@ -55,6 +57,14 @@ function elKur(k: Kurulum, huy: number): void {
 /** Oyun zamanına bağlı gecikmeli iş; el değişince silinir. */
 let bekle: { t: number; f: () => void }[] = []
 const sonra = (sn: number, f: () => void): void => { bekle.push({ t: sn, f }) }
+/** İlk iki el sade; sonra yaklaşık iki elden biri günün hâliyle gelir, aynısı üst üste gelmez. */
+let sonGun: GunHali | undefined
+function gunSec(el: number): GunHali | undefined {
+  const istenen = P.get('gun') as GunHali | null
+  if (istenen && istenen in GUNLER) return istenen
+  if (el <= 2 || Math.random() > 0.55) { sonGun = undefined; return undefined }
+  const l = (Object.keys(GUNLER) as GunHali[]).filter(g => g != sonGun); sonGun = l[Math.floor(Math.random() * l.length)]; return sonGun
+}
 const tohum = (): number => Math.floor(Math.random() * 2 ** 31)
 const botAdlari = (n: number): string[] => [...BOT_AD].sort(() => Math.random() - 0.5).slice(0, n)
 
@@ -69,7 +79,7 @@ function acilis(): void {
 function basla(r: Rol): void {
   mod = 'el'; kayit.el++; sakla()
   const huy = kayit.gun % HUYLAR.length, zor = Math.min(4, Math.floor(kayit.gun / HUYLAR.length)), ad = botAdlari(3)
-  elKur({ nakAd: r == 'nak' ? 'Sen' : HUYLAR[huy]!.ad, nakKim: r == 'nak' ? 'ben' : null, saklananlar: ad.map((a, i) => (r == 'sak' && i == 0 ? { ad: 'Sen', kim: 'ben' } : { ad: a, kim: null })), tohum: tohum(), zor, hazirlik: r == 'nak' ? 6 : KURAL.hazirlik }, huy)
+  elKur({ nakAd: r == 'nak' ? 'Sen' : HUYLAR[huy]!.ad, nakKim: r == 'nak' ? 'ben' : null, saklananlar: ad.map((a, i) => (r == 'sak' && i == 0 ? { ad: 'Sen', kim: 'ben' } : { ad: a, kim: null })), tohum: tohum(), zor, hazirlik: r == 'nak' ? 6 : KURAL.hazirlik, gun: gunSec(kayit.el) }, huy)
   sahneAc(r, r == 'sak' ? el!.saklananlar[0]! : null)
   if (ben) el!.tekOyuncu = 0
 }
@@ -78,9 +88,12 @@ function sahneAc(r: Rol, b: Saklanan | null): void {
   rol = r; ben = b; mod = 'el'; ayar.denge = false; document.body.dataset.mod = r; goster('lobi', false); goster('kopuk', false)
   goster('acilis', false); goster('sonuc', false); goster('hud', true); goster('nakTus', r == 'nak'); goster('sakTus', r == 'sak'); goster('civiler', r != 'sak'); goster('goz', r == 'sak'); goster('degis', true)
   civiler(el!.civi, KURAL.civi); dersT = 0
-  if (ben) { kam.yaw = ben.esya.yon + Math.PI; kam.gec('sak', true); gorunum.get(ben.esya)!.donusGoster(1.25); albumeYaz(ben.esya.tur.kod, 'gor'); sonra(1.25, () => { if (ben) { afis(ben.esya.tur.ad + ' oldun!', 'Saklan, sonra kendini taşıt.', 2.2); ses.oturdu() } }); if (!bag) sonra(4, () => afis(bugun.ad, bugun.ipucu, 2.6)) }
-  else { kam.yaw = Math.PI; kam.gec('hazirlik', true); nakG.poz = 'bekle'; if (r == 'nak') afis('Nakliyeci sensin', 'Listedekileri kamyona taşı. İçlerinden bazıları canlı.', 3.2); else afis('İzliyorsun', 'Sonraki elde sen de varsın.', 2.4) }
+  if (ben) { kam.yaw = ben.esya.yon + Math.PI; kam.gec('sak', true); gorunum.get(ben.esya)!.donusGoster(1.25); albumeYaz(ben.esya.tur.kod, 'gor'); sonra(1.25, () => { if (ben) { afis(ben.esya.tur.ad + ' oldun!', 'Saklan, sonra kendini taşıt.', 2.2); ses.oturdu() } }); gunAfis(3.9); if (!bag) sonra(el!.k.gun ? 7 : 4, () => afis(bugun.ad, bugun.ipucu, 2.6)) }
+  else { kam.yaw = Math.PI; kam.gec('hazirlik', true); nakG.poz = 'bekle'; if (r == 'nak') afis('Nakliyeci sensin', 'Listedekileri kamyona taşı. İçlerinden bazıları canlı.', 3.2); else afis('İzliyorsun', 'Sonraki elde sen de varsın.', 2.4); gunAfis(r == 'nak' ? 3.4 : 2.6) }
 }
+function gunAfis(sn: number): void {
+  const g = el!.k.gun, ad = g == 'istila' ? `${el!.saklananlar[0]!.esya.tur.ad} istilası` : g && GUNLER[g].ad
+  if (g) sonra(sn, () => { if (mod == 'el') { afis(ad + '!', GUNLER[g].soz, 2.8); ses.gun(g) } }) }
 
 // ---------- çok oyunculu: odayı kuran maçı yürütür, nakliyeci sırayla değişir ----------
 let bag: Bag | null = null, hakem: Hakem | null = null, macNo = 0, yapan: string[] = [], puan: Record<string, number> = {}, koptuT = 0, kopuk = false, sonKur: Kurulum | null = null
@@ -110,7 +123,7 @@ function elKurAg(): void {
   for (const k of bagli) puan[k.kim] ??= 0
   yapan = [...yapan, nak.kim]
   const diger = bagli.filter(s => s !== nak), bot = botAdlari(Math.max(0, 3 - diger.length))
-  const kur: Kurulum = { nakAd: nak.ad, nakKim: nak.kim, saklananlar: [...diger.map(d => ({ ad: d.ad, kim: d.kim as string | null })), ...bot.map(ad => ({ ad, kim: null }))], tohum: tohum(), liste: diger.length > 3 ? 10 : 8 }
+  const kur: Kurulum = { nakAd: nak.ad, nakKim: nak.kim, saklananlar: [...diger.map(d => ({ ad: d.ad, kim: d.kim as string | null })), ...bot.map(ad => ({ ad, kim: null }))], tohum: tohum(), liste: diger.length > 3 ? 10 : 8, gun: gunSec(yapan.length + 1) }
   const m: Mesaj = { t: 'el', kur, yapan, puan, mac: macNo }
   bag!.yolla(m); agEl(m)
 }
@@ -184,6 +197,8 @@ function dinleyici(o: Olay): void {
     case 'zipladi': if (!demo) ses.zipla(benMi(o.e) ? null : o.e); break
     case 'uyari': if (!demo && rol == 'nak') { ses.ret(); ipucu(o.yazi, 1.6) } break
     case 'unlem': ef.unlem(o.im, n); nakG.sup = o.im == '!' ? 1.8 : 1.1; if (!demo && o.im == '!' && rol != 'nak') ses.fark(); break
+    case 'degisti': ef.puf(o.e); if (!demo) ses.puf(o.e); gorunum.get(o.e)!.donusGoster(0.5); break
+    case 'dalga': if (!demo) { if (o.kalan) { ipucu('Zar geliyor: 3 saniye!', 2); ses.tik() } else kam.sars = 0.5 } break
     case 'miyav': { const k = el.kediler[o.kedi]; if (!demo && k) { ses.miyav(o.kedi == kediNo ? null : k); ef.sesHalka(k, false) } break }
     case 'kedi':
       if (o.s !== ben) break
@@ -221,6 +236,7 @@ function kapanisTemizle(): void { kac = []; kapT = 0; kapBitti = false; kapYakal
 function kapanisBasla(): void {
   sayildi = false; koptuT = 0; kopuk = false; goster('kopuk', false)
   mod = 'kapanis'; document.body.dataset.mod = mod; goster('hud', false); yaziSil(); kapT = 0; kapBitti = false; sonT = 0
+  karart(false)
   const o = el!, n = o.nak, k = o.saklananlar.filter(s => s.durum == 'kamyonda')
   kapYakalama = !bag && rol == 'sak' && ben?.durum == 'yakalandi'
   if (kapYakalama) { nakG.poz = 'sevinc'; kam.gec('yakalandi'); return }
@@ -348,6 +364,7 @@ function adim(): void {
   const yuk = n.yuk ? gorunum.get(n.yuk)! : null
   for (const g of gorunum.values()) if (g !== yuk) g.el = null
   nakG.ciz(dt, yuk)
+  lamba.ciz(dt, n, G.bas, gece[0]! > 0)
   const gozleyen = mod == 'el' && rol == 'nak'
   for (const [e, q] of gorunum) {
     let c = 0
@@ -357,7 +374,7 @@ function adim(): void {
       else if (s.durum == 'yakalandi') c = 1
       else if (s.durum == 'kucakta') c = s === ben ? 0 : 0
       else if (s.durum == 'kamyonda') c = s === ben ? 1 : 0
-      else if (gozleyen) c = e.yuruyor > 0.15 || !e.yerde ? 1 : 0
+      else if (gozleyen) c = e.yuruyor > 0.15 || !e.yerde || (gece[0]! > 0 && el.evre == 'tasi' && Math.sin(el.zaman * 0.8 + e.kacak * 2.3) > 0.62 && !gorur(n, e, el.L)) ? 1 : 0 // karanlıkta lambanın dışındaki gözler arada parlar
       else c = el.evre == 'saklan' || e.yuruyor > 0.15 || !gorur(n, e, el.L) ? 1 : 0
       if (q.donuyor) c = 0
     }
@@ -453,7 +470,7 @@ async function ac(): Promise<void> {
   await MeshoptDecoder.ready; await kur(); await Promise.all(bekleyen)
   if (kal == 'dusuk') { for (const g of [...Object.values(kalipler), adam as T.Group]) g.traverse(o => { o.castShadow = false }); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true } // zayıf cihaz: pencere gölgesi bir kez çizilir
   for (const s of SABITLER) { const g = kalipler[s.model]!.clone(true); g.visible = true; g.position.set(s.x, 0, s.z); g.rotation.y = s.yon; g.traverse(o => { if (o.name == 'golge') yan.gizle.push(o) }); S.add(g) }
-  nakG = new NakliyeciGorunum(adam, G, Y); ef = new Efekt(); acilis()
+  nakG = new NakliyeciGorunum(adam, G, Y); ef = new Efekt(); lamba = new Lamba(); acilis()
   const r = P.get('rol') as Rol | null, oda = (P.get('oda') ?? '').toUpperCase()
   if (/^[A-Z0-9]{4}$/.test(oda)) lobi(oda); else if (r) basla(r)
   for (let i = 0; i < +(P.get('t') ?? 0) * 60; i++) { dt = 1 / 60; adim() }

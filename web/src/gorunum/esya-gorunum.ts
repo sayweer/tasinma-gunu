@@ -13,6 +13,7 @@ const GOZ_OZEL: Record<string, [number, number, number, number]> = { ordek: [0.0
 const beyaz = new T.MeshStandardMaterial({ color: '#fffaf0', roughness: 0.22, envMapIntensity: 0.9 })
 const siyah = new T.MeshStandardMaterial({ color: '#17110e', roughness: 0.12, envMapIntensity: 1.2 })
 const parlak = new T.MeshBasicMaterial({ color: '#ffffff' })
+beyaz.defines!.PARLAK = '.6'; parlak.defines = { PARLAK: '1.' } // karanlıkta gözler parlar
 const kure = new T.SphereGeometry(1, 20, 14)
 const X = new T.Vector3()
 
