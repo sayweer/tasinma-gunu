@@ -220,7 +220,7 @@ export class Kamera {
   tek = false
   private kayX = 0
   private kayY = 0
-  /** Kapanışta kamyondaki en uzun kaçağın boyu. */
+  /** Kapanışta kamyondaki en iri kaçağın boyu; geniş olan da uzun sayılır. */
   kacakBoy = 0
   adim(dt: number, el: El | null, ben: Saklanan | null, son: number): void {
     const o = innerWidth / innerHeight, dik = o < 1, n = el?.nak ?? null
@@ -244,7 +244,7 @@ export class Kamera {
         break
       }
       case 'yakalandi': { // önde yakalanan ve yüzü, arkasında sevinen nakliyeci
-        const e = (ben ?? el!.saklananlar.find(s => s.durum == 'yakalandi') ?? el!.saklananlar[0]!).esya, m = this.tek ? { x: KAPI_X, z: 3.2 } : n!, pay = this.tek ? 0.12 : 0.5, x = e.x + (m.x - e.x) * pay, z = e.z + (m.z - e.z) * pay, uz = this.tek ? Math.min(3.6, (dik ? 1.75 : 1.5) + e.tur.h * (dik ? 1.1 : 0.9)) : dik ? 3.6 : 3.1 // tek başına kalan küçükse yaklaşılır
+        const e = (ben ?? el!.saklananlar.find(s => s.durum == 'yakalandi') ?? el!.saklananlar[0]!).esya, m = this.tek ? { x: KAPI_X, z: 3.2 } : n!, pay = this.tek ? (dik ? 0 : 0.12) : 0.5, iri = Math.max(e.tur.h, e.tur.en), x = e.x + (m.x - e.x) * pay, z = e.z + (m.z - e.z) * pay, uz = this.tek ? Math.min(3.6, (dik ? 1.75 : 1.5) + iri * (dik ? 1.1 : 0.9)) : dik ? 3.6 : 3.1 // tek başına kalan küçükse yaklaşılır
         const yk = this.tek ? 0.45 + e.tur.h * 0.5 : dik ? 0.85 : 1.65 // dik ekranda alçak kamera: yakındaki eşya da uzaktaki adam da yazının üstünde kalır
         H.set(x, this.tek ? e.y + e.tur.h * (dik ? 0.55 : 0.75) : (dik ? 0.72 + Math.max(0, e.tur.h - 1.3) * 0.6 : 0.8) + e.y * 0.6, z)
         if (this.aciY == null) {
@@ -263,7 +263,7 @@ export class Kamera {
         const u = yum(0.2, 2.6, son); P.set(0.55 - 0.35 * u, 2.25, 3.75 + 0.6 * u); // sonuç yazısı dik ekranda altta, yatık ekranda soldadır: sahne boş kalan yana kayar
         const uzun = kelepce((this.kacakBoy - 1.1) / 0.8, 0, 1.35) // portmanto, buzdolabı gibi uzunların başı kesilmesin
         P.z -= (dik ? 1.1 : 0.55) * uzun
-        H.set(this.sonucta && !dik ? 1.15 : -0.12, (this.sonucta ? (dik ? -0.5 : 1.25) : 1.55) + (dik ? 0.62 : 0.16) * uzun, 7.7); f = dik ? 80 : this.sonucta ? 60 : 52; if (this.sonucta && dik) yY = kelepce(0.4 - this.yaziUst, 0, 0.2); hp = son < 0.05 ? 999 : 4; hh = 4
+        H.set(this.sonucta && !dik ? 1.15 : -0.12, (this.sonucta ? (dik ? -0.5 : 1.25) : 1.55) + (dik ? 0.76 : 0.2) * uzun, 7.7); f = dik ? 80 + 6 * Math.min(1, uzun) : this.sonucta ? 60 : 52; if (this.sonucta && dik) yY = kelepce(0.4 - this.yaziUst, 0, 0.2); hp = son < 0.05 ? 999 : 4; hh = 4
         break
       }
       case 'izle':

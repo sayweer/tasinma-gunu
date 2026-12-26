@@ -110,7 +110,6 @@ function kur(kod: string, h: Ham): Tur {
 }
 export const TUR: Record<string, Tur> = Object.fromEntries(Object.entries(HAM).map(([k, h]) => [k, kur(k, h)]))
 export const TURLER = Object.keys(TUR)
-export const SABIT_OLCU = (ad: string): Olcu => O[ad]!
 /** Boyun oyundaki karşılığı: hız (m/sn), sıçrama hızı, sallanınca yatma, karşılık süresi (sn). */
 export const BOY: Record<Boy, { hiz: number; zipla: number; yalpa: number; sure: number }> = {
   kucuk: { hiz: 2.35, zipla: 4.75, yalpa: 1.2, sure: 0.4 },

@@ -346,8 +346,10 @@ function kapanisBasla(): void {
   if (kapYakalama) { kam.gec('yakalandi', true); return }
   kam.gec('kapanis', true)
   if (!k.length) { n.yerlestir(KAPI_X, 6.75, Math.PI); nakG.otur(); nakG.bakis = null; kam.kacakBoy = 1.9 } // kaçak yok: yükünün önünde poz verir
-  else kam.kacakBoy = Math.max(...k.map(s => s.esya.tur.h))
-  const yer = k.length == 1 ? [0.05] : k.length == 2 ? [0.42, -0.3] : k.map((_, i) => 0.62 - (1.15 * i) / (k.length - 1))
+  else kam.kacakBoy = Math.max(...k.map(s => Math.max(s.esya.tur.h, s.esya.tur.en * 1.3 + 0.3)))
+  // yan yana dizilirler: iri olan komşusunun içine girmez, sığmazlarsa hepsi birden sıkışır
+  const en = k.map(s => Math.max(0.6, s.esya.tur.en)), top = en.reduce((a, b) => a + b, 0.12 * (k.length - 1)), oran = Math.min(1, 1.75 / top); let sol = 0.05 + (top * oran) / 2
+  const yer = en.map(w => { const x = sol - (w * oran) / 2; sol -= (w + 0.12) * oran; return x })
   kac = k.map((s, i) => ({ g: gorunum.get(s.esya)!, s, t0: 0.9 + i * 0.85, x: s.esya.x, z: s.esya.z, yon: s.esya.yon, hx: yer[i]!, adim: 0 }))
 }
 function kapanisAdim(): void {
@@ -540,7 +542,7 @@ function adim(): void {
   $('#kamas').style.opacity = String(rol == 'nak' && mod == 'el' ? Math.min(0.92, n.kor / 0.7) : 0)
   if (mod == 'el') ekran(); else ef.halka = ef.benim = null
   balonCiz()
-  kam.sonucta = mod == 'sonuc'; if (kam.sonucta && kareNo++ % 20 == 0) kam.yaziUst = $('#sonB').getBoundingClientRect().top / innerHeight
+  kam.sonucta = mod == 'sonuc'; if (kam.sonucta && kareNo++ % 20 == 0) { kam.yaziUst = $('#sonB').getBoundingClientRect().top / innerHeight; $('#sonuc').style.setProperty('--u', (kam.yaziUst * 100).toFixed(1) + '%') }
   ef.adim(dt); sonT += dt; kam.adim(dt, el, ben, sonT); kam.solma(gorunum.values(), gozleyen, kediG, sabitG, nakG, ben?.esya ?? n.yuk, dt); dinle(K.position.x, K.position.z, kam.yon())
 }
 let adimT = 0
