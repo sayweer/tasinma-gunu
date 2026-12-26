@@ -1,14 +1,16 @@
 // node --test test/ : kuralların kendisi, tarayıcısız.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { El, KURAL, puanla, type GunHali, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
+import { El, GUNLER, KURAL, puanla, type GunHali, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
 import { Esya } from '../src/cekirdek/esya.ts'
 import { ayakkabiDagit, CIFTLER } from '../src/cekirdek/ayakkabi.ts'
+import { BotNakliyeci, HUYLAR } from '../src/cekirdek/botlar.ts'
 import { GOREVLER, gorevSec } from '../src/cekirdek/gorevler.ts'
 import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
 import { DUZLUKLER, SINIR } from '../src/cekirdek/oda.ts'
 import { uzaklik } from '../src/cekirdek/sayi.ts'
+import { acikGun, gunBitti, gunu, zorluk, type Yol } from '../src/hafta.ts'
 import { lig } from './lig.ts'
 
 const DT = 1 / 60
@@ -221,4 +223,23 @@ test('her görev yapılabilir', () => {
   for (const [bas, kod, sure, yuk] of [['İlk', 'ordek', 100, 0], ['Kamyon', 'ordek', 60, 4], ['Büyük', 'klozet', 60, 0], ['Küçük', 'ordek', 60, 0]] as const) {
     const { o, s, ilerle } = kur(8, 2); s.gorev = GOREVLER.findIndex(g => g.soz.startsWith(bas)); s.esya.donus(kod); o.liste[0]!.tur = kod; karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.6); o.sure = sure; o.yuklenen = yuk; o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(3, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); assert.equal(s.gorevCep, 1, bas)
   }
+})
+test('hafta: kaçınca ertesi gün açılır, kaçamayınca kalır, pazar bitince yıldızlar toplanır', () => {
+  const y: Yol = { gun: 0, yildiz: [], toplam: 0 }
+  assert.equal(gunBitti(y, 0, 0, false), -1); assert.equal(acikGun(y), 0)
+  assert.equal(gunBitti(y, 0, 1, true), -1); assert.equal(acikGun(y), 1)
+  gunBitti(y, 0, 3, true); assert.deepEqual([acikGun(y), y.yildiz[0]], [1, 3], 'eski gün yeniden oynanınca yalnız yıldızı artar'); gunBitti(y, 0, 1, true); assert.equal(y.yildiz[0], 3)
+  for (let i = 1; i < 6; i++) assert.equal(gunBitti(y, i, 1, true), -1)
+  assert.equal(gunBitti(y, 6, 2, true), 10); assert.deepEqual(y, { gun: 7, yildiz: [], toplam: 10 })
+  for (let h = 0; h < 6; h++) for (let i = 0; i < 7; i++) { const g = gunu({ ...y, gun: h * 7 }, i); assert.ok(HUYLAR[g.huy] && (!g.hal || g.hal in GUNLER)); assert.ok(zorluk({ ...y, gun: h * 7 }, i) <= 4) }
+  for (const g of Object.keys(GUNLER)) assert.ok([0, 7].some(b => [0, 1, 2, 3, 4, 5, 6].some(i => gunu({ ...y, gun: b }, i).hal == g)), g + ' iki haftada bir kez olsun gelir')
+})
+test('kedinin dibinde kıpırdayan çok daha geç fark edilir', () => {
+  const sure = (kedili: boolean): number => {
+    const { o, s } = kur(8, 2), k = o.kediler[0]!, b = new BotNakliyeci(o, HUYLAR[1]!)
+    let t = 0
+    for (; t < 6; t += DT) { karsi(o, s.esya, 2.4); o.nak.gir = { x: 0, z: 0 }; k.x = s.esya.x + (kedili ? 0.35 : 3); k.z = s.esya.z; k.y = s.esya.y; s.esya.hiz = 1; b.adim(DT); if ((b as unknown as { hal: string }).hal == 'avla') break }
+    return t
+  }
+  const acikta = sure(false), kedili = sure(true); assert.ok(acikta < 1.2, `açıkta ${acikta}`); assert.ok(kedili > acikta * 2, `kedili ${kedili}, açıkta ${acikta}`)
 })

@@ -87,12 +87,13 @@ export type Olay =
   | { t: 'tik'; kalan: number }
   | { t: 'son'; sonuc: Sonuc }
 
-/** Günün hâli: o elin kuralını değiştirir. zar: herkes durmadan dönüşür; istila: oda tek türle dolar; gece: ışık yalnız nakliyecinin lambası. */
-export type GunHali = 'zar' | 'istila' | 'gece'
+/** Günün hâli: o elin kuralını değiştirir. zar: herkes durmadan dönüşür; istila: oda tek türle dolar; kedi: beş kedi her şeyi devirir; gece: ışık yalnız nakliyecinin lambası. */
+export type GunHali = 'zar' | 'istila' | 'gece' | 'kedi'
 export const GUNLER: Record<GunHali, { ad: string; soz: string }> = {
   zar: { ad: 'Zar çıldırdı', soz: 'Her 16 saniyede bir herkes ve her şey dönüşür.' },
   istila: { ad: 'İstila', soz: 'Oda tek bir eşyayla doldu. Aralarına karış.' },
   gece: { ad: 'Elektrik kesildi', soz: 'Nakliyeci yalnız lambasının vurduğu yeri görür.' },
+  kedi: { ad: 'Kedi baskını', soz: 'Kedinin dibinde kıpırda: suç ona kalır!' },
 }
 export interface Kurulum { gun?: GunHali; /** İlk eller: görev verilmez. */ gorevsiz?: boolean; nakAd: string; nakKim: string | null; saklananlar: { ad: string; kim: string | null; cift?: number }[]; tohum: number; zor?: number; liste?: number; sure?: number; hazirlik?: number }
 
@@ -167,7 +168,7 @@ export class El {
       no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, donus: 0, zarCep: 0, karar: 0, sefer: 0, geriT: -1, gorev: k.gorevsiz ? -1 : gorevSec([...new Set(listeTur)].map(t => TUR[t]!), this.r3), gorevOldu: false, gorevCep: 0, sayac: 0, bakBas: 0, hunerler: new Set(), kalk: { x: 0, y: 0, z: 0 }, sesT: KURAL.hazirlik + 8 + this.r() * 12,
       cesaret: false, tepki: 'yok', erken: 0, yakinT: 0, metre: 0, bakildi: 0, kacinci: 0, tepkiPay: 0, uzak: null, bot: null,
     }))
-    this.kediler.push(this.yeniKedi())
+    for (let i = k.gun == 'kedi' ? 5 : 1; i > 0; i--) this.kediler.push(this.yeniKedi())
     if (k.gun == 'gece') this.nak.dar = 0.62
     this.nak.yerlestir(KAPI_X, 5.35, 0)
   }

@@ -42,14 +42,22 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 - **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
 - **Puan:** Kamyona binen saklanan +5 (ve zarları), her ek sefer +4, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
 
+## Taşınma haftası
+Tek başına oyun yedi gündür: her günün kendi nakliyecisi, havası ve hâli var. Kaçınca ertesi gün açılır; geçtiğin güne dönüp yıldızını artırabilirsin. İlk hafta her gün yeni bir şey tanıtır, sonraki haftalarda düzen değişir ve nakliyeci keskinleşir.
+
+![Hafta](web/ekran/hafta.jpg)
+
 ## Günün hâli
-İlk üç elden sonra eller ara ara özel bir günle gelir:
+Haftanın bazı günleri, nakliyeciyken ve çok oyunculuda da ara ara gelir:
 - **Günün saati:** Aynı salon sabah serin, gün batımında turuncu, yağmurda loştur; oynanışı değiştirmez.
 - **Zar çıldırdı:** Her 16 saniyede bir saklananlar ve gerçek eşyaların bir bölümü birden dönüşür.
 - **İstila:** Oda tek bir eşyayla dolar (kitap, ördek, tuvalet pompası…), herkes onlardan biridir.
+- **Kedi baskını:** Beş kedi her şeyi devirir. Nakliyeci, kedinin dibinde kıpırdayanı kediden bilir.
 - **Elektrik kesildi:** Işık yalnız nakliyecinin kafa lambasından ve şömineden gelir. Lambanın dışındaki gözler arada parlar.
 
-Evde bir de **kedi** var: gezer, eşyaları iter, devirir. Yeri değişen her eşya canlı değildir. Çok oyunculuda yakalanan oyuncu kediye dönüşüp oyuna devam eder; miyavlayınca eski eşyası gibi öter.
+![Kedi baskını](web/ekran/kedi-baskini.jpg)
+
+Evde her zaman bir **kedi** var: gezer, eşyaları iter, devirir. Yeri değişen her eşya canlı değildir; dibinde kıpırdarsan suç ona kalır. Çok oyunculuda yakalanan oyuncu kediye dönüşüp oyuna devam eder; miyavlayınca eski eşyası gibi öter.
 
 Tek başına dört nakliyeciye karşı oynanır: kulaklığıyla az duyan **Aceleci Cemal**, baretli **Evhamlı Nuri**, her eşyanın yerini bilen gözlüklü **Hafız Recep**, çıkar gibi yapıp dönen güneş gözlüklü **Kurnaz Şaban**.
 

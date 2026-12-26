@@ -65,6 +65,8 @@ export class BotNakliyeci {
   /** Arada bir söylenir; üst üste konuşmaz. */
   private soyle(an: SozAni, e?: Esya, olas = 1): void { if (this.sozT > 0 || this.o.r() > olas) return; this.sozT = 3.4; this.o.bildir(e ? { t: 'soz', an, e } : { t: 'soz', an }) }
   private artir(e: Esya, m: number): void { this.sup.set(e.id, Math.min(2, (this.sup.get(e.id) ?? 0) + m)) }
+  /** Yanında kedi varsa kıpırtıyı kediden bilir: kedi siperdir. */
+  private kedide(e: Esya): boolean { return this.o.kediler.some(k => uzaklik(k, e) < 0.6 + e.tur.yar && Math.abs(k.y - e.y) < 0.6) }
   private suphe(e: Esya): number { return this.sup.get(e.id) ?? 0 }
   /** Bir ses: türü anlaşılır, yeri kabaca. Gerçek eşyalar da ses çıkardığı için tek başına kanıt değildir. */
   duydu(e: Esya): void {
@@ -129,9 +131,9 @@ export class BotNakliyeci {
       if (!e.serbest || e.kirik || e.donuk) continue
       const kip = e.hiz > 0.35 || (e.kacak >= 0 && !e.yerde), g = this.gorme.get(e.id) ?? 0
       if (kip && gorur(n, e, o.L)) {
-        const v = g + dt * (uzaklik(n, e) < 3 ? 2.4 : 1.35) * this.huy.dikkat * (e.kucuk ? 0.8 : 1.1) * (e.tur.huner == 'sinsi' ? 0.6 : 1)
+        const v = g + dt * (uzaklik(n, e) < 3 ? 2.4 : 1.35) * this.huy.dikkat * (e.kucuk ? 0.8 : 1.1) * (e.tur.huner == 'sinsi' ? 0.6 : 1) * (this.kedide(e) ? 0.35 : 1)
         this.gorme.set(e.id, v)
-        if (v > 0.62 - 0.06 * o.zor) { this.sup.set(e.id, 2); this.avla(e) } else if (v > 0.16 && g <= 0.16) o.bildir({ t: 'unlem', im: '?' })
+        if (v > 0.62 - 0.06 * o.zor) { this.sup.set(e.id, 2); this.avla(e) } else if (v > 0.16 && g <= 0.16) { if (this.kedide(e)) this.soyle('kedi'); else o.bildir({ t: 'unlem', im: '?' }) }
       } else if (g > 0) this.gorme.set(e.id, Math.max(0, g - dt * 0.3))
     }
     for (const k of o.kediler) if (k.temas.size && uzaklik(k, n) < 3.5 && gorurNokta(n, k)) this.soyle('kedi', undefined, 0.02)
@@ -202,7 +204,7 @@ export class BotNakliyeci {
         return
       case 'bak': { // girince odaya bir göz atar; yerinden oynayanı hatırlar
         if (this.t < 0.35) return
-        for (const e of o.L) { const y = this.yer.get(e.id); if (y && e.serbest && gorur(n, e, o.L) && Math.hypot(y.x - e.x, y.z - e.z) > 0.5) this.artir(e, 0.75); else if (!y && e.serbest && !this.gorulen.has(e.id) && Math.hypot(e.x - KAPI_X, e.z - 2.7) < 1.7 && o.yuklenen) this.artir(e, 0.3 + 0.3 * this.huy.bellek) }
+        for (const e of o.L) { const y = this.yer.get(e.id); if (y && e.serbest && gorur(n, e, o.L) && Math.hypot(y.x - e.x, y.z - e.z) > 0.5) { if (!this.kedide(e)) this.artir(e, 0.75) } else if (!y && e.serbest && !this.gorulen.has(e.id) && Math.hypot(e.x - KAPI_X, e.z - 2.7) < 1.7 && o.yuklenen) this.artir(e, 0.3 + 0.3 * this.huy.bellek) }
         this.gorulen.clear(); for (const e of o.L) if (e.serbest && Math.hypot(e.x - KAPI_X, e.z - 2.7) < 1.8) this.gorulen.add(e.id)
         this.yer.clear(); this.yazdi = false; this.hal = 'sec'
         return

@@ -10,7 +10,7 @@ await uyu(300)
 await Promise.all(['yuksek', 'orta', 'dusuk'].map(async k => {
   const t = await tarayici({ en: 640, boy: 360 })
   try {
-    for (const [gun, hava] of [['', 'ogle'], ['zar', 'sabah'], ['istila', 'batim'], ['', 'yagmur'], ['gece', 'ogle']]) {
+    for (const [gun, hava] of [['', 'ogle'], ['zar', 'sabah'], ['istila', 'batim'], ['kedi', 'sabah'], ['', 'yagmur'], ['gece', 'ogle']]) {
       await t.ac(`http://127.0.0.1:${PORT}/?denetim&rol=sak&k=${k}&gun=${gun}&hava=${hava}`); await uyu(700)
       const [p, renk] = await t.de(OLC), [az, cok, cesit] = gun == 'gece' ? [6, 75, 25] : hava == 'yagmur' ? [32, 150, 45] : [50, 190, 60] // karanlıkta ve yağmurda renk çeşidi azalır
       say(`${k} ${gun || 'sade'} ${hava}: oda çiziliyor`, p > az && p < cok && renk > cesit, `parlaklık ${p.toFixed(0)}, ${renk} renk`)

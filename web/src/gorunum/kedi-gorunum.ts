@@ -34,8 +34,26 @@ export class KediGorunum {
     this.kuyruk = kopya('kedi_kuyruk'); this.kuyruk.position.set(0, 0.215, -0.17); this.govde.add(this.kuyruk)
     for (const [x, y, z] of BACAK) { const b = kopya('kedi_bacak'); b.position.set(x, y, z); this.bacak.push(b); this.kok.add(b) }
     this.golge = new T.Mesh(new T.PlaneGeometry(0.42, 0.7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: golgeDoku, transparent: true, depthWrite: false })); this.golge.position.y = 0.006; this.golge.renderOrder = 1
-    if (renk) this.kok.traverse(o => { const m = o as T.Mesh; if (m.isMesh && (m.material as T.MeshStandardMaterial).map) { const a = m.material as T.MeshStandardMaterial, y = a.clone(); y.onBeforeCompile = a.onBeforeCompile; y.customProgramCacheKey = a.customProgramCacheKey; y.color.set(renk); m.material = y; this.boyali.push(y) } })
-    this.kok.add(this.govde, this.golge); S.add(this.kok); yan.gizle.push(this.golge)
+    this.kok.add(this.govde, this.golge); if (renk) this.boya(renk)
+    S.add(this.kok); yan.gizle.push(this.golge)
+  }
+  /** Turuncu tüy istenen renge döner; çizgiler koyu, göğüs ve patiler beyaz kalır. */
+  private boya(renk: string): void {
+    const kurk = { value: new T.Color(renk) }, yeni = new Map<T.Material, T.Material>()
+    this.kok.traverse(o => {
+      const m = o as T.Mesh, a = m.material as T.MeshStandardMaterial
+      if (!m.isMesh || !a.map || m === this.golge) return
+      if (!yeni.has(a)) {
+        const y = a.clone(); yeni.set(a, y); this.boyali.push(y)
+        y.onBeforeCompile = (s, r) => {
+          a.onBeforeCompile(s, r); s.uniforms.kurk = kurk
+          s.fragmentShader = 'uniform vec3 kurk;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+ { vec3 _c=diffuseColor.rgb; float _u=max(_c.r,max(_c.g,_c.b)), _d=(_u-min(_c.r,min(_c.g,_c.b)))/max(.01,_u); diffuseColor.rgb=mix(_c,kurk*min(1.,_u*1.35),smoothstep(.45,.75,_d)); }`)
+        }
+        y.customProgramCacheKey = () => a.customProgramCacheKey() + 'kurk'
+      }
+      m.material = yeni.get(a)!
+    })
   }
   sil(): void { this.solan.sil(); S.remove(this.kok); for (const m of this.boyali) m.dispose(); const i = yan.gizle.indexOf(this.golge); if (i >= 0) yan.gizle.splice(i, 1); (this.golge.material as T.Material).dispose(); this.golge.geometry.dispose() }
   ciz(dt: number, hedef: T.Vector3 | null): void {

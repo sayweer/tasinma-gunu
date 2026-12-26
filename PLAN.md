@@ -9,6 +9,8 @@ Cihazlar: iPhone 16 Pro, Realme C55 (en zayıf ölçüt), MacBook Air M2. Taray�
 - [x] Dört huylu nakliyeci: yelek rengi, konuşma balonu, mırıltı
 - [x] Günün hâli: zar çıldırdı, istila, elektrik kesildi
 - [x] Ev kedisi; çok oyunculuda yakalanan oyuncu kedi olur, kaçan oyuncu kamyondan zar atar
+- [x] Taşınma haftası: yedi günlük yolculuk, gün başına üç yıldız, iki hafta düzeni (`hafta.ts`)
+- [x] Kedi baskını günü, kedi siperi (bot `kedide`), kedilerin kürk rengi
 - [x] Günün saati: öğle, sabah, gün batımı, yağmur. Tek renk çarpanı ve güneşin rengi, ek ışık yok (`gorunum/hava.ts`, `?hava=`)
 - [x] Gizli görevler: on küçük hedef, kamyona binince +2 (`cekirdek/gorevler.ts`)
 - [x] Eşya hünerleri: 48 eşya, yedi hüner; her zar yeni bir taktik (bot liginde kaçış payı %54-73, Ağır sonradan törpülendi)

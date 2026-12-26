@@ -111,6 +111,13 @@ export function liste(L: { tur: string; tamam: boolean }[], ben: string | null):
   listeSon = s; let b = ben
   $('#liste').innerHTML = L.map(l => { const o = !l.tamam && l.tur == b; if (o) b = null; return `<span class="es${l.tamam ? ' ok' : ''}${o ? ' ben' : ''}"><img src="${ikon(l.tur)}" alt=""></span>` }).join('')
 }
+/** Haftanın yedi günü: geçilenin yıldızları, açık gün ve kilitliler. */
+export function hafta(L: { ad: string; kisa: string; yildiz: number; kilit: boolean; sec: boolean }[]): void {
+  document.querySelectorAll<HTMLButtonElement>('#hafta button').forEach((b, i) => {
+    const g = L[i]!; b.disabled = g.kilit; b.className = g.sec ? 'sec' : ''; b.setAttribute('aria-pressed', String(g.sec)); b.setAttribute('aria-label', `${g.ad}, ${g.kilit ? 'kilitli' : g.yildiz + ' yıldız'}`)
+    b.innerHTML = `${g.kisa}<i>${[1, 2, 3].map(n => `<b class="${n <= g.yildiz ? 'var' : ''}"></b>`).join('')}</i>`
+  })
+}
 export function civiler(n: number, top: number): void { $('#civiler').innerHTML = Array.from({ length: top }, (_, i) => `<i class="${i < n ? '' : 'bos'}"></i>`).join('') }
 /** Düğme çevresindeki halka: u 0 boş, 1 dolu. */
 export function halka(id: string, u: number): void { $(`#${id} .d`).style.strokeDashoffset = String(240 * (1 - u)) }
