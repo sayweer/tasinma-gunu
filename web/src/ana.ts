@@ -88,7 +88,7 @@ function sahneAc(r: Rol, b: Saklanan | null): void {
   rol = r; ben = b; mod = 'el'; ayar.denge = false; document.body.dataset.mod = r; goster('lobi', false); goster('kopuk', false)
   goster('acilis', false); goster('sonuc', false); goster('hud', true); goster('nakTus', r == 'nak'); goster('sakTus', r == 'sak'); goster('civiler', r != 'sak'); goster('goz', r == 'sak'); goster('degis', true)
   civiler(el!.civi, KURAL.civi); dersT = 0
-  if (ben) { kam.yaw = ben.esya.yon + Math.PI; kam.gec('sak', true); gorunum.get(ben.esya)!.donusGoster(1.25); albumeYaz(ben.esya.tur.kod, 'gor'); sonra(1.25, () => { if (ben) { afis(ben.esya.tur.ad + ' oldun!', 'Saklan, sonra kendini taşıt.', 2.2); ses.oturdu() } }); gunAfis(3.9); if (!bag) sonra(el!.k.gun ? 7 : 4, () => afis(bugun.ad, bugun.ipucu, 2.6)) }
+  if (ben) { kam.yaw = ben.esya.yon + Math.PI; kam.gec('sak', true); gorunum.get(ben.esya)!.donusGoster(1.25); albumeYaz(ben.esya.tur.kod, 'gor'); sonra(1.25, () => { if (ben) { afis(ben.esya.tur.ad + ' oldun!', 'Görünür bir yerde dur. Seni gerçek sanıp taşısın!', 2.6); ses.oturdu() } }); gunAfis(3.9); if (!bag) sonra(el!.k.gun ? 7 : 4, () => afis(bugun.ad, bugun.ipucu, 2.6)) }
   else { kam.yaw = Math.PI; kam.gec('hazirlik', true); nakG.poz = 'bekle'; if (r == 'nak') afis('Nakliyeci sensin', 'Listedekileri kamyona taşı. İçlerinden bazıları canlı.', 3.2); else afis('İzliyorsun', 'Sonraki elde sen de varsın.', 2.4); gunAfis(r == 'nak' ? 3.4 : 2.6) }
 }
 function gunAfis(sn: number): void {
@@ -112,7 +112,9 @@ function lobiCiz(): void {
   goster('lobiBasla', kur); etkin('lobiBasla', b > 1)
   if (L.length) yaz('lobiY', b < 2 ? 'Arkadaşların linki açsın. Aynı Wi-Fi’da olun.' : kur ? `${b} kişi hazır. Boş yerleri botlar doldurur.` : 'Kurucunun başlatması bekleniyor…')
 }
-function bagKapat(): void { bag?.kapat(); bag = null; hakem = null; sonKur = null; koptuT = 0; kopuk = false; goster('kopuk', false); goster('lobi', false) }
+/** Bu odada oynanan el; özel günler ilk ikisinden sonra başlar. */
+let odaEl = 0
+function bagKapat(): void { odaEl = 0; bag?.kapat(); bag = null; hakem = null; sonKur = null; koptuT = 0; kopuk = false; goster('kopuk', false); goster('lobi', false) }
 function macBasla(): void { if (!bag?.kurucu) return; if (bag.kisiler.filter(k => k.bagli).length < 2) return; macNo = tohum(); yapan = []; puan = {}; elKurAg() }
 /** Maçta herkes bir kez nakliyeci olur. Bitiş, yeni gelen kadroya girmeden belli olur. */
 const macBitti = (): boolean => !bag || bag.kisiler.filter(k => k.bagli && puan[k.kim] != null).every(k => yapan.includes(k.kim))
@@ -123,7 +125,7 @@ function elKurAg(): void {
   for (const k of bagli) puan[k.kim] ??= 0
   yapan = [...yapan, nak.kim]
   const diger = bagli.filter(s => s !== nak), bot = botAdlari(Math.max(0, 3 - diger.length))
-  const kur: Kurulum = { nakAd: nak.ad, nakKim: nak.kim, saklananlar: [...diger.map(d => ({ ad: d.ad, kim: d.kim as string | null })), ...bot.map(ad => ({ ad, kim: null }))], tohum: tohum(), liste: diger.length > 3 ? 10 : 8, gun: gunSec(yapan.length + 1) }
+  const kur: Kurulum = { nakAd: nak.ad, nakKim: nak.kim, saklananlar: [...diger.map(d => ({ ad: d.ad, kim: d.kim as string | null })), ...bot.map(ad => ({ ad, kim: null }))], tohum: tohum(), liste: diger.length > 3 ? 10 : 8, gun: gunSec(++odaEl) }
   const m: Mesaj = { t: 'el', kur, yapan, puan, mac: macNo }
   bag!.yolla(m); agEl(m)
 }
@@ -313,7 +315,7 @@ function sonucDugme(): void { if (!bag) return; const k = bag.kurucu; goster('te
 // ---------- giriş ----------
 const nakta = (): boolean => mod == 'el' && rol == 'nak', sakta = (): boolean => mod == 'el' && rol == 'sak' && ben != null
 uzerine('ana', () => { if (nakta()) el!.ana() }); uzerine('civi', () => { if (nakta()) el!.civile() })
-const kedi = (): boolean => mod == 'el' && kediNo >= 0 && el != null
+const kedi = (): boolean => mod == 'el' && kediNo >= 0 && kam.bakis == 'kedi' && el != null
 const atla = (): void => { if (kedi()) { if (el!.kediler[kediNo]!.zipla()) ses.zipla(null) } else if (sakta()) el!.zipla(ben!) }, seslen = (): void => { if (kedi()) el!.miyavla(kediNo); else if (sakta()) el!.sesCikar(ben!) }
 uzerine('zipla', atla)
 uzerine('zar', () => { if (sakta() && !gorunum.get(ben!.esya)!.donuyor) el!.zar(ben!) })
@@ -364,7 +366,7 @@ function adim(): void {
   const yuk = n.yuk ? gorunum.get(n.yuk)! : null
   for (const g of gorunum.values()) if (g !== yuk) g.el = null
   nakG.ciz(dt, yuk)
-  lamba.ciz(dt, n, G.bas, gece[0]! > 0)
+  lamba.ciz(dt, n, G.bas.egim, gece[0]! > 0)
   const gozleyen = mod == 'el' && rol == 'nak'
   for (const [e, q] of gorunum) {
     let c = 0
@@ -383,7 +385,7 @@ function adim(): void {
   }
   const kedisiz = mod == 'kapanis' || mod == 'sonuc'
   el.kediler.forEach((k, i) => { (kediG[i] ??= new KediGorunum(k, KEDI_RENK[i % KEDI_RENK.length]!)).kok.visible = true; if (kedisiz) { k.hiz = 0; k.adim(dt, el!.L, n) } bakilan.set(n.x, n.y + 1.4, n.z); kediG[i]!.ciz(dt, Math.hypot(n.x - k.x, n.z - k.z) < 4 ? bakilan : null) })
-  if (mod == 'el') ekran(); else ef.halka = null
+  if (mod == 'el') ekran(); else ef.halka = ef.benim = null
   balonCiz()
   kam.sonucta = mod == 'sonuc'
   ef.adim(dt); sonT += dt; kam.adim(dt, el, ben, sonT); kam.solma(gorunum.values(), ben?.esya ?? n.yuk, dt); dinle(K.position.x, K.position.z, kam.yon())
@@ -403,7 +405,7 @@ function ekran(): void {
   } else if (ben) {
     const s = ben, e = s.esya, serbest = s.durum == 'serbest', g = serbest && o.evre == 'tasi' && gorur(n, e, o.L)
     ayar.denge = s.durum == 'kucakta'; $('#goz').dataset.g = !serbest ? '2' : g ? '1' : '0'; yaz('gozY', s.durum == 'kucakta' ? 'Kucakta' : s.durum == 'kamyonda' ? 'Kamyonda' : o.evre == 'saklan' ? 'Dışarıda' : g ? 'Seni görüyor' : 'Görmüyor')
-    $('#kenar').classList.toggle('g', g && (e.hiz > 0.3 || !e.yerde)); goster('sakTus', serbest || kediNo >= 0); goster('bZar', kediNo < 0); etkin('bZar', s.zarT <= 0); halka('bZar', 1 - s.zarT / KURAL.zar); halka('bSes', Math.max(0, s.sesT / KURAL.ses)); $('#bSes').classList.toggle('acil', s.sesT < 5 && o.evre == 'tasi'); etkin('bSes', kediNo >= 0 || (o.evre == 'tasi' && s.sesT < KURAL.ses - 2)); if (kediNo >= 0) { halka('bSes', 1); $('#bSes').classList.remove('acil'); yaz('gozY', 'Kedisin'); $('#goz').dataset.g = '2' }
+    $('#kenar').classList.toggle('g', g && (e.hiz > 0.3 || !e.yerde)); goster('sakTus', serbest || kediNo >= 0); goster('bZar', kediNo < 0); etkin('bZar', s.zarT <= 0); halka('bZar', 1 - s.zarT / KURAL.zar); halka('bSes', Math.max(0, s.sesT / KURAL.ses)); $('#bSes').classList.toggle('acil', s.sesT < 5 && o.evre == 'tasi'); ef.benim = serbest && !gorunum.get(e)!.donuyor ? e : null; ef.benimBakiliyor = g; $('#bSes').classList.toggle('arti', serbest && !s.cesaret && o.evre == 'tasi' && s.sesT < KURAL.ses - 2 && n.z < 3.4 && Math.hypot(n.x - e.x, n.z - e.z) < KURAL.sesMenzil); etkin('bSes', kediNo >= 0 || (o.evre == 'tasi' && s.sesT < KURAL.ses - 2)); if (kediNo >= 0) { halka('bSes', 1); $('#bSes').classList.remove('acil'); yaz('gozY', 'Kedisin'); $('#goz').dataset.g = '2' }
     if (serbest) {
       if (dersT > 3.6 && ders('yuru')) ipucu(dokunmatik ? 'Solda sürükle: yürü. Sağda sürükle: çevrene bak.' : 'WASD ile yürü, fareyle sürükleyip çevrene bak.', 3.6)
       if (o.evre == 'tasi' && dersT > KURAL.hazirlik + 3 && ders('don')) ipucu('Sana bakarken KIPIRDAMA. Listedeki eşyalardan birisin, seni taşıyacak.', 4)
