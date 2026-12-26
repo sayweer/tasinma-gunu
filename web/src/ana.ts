@@ -32,7 +32,7 @@ import { dinle, muzik, ses, sesDegis, titret, yagmurSesi, acik as sesAcik } from
 
 type Rol = 'nak' | 'sak' | 'izle'
 type Mod = 'acilis' | 'el' | 'kapanis' | 'sonuc'
-const BOT_AD = ['Fıstık', 'Tombik', 'Zıpır', 'Cingöz', 'Minnoş', 'Pofuduk', 'Bızdık']
+const BOT_AD = ['Fıstık', 'Tombik', 'Zıpır', 'Cingöz', 'Minnoş', 'Pofuduk', 'Bızdık', 'Lokum', 'Çıtır', 'Boncuk', 'Paytak', 'Kıtır', 'Pıtırcık', 'Bıdık', 'Maviş', 'Tarçın', 'Karamel', 'Zeytin', 'Kestane', 'Çakıl', 'Limon', 'Fırfır', 'Ponçik', 'Tıngır', 'Gofret', 'Yumak', 'Badem', 'Cıvıl']
 const V = (x = 0, y = 0, z = 0): T.Vector3 => new T.Vector3(x, y, z)
 const kalipler = kalip as Record<string, T.Group>
 
