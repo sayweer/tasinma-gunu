@@ -1,5 +1,6 @@
 // Dokunmatik, fare ve klavye girişi + ekran yazıları. Oyun kuralı bilmez; yalnız niyet üretir.
 import { sesAc } from './ses.ts'
+import { uyanikTut } from './uyanik.ts'
 
 export const $ = <E extends HTMLElement = HTMLElement>(s: string): E => document.querySelector<E>(s)!
 export const gir = { x: 0, z: 0, bakDX: 0, bakDY: 0 }
@@ -73,7 +74,7 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-is]')) {
   b.addEventListener(oyunIci ? 'pointerdown' : 'click', e => { if (oyunIci) e.preventDefault(); e.stopPropagation(); sesAc(); at(b.dataset.is!, n) })
   if (oyunIci) b.addEventListener('keydown', e => { if (e.key == 'Enter') at(b.dataset.is!, n) })
 }
-for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, sesAc, { passive: true }) // iOS sesi parmak kalkınca açar
+for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, () => { sesAc(); if (dokunmatik) uyanikTut() }, { passive: true }) // iOS sesi ve videoyu parmak kalkınca açar
 
 // ---------- yazılar ----------
 export const yaz = (id: string, t: string | number): void => { const e = $('#' + id), s = String(t); if (e.textContent !== s) e.textContent = s }

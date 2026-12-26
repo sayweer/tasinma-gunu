@@ -7,7 +7,7 @@ import { WebSocketServer } from 'ws'
 
 const EN_COK = 6, BEKLE = 25_000 // kopan oyuncunun yeri bu kadar ms tutulur
 const KOK = path.join(import.meta.dirname, 'dist')
-const TIP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.hdr': 'application/octet-stream', '.svg': 'image/svg+xml', '.css': 'text/css' }
+const TIP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.hdr': 'application/octet-stream', '.svg': 'image/svg+xml', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
 let port = +(process.argv[2] || 5198)
 
 const adresler = () => Object.entries(os.networkInterfaces()).sort(([a], [b]) => /^en/.test(b) - /^en/.test(a) || a.localeCompare(b)).flatMap(([, l]) => l).filter(i => i.family == 'IPv4' && !i.internal).map(i => i.address)
