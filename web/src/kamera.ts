@@ -128,8 +128,8 @@ export class Kamera {
         break
       }
       case 'kapanis': {
-        const u = yum(0.2, 2.6, son); P.set(0.55 - 0.35 * u, 2.25, 3.75 + 0.6 * u); // sonuç yazısı dik ekranda altta, yatık telefonda soldadır: sahne boş kalan yana kayar
-        const yatik = !dik && innerHeight <= 480; H.set(this.sonucta && yatik ? 1.15 : -0.12, this.sonucta ? (dik ? -0.5 : yatik ? 1.25 : 0.72) : 1.55, 7.7); f = dik ? 80 : this.sonucta ? 60 : 52; hp = son < 0.05 ? 999 : 4; hh = 4
+        const u = yum(0.2, 2.6, son); P.set(0.55 - 0.35 * u, 2.25, 3.75 + 0.6 * u); // sonuç yazısı dik ekranda altta, yatık ekranda soldadır: sahne boş kalan yana kayar
+        H.set(this.sonucta && !dik ? 1.15 : -0.12, this.sonucta ? (dik ? -0.5 : 1.25) : 1.55, 7.7); f = dik ? 80 : this.sonucta ? 60 : 52; hp = son < 0.05 ? 999 : 4; hh = 4
         break
       }
       case 'izle':
