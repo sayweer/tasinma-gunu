@@ -103,7 +103,7 @@ export class Kamera {
   private yukeBak(el: El, m: Nakliyeci, dik: boolean, dt: number): boolean {
     const e = m.yuk, esikte = m.z > 3.3 && m.z < 4.6 && Math.cos(m.yon) < 0.2 // eşikten içeri dönükken iki yanı kapı kanadı kapatır
     if (e?.yalpa && !esikte) { if (this.ondeT <= 0 && this.onde < 0.1) this.ondeA = NaN; this.ondeT = 0.45 } else this.ondeT -= dt
-    this.onde += ((e && this.ondeT > 0 ? 1 : 0) - this.onde) * sonum(this.ondeT > 0 ? 11 : 6, dt)
+    this.onde += ((e && this.ondeT > 0 ? 1 : 0) - this.onde) * sonum(this.ondeT > 0 ? 7 : 4.5, dt)
     if (this.onde < 0.02 || !e) { this.onde = 0; return false }
     const sinir = (): void => { if (m.z > 6.2) koridor(P, m.z); else if (e.z >= 3.2 && Math.abs(e.x - KAPI_X) < 0.75) { // yük kapıdan çıktıysa kamera da dışarıdadır
       const yan = m.z < 4.3 ? 0.7 : 1.6 // eşikteyken kanatların arasından bakılır
@@ -274,7 +274,7 @@ export class Kamera {
         H.set(m.x + s * 0.55 + c * sg, m.y + 1.08, m.z + c * 0.55 - s * sg); this.arka(m.x, m.y + 1.12, m.z, d, e, sg)
         if (m.z >= CEPHE.esik) koridor(P, m.z); else { iceri(P, m); this.ferahla(m.x, m.z, d * 0.94, 0.95, dt) }
         f = dik ? 60 : 54; hp = 8; engelli = true
-        if (this.yukeBak(el!, m, dik, dt)) { f += ((dik ? 54 : 46) - f) * this.onde; hp = hh = 14 }
+        if (this.yukeBak(el!, m, dik, dt)) { f += ((dik ? 54 : 46) - f) * this.onde; hp = hh = 10 }
         break
       }
       case 'kedi': {
