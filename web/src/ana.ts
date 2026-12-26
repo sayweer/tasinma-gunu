@@ -105,8 +105,10 @@ function kacisYaz(kod: string, ad: string): string {
 }
 /** Kaç ayrı eşya olarak kaçtı. */
 function kacti(): number { return TURLER.filter(t => kayit.album[t]?.kac).length }
-function acilis(): void {
-  mod = 'acilis'; ben = null; buGun = null; secGun = acikGun(kayit); document.body.dataset.mod = mod
+/** Açılış sahnesi. koru: arkadaki gösteri yenilenirken oyuncunun seçtiği gün değişmez. */
+function acilis(koru = false): void {
+  mod = 'acilis'; ben = null; buGun = null; if (!koru) secGun = acikGun(kayit)
+  document.body.dataset.mod = mod
   elKur({ nakAd: '', nakKim: null, saklananlar: botAdlari(4).map(ad => ({ ad, kim: null })), tohum: tohum(), hazirlik: 0.1, sure: 600 }, gunu(kayit, secGun).huy)
   for (const s of el!.saklananlar) s.zarT = 0
   kam.gec('acilis', true); goster('hud', false); goster('sonuc', false); goster('album', false); goster('acilis', true)
@@ -124,7 +126,7 @@ function haftaCiz(): void {
 }
 function basla(r: Rol): void {
   mod = 'el'; kayit.el++; sakla(); buGun = r == 'sak' ? gunu(kayit, secGun) : null
-  const huy = buGun?.huy ?? 0, zor = zorluk(kayit, secGun), ad = botAdlari(3)
+  const huy = buGun?.huy ?? 0, zor = buGun ? zorluk(kayit, secGun) : 0, ad = botAdlari(3)
   elKur({ nakAd: r == 'nak' ? 'Sen' : HUYLAR[huy]!.ad, nakKim: r == 'nak' ? 'ben' : null, saklananlar: ad.map((a, i) => (r == 'sak' && i == 0 ? { ad: 'Sen', kim: 'ben', cift: kayit.cift } : { ad: a, kim: null })), tohum: tohum(), zor, gorevsiz: kayit.el < 3, hazirlik: r == 'nak' ? 6 : KURAL.hazirlik, gun: buGun ? halIste() ?? buGun.hal : gunSec(kayit.el) }, huy)
   sahneAc(r, r == 'sak' ? el!.saklananlar[0]! : null)
   if (ben) el!.tekOyuncu = 0
@@ -282,7 +284,10 @@ function dinleyici(o: Olay): void {
       if (rol == 'nak') { kam.gec('nak', true); kam.yaw = Math.PI; if (ders('kaldir')) ipucu(dokunmatik ? 'Sola basıp sürükle, eşyaya yaklaş, KALDIR.' : 'WASD ile yürü, eşyaya yaklaş, BOŞLUK ile kaldır.', 4.5) } else { afis('Nakliyeci geldi!', bag ? el.k.nakAd : `${bugun.ad}: “${bugun.soz}”`, 2.4); ses.kapak() }
       break
     case 'tik': if (!demo) ses.tik(); break
-    case 'son': sonSonuc = o.sonuc; if (demo) { hizlan = 0; demoT = 2.5 } else kapanisBasla(); break
+    case 'son':
+      sonSonuc = o.sonuc; if (demo) { hizlan = 0; demoT = 2.5; break }
+      if (bag) bitisAg = ben?.durum == 'kamyonda' ? kacisYaz(ben.esya.tur.kod, ben.esya.tur.ad).trim() : ''; else bitis = elIsle(el!, o.sonuc)
+      kapanisBasla(); break
   }
 }
 let demoT = 0, balonT = 0, bugun = HUYLAR[0]!
@@ -346,29 +351,33 @@ function kapanisAdim(): void {
 
 // ---------- sonuç ----------
 const topla = (s: Saklanan): number => puanla(s).reduce((a, q) => a + q.p, 0)
-/** Puan, dökümü ve rekor; üç yıldızın eşikleri. */
-function puanYaz(p: number, dokum: string, rekor: 'rekor' | 'rekorN'): boolean {
-  const yeni = p > kayit[rekor]; if (yeni) kayit[rekor] = p
-  $('#sonPuan').innerHTML = `<b>${p}</b><span>${dokum}</span><i>${yeni && p > 0 ? 'Yeni rekor!' : `Rekor ${kayit[rekor]}`}</i>`; goster('sonPuan', true); sakla(); return yeni
+/** Biten elin ekrana yazılacak hâli. Kayıt el biter bitmez işlenir; kapanış sahnesinde çıkan ya da yenileyen ilerlemesini yitirmez. */
+interface ElSonucu { b: string; a: string; iyi: boolean; p: number; dokum: string; rekor: string; y: [string, boolean][] }
+let bitis: ElSonucu | null = null, bitisAg = ''
+function rekorYaz(p: number, ad: 'rekor' | 'rekorN'): string { const yeni = p > kayit[ad]; if (yeni) kayit[ad] = p; return yeni && p > 0 ? 'Yeni rekor!' : `Rekor ${kayit[ad]}` }
+function elIsle(o: El, s: Sonuc): ElSonucu {
+  let b: string, a: string, iyi: boolean, p: number, dokum: string, rekor: string, y: [string, boolean][]
+  if (rol == 'sak') {
+    const k = ben!, e = k.esya.tur.ad
+    iyi = k.durum == 'kamyonda' || (k.durum == 'evde' && k.sefer > 0); p = topla(k)
+    if (k.durum == 'evde' && k.sefer) { b = 'Kıl payı!'; a = `Süre bitti, son seferin yarım kaldı. Önceki ${k.sefer > 1 ? 'seferlerin' : 'seferin'} cebinde.` } else if (iyi) { b = k.sefer > 1 ? `${k.sefer} kez kaçtın!` : 'Kaçtın!'; a = `${o.k.nakAd} seni ${Math.max(1, Math.round(k.metre))} metre taşıdı${k.bakildi > 3 ? `, ${Math.round(k.bakildi)} saniye baktı` : ''}, ruhu duymadı.`; a += kacisYaz(k.esya.tur.kod, e) } else if (k.durum == 'yakalandi') { b = 'Çivilendin!'; a = k.sefer ? `${k.sefer} seferin puanı yandı. ${e} biraz fazla canlıydı.` : `${o.k.nakAd} seni tanıdı. ${e} biraz fazla canlıydı.` } else { b = 'Evde unutuldun'; a = 'Kamyon sensiz gitti. Listedeki eşyaya dönüşüp görünür bir yerde dur.' }
+    dokum = puanla(k).map(q => `${q.ad} ${q.p}`).join(' + ') || 'Puan yok'; rekor = rekorYaz(p, 'rekor'); y = [5, 9, 13].map(n => [`${n} puan`, p >= n])
+    const no = haftaNo(kayit) + 1, bitti = gunBitti(kayit, secGun, y.filter(q => q[1]).length, iyi)
+    if (bitti >= 0) { b = `${no}. hafta bitti!`; a = `Yedi günde ${bitti}/21 yıldız topladın.`; secGun = 0 } else if (iyi) secGun++
+  } else {
+    const tamam = o.liste.every(l => l.tamam); iyi = s.kacak == 0 && (tamam || s.yakalanan == o.saklananlar.length); p = s.puanNak
+    b = iyi ? 'Temiz iş!' : s.kacak ? 'Kandırıldın!' : 'Süre doldu'; a = s.kacak ? `Kamyonda ${s.kacak} kaçak vardı. ${s.yakalanan ? `${s.yakalanan} tanesini yakaladın.` : ''}` : `${s.gercek} eşya taşıdın, ${s.yakalanan} kaçak yakaladın.`
+    dokum = [`${s.gercek} yük`, `${s.yakalanan} yakalama ×3`, s.kirilan ? `${s.kirilan} kırık −${s.kirilan}` : '', o.temizListe ? 'Temiz liste 3' : ''].filter(Boolean).join(' + '); rekor = rekorYaz(p, 'rekorN'); y = [4, 8, 12].map(n => [`${n} puan`, p >= n])
+    kayit.nakUsta = Math.max(0, Math.min(6, kayit.nakUsta + (iyi ? 1 : s.kacak ? -1 : 0)))
+  }
+  sakla(); return { b, a, iyi, p, dokum, rekor, y }
 }
 const yildizSvg = '<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>'
 function sonucGoster(): void {
   mod = 'sonuc'; document.body.dataset.mod = mod
   if (bag) { sonucAg(); return }
-  const o = el!, s = sonSonuc!, y: [string, boolean][] = []
-  let b: string, a: string, iyi: boolean
-  if (rol == 'sak') {
-    const k = ben!, e = k.esya.tur.ad
-    iyi = k.durum == 'kamyonda' || (k.durum == 'evde' && k.sefer > 0); const p = topla(k)
-    if (k.durum == 'evde' && k.sefer) { b = 'Kıl payı!'; a = `Süre bitti, son seferin yarım kaldı. Önceki ${k.sefer > 1 ? 'seferlerin' : 'seferin'} cebinde.` } else if (iyi) { b = k.sefer > 1 ? `${k.sefer} kez kaçtın!` : 'Kaçtın!'; a = `${o.k.nakAd} seni ${Math.max(1, Math.round(k.metre))} metre taşıdı${k.bakildi > 3 ? `, ${Math.round(k.bakildi)} saniye baktı` : ''}, ruhu duymadı.`; a += kacisYaz(k.esya.tur.kod, e) } else if (k.durum == 'yakalandi') { b = 'Çivilendin!'; a = k.sefer ? `${k.sefer} seferin puanı yandı. ${e} biraz fazla canlıydı.` : `${o.k.nakAd} seni tanıdı. ${e} biraz fazla canlıydı.` } else { b = 'Evde unutuldun'; a = 'Kamyon sensiz gitti. Listedeki eşyaya dönüşüp görünür bir yerde dur.' }
-    puanYaz(p, puanla(k).map(q => `${q.ad} ${q.p}`).join(' + ') || 'Puan yok', 'rekor'); for (const n of [5, 9, 13]) y.push([`${n} puan`, p >= n])
-    const no = haftaNo(kayit) + 1, bitti = gunBitti(kayit, secGun, y.filter(q => q[1]).length, iyi); sakla()
-    if (bitti >= 0) { b = `${no}. hafta bitti!`; a = `Yedi günde ${bitti}/21 yıldız topladın.`; secGun = 0 } else if (iyi) secGun++
-  } else {
-    const tamam = o.liste.every(l => l.tamam); iyi = s.kacak == 0 && (tamam || s.yakalanan == o.saklananlar.length)
-    b = iyi ? 'Temiz iş!' : s.kacak ? 'Kandırıldın!' : 'Süre doldu'; a = s.kacak ? `Kamyonda ${s.kacak} kaçak vardı. ${s.yakalanan ? `${s.yakalanan} tanesini yakaladın.` : ''}` : `${s.gercek} eşya taşıdın, ${s.yakalanan} kaçak yakaladın.`
-    puanYaz(s.puanNak, [`${s.gercek} yük`, `${s.yakalanan} yakalama ×3`, s.kirilan ? `${s.kirilan} kırık −${s.kirilan}` : '', o.temizListe ? 'Temiz liste 3' : ''].filter(Boolean).join(' + '), 'rekorN'); kayit.nakUsta = Math.max(0, Math.min(6, kayit.nakUsta + (iyi ? 1 : s.kacak ? -1 : 0))); sakla(); for (const n of [4, 8, 12]) y.push([`${n} puan`, s.puanNak >= n])
-  }
+  const { b, a, iyi, p, dokum, rekor, y } = bitis!
+  $('#sonPuan').innerHTML = `<b>${p}</b><span>${dokum}</span><i>${rekor}</i>`; goster('sonPuan', true)
   yaz('sonB', b); yaz('sonY', a); $('#yildizlar').innerHTML = y.map(([t, v]) => `<div class="${v ? 'var' : ''}">${yildizSvg}<span>${t}</span></div>`).join('')
   document.querySelectorAll<HTMLElement>('#yildizlar .var svg').forEach((e, i) => { e.style.animationDelay = `${0.25 + i * 0.22}s`; setTimeout(() => mod == 'sonuc' && ses.yildiz(i), 250 + i * 220) })
   $('#tablo').innerHTML = ''
@@ -390,7 +399,7 @@ function sonucAg(): void {
     d.className = q.kim == KIM ? 'ben' : ''; im.alt = ''; im.src = q.im ? ikon(q.im) : '/ikon.svg'; a.textContent = q.ad; n.textContent = `${q.ne} · +${q.p}`; b.textContent = String(puan[q.kim!] ?? 0); d.append(im, a, n, b); return d
   }))
   goster('sonuc', true); goster('degis', false); sonucDugme(); const b = o.saklananlar.find(q => q.kim == KIM); if (b ? b.durum == 'kamyonda' : s.kacak == 0) ses.kazan(); else ses.kaybet()
-  if (b?.durum == 'kamyonda') { const y = kacisYaz(b.esya.tur.kod, b.esya.tur.ad); if (y) yaz('sonY', y.trim()) }
+  if (bitisAg) yaz('sonY', bitisAg)
 }
 let sayildi = false
 function sonucDugme(): void { if (!bag) return; const k = bag.kurucu; goster('tekrar', k); yaz('tekrar', macBitti() ? 'Yeni maç' : 'Sonraki el'); if (!k) yaz('sonY', 'Kurucu sonraki eli başlatacak…') }
@@ -457,7 +466,7 @@ function adim(): void {
   if (kedi()) el.kediler[kediNo]!.istek = g
   if (nakta()) { n.gir.x = g.x; n.gir.z = g.z; if (el.evre != 'tasi') n.gir.x = n.gir.z = 0 } else if (sakta()) { const d = gorunum.get(ben!.esya)!.donuyor; ben!.istek = ben!.durum == 'serbest' && !d ? g : { x: 0, z: 0 } }
   if (mod == 'kapanis' || mod == 'sonuc') { kapanisAdim(); n.dur(dt) } else el.adim(dt)
-  if (mod == 'acilis' && demoT > 0 && (demoT -= dt) <= 0) { acilis(); return }
+  if (mod == 'acilis' && demoT > 0 && (demoT -= dt) <= 0) { acilis(true); return }
   // görünüm
   const yuk = n.yuk ? gorunum.get(n.yuk)! : null
   for (const g of gorunum.values()) if (g !== yuk) g.el = null

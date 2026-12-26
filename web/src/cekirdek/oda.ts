@@ -96,5 +96,5 @@ export const PERDE: readonly (readonly [number, number, number, number, number])
 /** Kamyon içi yerler: önce dip sıra dolar, öndeki boşluk kapanışta kaçakların sahnesi olur. */
 /** Kasanın ağzında, rampanın sağ yanı. */
 export const KASA_ON: readonly [number, number] = [0.55, 6.95]
-export const KASA: readonly (readonly [number, number])[] = [[-0.74, 9.32], [-0.1, 9.32], [0.54, 9.32], [-0.74, 8.62], [0.54, 8.62], [-0.1, 8.62], [-0.74, 7.92], [0.54, 7.92], [-0.1, 7.92], [0.54, 7.25], [-0.74, 7.25]]
+export const KASA: readonly (readonly [number, number])[] = [[-0.74, 9.32], [-0.1, 9.32], [0.54, 9.32], [-0.74, 8.62], [0.54, 8.62], [-0.1, 8.62], [-0.74, 7.92], [0.54, 7.92], [-0.1, 7.92], [-0.74, 7.25], [0.54, 7.25]]
 export { yum }

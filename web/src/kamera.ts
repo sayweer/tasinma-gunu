@@ -25,6 +25,17 @@ const koridor = (p: T.Vector3, z: number): void => {
   void z
 }
 
+/** İçeri yeni giren nakliyecinin kamerası kapı açıklığından bakar: duvara yapışıp kaskın tepesine çıkmaz. Kapı ekseninden uzaklaştıkça içeri süzülür. */
+const kapidan = (p: T.Vector3, m: { x: number; y: number; z: number }, uzak: number): boolean => {
+  if (p.z < 2.6) return false
+  const x = m.x + (p.x - m.x) * Math.min(1, Math.max(0.01, 3.2 - m.z) / (p.z - m.z)), u = Math.abs(x - KAPI_X)
+  if (u > 0.5) return false
+  const k = 1 - yum(0.24, 0.5, u), yatik = (p.y - m.y - 1.12) / (p.z - m.z), z = Math.min(p.z, Math.max(3.4, m.z + uzak))
+  p.z = 2.6 + (z - 2.6) * k; p.x = x + (p.x - x) * k * 0.6
+  p.y = Math.min(m.y + 1.12 + yatik * (p.z - m.z) + 0.25, 1.12 + 0.85 * (p.z - m.z) / Math.max(0.3, 3.2 - m.z)) // üst pervazın altından görür
+  koridor(p, m.z); return true
+}
+
 /** Yerinden oynamayan mobilyanın çizimi ve kapladığı kutu. */
 export interface SabitGorunum { kok: T.Object3D; solan: Solan; x: number; z: number; yon: number; hx: number; hz: number; ust: number }
 const sol = (g: Solan, hedef: number, dt: number): void => { g.solma += (hedef - g.solma) * sonum(12, dt); if (g.solma > 0.985) g.solma = 1 }
@@ -160,7 +171,7 @@ export class Kamera {
         if (this.serbest <= 0) this.yaw += aci(this.yaw, m.yon) * sonum(0.9 + 1.5 * Math.min(1, h), dt) * (m.yuk ? 1.15 : 1)
         const d = (dik ? 4 : 3.6) * (kc ? 0.92 : 1), e = (dik ? 0.42 : 0.34) + this.yuk + this.kalk * 0.42, sg = dik ? 0 : 0.42, s = Math.sin(this.yaw), c = Math.cos(this.yaw)
         H.set(m.x + s * 0.55 + c * sg, m.y + 1.08, m.z + c * 0.55 - s * sg); this.arka(m.x, m.y + 1.12, m.z, d, e, sg)
-        if (m.z < 3.3) { iceri(P); this.ferahla(m.x, m.z, d * 0.94, 0.95, dt) } else koridor(P, m.z)
+        if (m.z >= 3.3) koridor(P, m.z); else if (!kapidan(P, m, dik ? 2.9 : 2.4)) { iceri(P); this.ferahla(m.x, m.z, d * 0.94, 0.95, dt) }
         f = dik ? 60 : 54; hp = 8; engelli = true
         break
       }

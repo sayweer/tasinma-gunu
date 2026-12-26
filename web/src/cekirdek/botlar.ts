@@ -65,8 +65,8 @@ export class BotNakliyeci {
   /** Arada bir söylenir; üst üste konuşmaz. */
   private soyle(an: SozAni, e?: Esya, olas = 1): void { if (this.sozT > 0 || this.o.r() > olas) return; this.sozT = 3.4; this.o.bildir(e ? { t: 'soz', an, e } : { t: 'soz', an }) }
   private artir(e: Esya, m: number): void { this.sup.set(e.id, Math.min(2, (this.sup.get(e.id) ?? 0) + m)) }
-  /** Yanında kedi varsa kıpırtıyı kediden bilir: kedi siperdir. */
-  private kedide(e: Esya): boolean { return this.o.kediler.some(k => uzaklik(k, e) < 0.6 + e.tur.yar && Math.abs(k.y - e.y) < 0.6) }
+  /** Yanında gördüğü bir kedi varsa kıpırtıyı kediden bilir: kedi siperdir. */
+  private kedide(e: Esya): boolean { return this.o.kediler.some(k => uzaklik(k, e) < 0.6 + e.tur.yar && Math.abs(k.y - e.y) < 0.6 && gorurNokta(this.o.nak, k)) }
   private suphe(e: Esya): number { return this.sup.get(e.id) ?? 0 }
   /** Bir ses: türü anlaşılır, yeri kabaca. Gerçek eşyalar da ses çıkardığı için tek başına kanıt değildir. */
   duydu(e: Esya): void {

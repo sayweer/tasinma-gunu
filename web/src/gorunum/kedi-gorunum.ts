@@ -45,8 +45,8 @@ export class KediGorunum {
       if (!m.isMesh || !a.map || m === this.golge) return
       if (!yeni.has(a)) {
         const y = a.clone(); yeni.set(a, y); this.boyali.push(y)
-        y.onBeforeCompile = (s, r) => {
-          a.onBeforeCompile(s, r); s.uniforms.kurk = kurk
+        y.onBeforeCompile = function (s, r) { // this: solma ayarı malzemenin kendi değerini okur
+          a.onBeforeCompile.call(this, s, r); s.uniforms.kurk = kurk
           s.fragmentShader = 'uniform vec3 kurk;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
  { vec3 _c=diffuseColor.rgb; float _u=max(_c.r,max(_c.g,_c.b)), _d=(_u-min(_c.r,min(_c.g,_c.b)))/max(.01,_u); diffuseColor.rgb=mix(_c,kurk*min(1.,_u*1.35),smoothstep(.45,.75,_d)); }`)
         }
