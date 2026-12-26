@@ -16,7 +16,7 @@ const olc = async (ad, ifade, ms = 430) => {
   console.log(ad.padEnd(18), 'tepe', dB(tepe), ' güç', dB(guc)); await uyu(700)
 }
 await olc('müzik (elde)', '0'); await t.de('__kaz[1].disconnect()'); await uyu(700)
-const ARG = { adim: '0,null', dustu: 'null,3', miril: 'null,4,150,false', slot: '3', gun: `'gece'`, yildiz: '1' }
-for (const ad of await t.de(`Object.keys(__o.ses).filter(k=>k!='esya')`)) await olc(ad, `__o.ses['${ad}'](${ARG[ad] ?? 'null'})`)
+const ARG = { adim: '0,null', dustu: 'null,3', miril: 'null,4,150,false', slot: '3', gun: `'gece'`, yildiz: '1', tren: '3.4' }
+for (const ad of await t.de(`Object.keys(__o.ses).filter(k=>k!='esya')`)) await olc(ad, `__o.ses['${ad}'](${ARG[ad] ?? 'null'})`, ad == 'tren' ? 1900 : 430)
 for (const ad of await t.de(`[...new Set(Object.values(__o.TUR).map(t=>t.ses))]`)) await olc('eşya: ' + ad, `__o.ses.esya('${ad}',null)`, 620)
 t.kapat(); process.exit(0)

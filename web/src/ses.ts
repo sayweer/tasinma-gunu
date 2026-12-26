@@ -124,7 +124,7 @@ export const ses = {
     else for (let i = 0; i < 7; i++) ton(330 * 1.122 ** i, 340 * 1.122 ** i, 0.09, 0.13, { tip: 'triangle', ge: i * 0.06 })
   },
   /** Uzaktan gelen trenin iki sesli düdüğü. */
-  duduk: (): void => { for (const [ge, s] of [[0, 0.32], [0.42, 0.85]] as const) for (const f of [311, 370, 466]) ton(f * 0.985, f, s, 0.075, { tip: 'sawtooth', ge, a: 0.05 }) },
+  duduk: (): void => { for (const [ge, s] of [[0, 0.32], [0.42, 0.85]] as const) for (const f of [311, 370, 466]) ton(f * 0.985, f, s, 0.12, { tip: 'sawtooth', ge, a: 0.05 }) },
   /** Evin dibinden geçen tren: gürültü, ray ekleri, tıngırdayan camlar. */
   tren: (sn: number): void => {
     hisir(85, 0.7, sn, 0.5, { a: sn * 0.25 }); hisir(420, 0.6, sn, 0.13, { a: sn * 0.25 })
