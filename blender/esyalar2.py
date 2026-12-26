@@ -660,7 +660,60 @@ def kedi_kuyruk():
     o = yont('g', lambda p: birlestir([kapsul(p, L[i], L[i + 1], .021 - .001 * i) for i in range(4)], .02), (-.04, -.03, -.03), (.04, .16, .29), .0038, k); _tekir(o, k, k2, b, lambda c, n: 2 if c.z > .222 else 1 if (c.z * 22) % 1 < .36 else 0); return tekle('kedi_kuyruk', [o])
 
 
-HEPSI2 = {f.__name__: f for f in (caydanlik, semaver, tencere, tost, vazo, televizyon, radyo, masa_lambasi, gramofon, dunya, telefon, calar_saat, kupa, bavul, gitar, sandalye, puf, ordek, ayi, kumbara, top, sallanan_at, klozet, camasir, buzdolabi, supurge, koni, cuce, kova, pompa, kaktus, vantilator, akvaryum, semsiyelik, fici, bust, kitaplar, portmanto, damacana, pazar_arabasi, davul_firin, legen, camasirlik, masa, ayak, kedi, kedi_bacak, kedi_kuyruk)}
+# ---------- nakliyecilerin aksesuarları (karakter.py'deki başın yerinde durur, önü -Y) ----------
+def kulaklik():
+    """Aceleci Cemal: müziği açık, sesleri az duyar."""
+    P = []; t = malzeme('kulaklik-turuncu', '#ff7a1f', .35); s = malzeme('kulaklik-siyah', '#23201f', .6); g = malzeme('kulaklik-gri', '#c9ccd0', .3)
+    for x in (-1, 1):
+        q = lambda p, x=x: (p[0] * f32(x) - f32(.184), p[1] - f32(.004), p[2] - f32(1.512))
+        def silindir(p, r, h, y, kay=0.):
+            a = q(p); return yk(L2(a[1], a[2]) - f32(r), np.abs(a[0] - f32(kay)) - f32(h), y)
+        P.append(yont('yastik', lambda p: silindir(p, .050, .013, .010, -.008), (x * .184 - .05, -.07, 1.44), (x * .184 + .05, .08, 1.59), .004, s))
+        P.append(yont('kapak', lambda p: silindir(p, .046, .014, .010, .014), (x * .184 - .06, -.07, 1.44), (x * .184 + .06, .08, 1.59), .004, t))
+        P.append(yont('gobek', lambda p: silindir(p, .024, .006, .005, .028), (x * .184 - .06, -.05, 1.47), (x * .184 + .06, .05, 1.55), .003, g))
+    yay = [(.196 * math.cos(a), .004, 1.548 + .226 * math.sin(a)) for a in np.linspace(.02, math.pi - .02, 25)]
+    P.append(boru('yay', yay, .0125, t, 10)); P.append(boru('yay-ic', [(x * .955, yy, z - .008) for x, yy, z in yay[4:-4]], .0115, s, 8))
+    return tekle('kulaklik', P)
+
+
+def baret():
+    """Evhamlı Nuri: başına bir şey düşer diye kasketin üstüne baret takar."""
+    P = []; m = malzeme('baret-sari', '#ffc21a', .32); k = malzeme('baret-kayis', '#3a3530', .7)
+    def g(p):
+        d = elips(p, (0, .006, 1.612), (.188, .196, .160)); rib = yk(elips(p, (0, .006, 1.612), (.190, .208, .176)), np.abs(p[0]) - f32(.020), .010)
+        for x in (-.075, .075): rib = np.minimum(rib, yk(elips(p, (0, .006, 1.612), (.194, .202, .167)), np.abs(p[0] - f32(x)) - f32(.009), .006))
+        d = yb(d, rib, .010); d = yk(d, f32(1.612) - p[2], .006)
+        a = L2(p[0] / f32(.212), (p[1] + f32(.022)) / f32(.250)) - f32(1); sip = yk(a * f32(.21), np.abs(p[2] - f32(1.617) + f32(.35) * np.maximum(f32(-.06) - p[1], 0) ** 2 * f32(2.6)) - f32(.0065), .005)
+        return yb(d, sip, .012)
+    P.append(yont('g', g, (-.23, -.29, 1.585), (.23, .25, 1.80), .0042, m))
+    P.append(boru('kayis', [(-.176, .01, 1.61), (-.172, -.012, 1.50), (-.128, -.050, 1.385), (0, -.075, 1.345), (.128, -.050, 1.385), (.172, -.012, 1.50), (.176, .01, 1.61)], .006, k, 6))
+    return tekle('baret', P)
+
+
+def gozluk():
+    """Hafız Recep: yuvarlak gözlük; her eşyanın yerini bilir."""
+    P = []; m = malzeme('gozluk-altin', '#e0b04a', .22, 1); k = malzeme('gozluk-kemik', '#4a2c1c', .4)
+    for x in (-1, 1):
+        P.append(boru('halka', [(x * .055 + .037 * math.cos(a), -.176 + .010 * abs(math.cos(a)) * (1 if x * math.cos(a) > 0 else 0), 1.545 + .037 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 28, endpoint=False)], .0046, m, 8, True))
+        P.append(boru('sap', [(x * .092, -.166, 1.552), (x * .150, -.120, 1.556), (x * .172, -.02, 1.556), (x * .170, .035, 1.535)], .0042, k, 6))
+    P.append(boru('kopru', [(-.019, -.178, 1.552), (0, -.186, 1.560), (.019, -.178, 1.552)], .0044, m, 8))
+    return tekle('gozluk', P)
+
+
+def gunes_gozlugu():
+    """Kurnaz Şaban: nereye baktığı belli olmasın diye."""
+    P = []; c = malzeme('gunes-cam', '#101216', .06); k = malzeme('gunes-cerceve', '#1b1715', .3); m = malzeme('gunes-mentese', '#d8b45a', .25, 1)
+    for x in (-1, 1):
+        def cam(p, sis=0., ince=.0055):
+            a = p[0] * f32(x) - f32(.056); z = p[2] - f32(1.543); dar = f32(.043) + f32(.16) * z
+            q = np.maximum(np.abs(a - f32(.05) * z) - dar, np.abs(z) - f32(.029)); return yk(q - f32(sis), np.abs(p[1] + f32(.180) - f32(1.4) * np.maximum(a, 0) ** 2 * f32(3)) - f32(ince), .006)
+        P.append(yont('cerceve', lambda p: yc(cam(p, .006, .0060), cam(p, -.0015, .02), .002), (x * .056 - .07, -.21, 1.49), (x * .056 + .07, -.13, 1.60), .0028, k)); P.append(yont('cam', lambda p: cam(p, .000, .0030), (x * .056 - .07, -.21, 1.49), (x * .056 + .07, -.13, 1.60), .0028, c))
+        P.append(boru('sap', [(x * .108, -.168, 1.560), (x * .152, -.118, 1.562), (x * .173, -.02, 1.560), (x * .171, .035, 1.538)], .0058, k, 6)); P.append(kutu_ag('mentese', (x * .108, -.171, 1.561), (.005, .003, .004), m, .001))
+    P.append(boru('kopru', [(-.018, -.182, 1.556), (0, -.190, 1.562), (.018, -.182, 1.556)], .0062, k, 8))
+    return tekle('gunes_gozlugu', P)
+
+
+HEPSI2 = {f.__name__: f for f in (caydanlik, semaver, tencere, tost, vazo, televizyon, radyo, masa_lambasi, gramofon, dunya, telefon, calar_saat, kupa, bavul, gitar, sandalye, puf, ordek, ayi, kumbara, top, sallanan_at, klozet, camasir, buzdolabi, supurge, koni, cuce, kova, pompa, kaktus, vantilator, akvaryum, semsiyelik, fici, bust, kitaplar, portmanto, damacana, pazar_arabasi, davul_firin, legen, camasirlik, masa, ayak, kedi, kedi_bacak, kedi_kuyruk, kulaklik, baret, gozluk, gunes_gozlugu)}
 if __name__ == '__main__':
     import sys, time
     ad = sys.argv[sys.argv.index('--') + 1:]; cik = ad[0]; sec = ad[1:] or list(HEPSI2); temizle(); x = 0.; y = 0; L = []

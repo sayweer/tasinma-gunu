@@ -6,7 +6,7 @@ from pisir import C, uv_ac, pisir, kaydet, yer_golgesi, disa
 
 BUYUK = {'buzdolabi', 'camasir', 'televizyon', 'bavul', 'pazar_arabasi', 'camasirlik', 'gitar', 'masa', 'sehpa', 'sifonyer', 'portmanto', 'davul_firin', 'klozet', 'fici'}   # 1024 doku
 YUKSEKTEN = {'puf', 'top', 'pazar_arabasi', 'kedi', 'kedi_bacak', 'kedi_kuyruk'}                                      # yüz yüz boyanan yoğun ağ: hafif ağa normaliyle aktarılır
-UCGEN = {'ayak': 1300, 'kedi': 4200, 'kedi_bacak': 500, 'kedi_kuyruk': 700, 'gitar': 6500, 'supurge': 6500, 'klozet': 5200, 'cuce': 6500, 'sallanan_at': 6500, 'ayi': 5200, 'pazar_arabasi': 6500, 'camasirlik': 6500, 'vantilator': 6500, 'kaktus': 5000, 'bust': 5200, 'televizyon': 5200, 'semaver': 6000, 'portmanto': 6000}
+UCGEN = {'ayak': 1300, 'kulaklik': 2000, 'baret': 2000, 'gozluk': 1500, 'gunes_gozlugu': 1500, 'kedi': 4200, 'kedi_bacak': 500, 'kedi_kuyruk': 700, 'gitar': 6500, 'supurge': 6500, 'klozet': 5200, 'cuce': 6500, 'sallanan_at': 6500, 'ayi': 5200, 'pazar_arabasi': 6500, 'camasirlik': 6500, 'vantilator': 6500, 'kaktus': 5000, 'bust': 5200, 'televizyon': 5200, 'semaver': 6000, 'portmanto': 6000}
 KORU = ('havlu', 'gomlek', 'ortu', 'atki', 'dantel', 'balik')                      # ince kumaşlar sadeleşince diş diş oluyor
 _tekle = tekle
 
