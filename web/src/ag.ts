@@ -1,7 +1,7 @@
 // Cihazlar arası bağ. Nakliyecinin cihazı elin hakemidir: kuralları ve botları o yürütür, durumu yayar.
 // Her saklananın cihazı yalnız kendi hareketini ve dengesini hesaplar; gerisini hakemden gelene göre çizer.
 import { BotSaklanan } from './cekirdek/botlar.ts'
-import { El, KURAL, type Durum, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
+import { El, KURAL, yalpaPayi, type Durum, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
 import { carpis, type EkYalpa } from './cekirdek/esya.ts'
 import type { Kedi } from './cekirdek/kedi.ts'
 import { oku, yazD } from './depo.ts'
@@ -217,6 +217,7 @@ export class UzakEl extends El {
     if (m.t == 'salla' && e) { e.yalpa = { t: 0, yon: m.yon as number, A: e.A, k: e.k, ek: [] }; const q = this.sahip(e); if (q) { q.tepki = 'bekle'; q.bot?.sallandi(m.yon as number) } }
     if (m.t == 'niyet') this.nak.geril = 0.01
     if (m.t == 'denge' && s) { if (s.kim == KIM) return; const ek = m.ek as EkYalpa | null; if (ek && s.esya.yalpa) s.esya.yalpa.ek.push({ ...ek, t: s.esya.yalpa.t }) }
+    if (m.t == 'ses' && e) { if (e.tur.huner == 'buhar') e.kurum = KURAL.buhar; if (m.kor) this.nak.kor = KURAL.kor }
     if (m.t == 'dalga') this.dalgaT = (m.kalan as number) || KURAL.dalga
     if (m.t == 'geri' && s && m.g && m.p) { const q = s.esya, t = TURLER[m.g[0]]!; q.kamyonda = false; q.git = null; q.yalpa = null; q.donus(t, TUR[t]!.gor[m.g[1]]); q.x = m.p[0]!; q.y = m.p[1]!; q.z = m.p[2]!; q.yon = m.p[3]!; q.vy = 0; q.kurum = KURAL.kurum; s.durum = 'serbest'; s.tepki = 'yok'; this.hed.delete(q.id) }
     if (m.t == 'degisti' && e && m.g) { const t = TURLER[m.g[0]]!; e.donus(t, TUR[t]!.gor[m.g[1]]) }
@@ -273,7 +274,7 @@ export class UzakEl extends El {
       if ((this.yayT += dt) > 0.05) { this.yayT = 0; this.bag.yolla({ t: 'h', no: ben.no, p: [e.x, e.y, e.z, e.yon, e.hiz, e.yuruyor].map(y3).concat(e.yerde ? 1 : 0) }) }
     }
     if (ben.erken && e.yalpa && ben.tepki == 'bekle') { const y = ben.erken; ben.erken = 0; this.dengele(ben, y) }
-    if (e.yalpa && ben.tepki == 'bekle' && e.yalpa.t > 0.66) { ben.tepki = 'verdi'; const ek = { t: e.yalpa.t, s: 0.55, A: 0.122, yon: e.yalpa.yon }; e.yalpa.ek.push(ek); this.dinle({ t: 'denge', s: ben, nasil: 'gec' }); this.bag.yolla({ t: 'denge', no: ben.no, nasil: 'gec', ek }) }
+    if (e.yalpa && ben.tepki == 'bekle' && e.yalpa.t > (e.tur.huner == 'agir' ? 0.74 : 0.66)) { ben.tepki = 'verdi'; const ek = { t: e.yalpa.t, s: 0.55, A: 0.122 * yalpaPayi(e), yon: e.yalpa.yon }; e.yalpa.ek.push(ek); this.dinle({ t: 'denge', s: ben, nasil: 'gec' }); this.bag.yolla({ t: 'denge', no: ben.no, nasil: 'gec', ek }) }
   }
 }
 export { carpis, uzaklik }

@@ -56,7 +56,7 @@ export class BotNakliyeci {
   private bakT = 0
   private bakY = 0
   /** Son sallamada gördüğü yalpa. */
-  private sonYalpa: { A: number; ek: boolean } | null = null
+  private sonYalpa: { A: number; ek: number } | null = null
   private o: El
   huy: Huy
   constructor(o: El, huy: Huy) { this.o = o; this.huy = huy; o.nakBot = this }
@@ -73,6 +73,8 @@ export class BotNakliyeci {
     for (const q of a) this.artir(q, 0.42 / a.length)
     if (!n.mesgul && !n.yuk && this.hal != 'avla') { this.bakT = 0.5; this.bakY = Math.atan2(e.x - n.x, e.z - n.z); this.o.bildir({ t: 'unlem', im: '?' }); this.soyle('ses', e, 0.5) }
   }
+  /** Işık gözünü aldı: birkaç an durur. */
+  kamasti(e: Esya): void { this.bek = Math.max(this.bek, 0.9); this.sozT = 0; this.soyle('kor', e) }
   pufladi(e: Esya): void {
     if (gorur(this.o.nak, e, this.o.L)) { this.artir(e, 1.6); this.avla(e) } else if (this.o.nak.z < 3.8 && uzaklik(this.o.nak, e) < 5) this.artir(e, 0.25)
   }
@@ -119,14 +121,14 @@ export class BotNakliyeci {
     this.t += dt; n.gir.x = n.gir.z = 0; n.carpan = this.huy.hiz * (1 + 0.03 * o.zor) * (o.sure < 18 ? 1.12 : 1)
     if (this.hal != 'gerin') n.geril = 0
     this.sozT -= dt; if (o.sure < 18) this.soyle('acele', undefined, 0.01)
-    if (n.yuk?.yalpa) this.sonYalpa = { A: n.yuk.yalpa.A, ek: n.yuk.yalpa.ek.length > 0 }
+    if (n.yuk?.yalpa) this.sonYalpa = { A: n.yuk.yalpa.A, ek: Math.max(0, ...n.yuk.yalpa.ek.map(k => k.A)) }
     for (const [k, v] of this.sup) this.sup.set(k, v - v * 0.03 * dt)
     // gözü hep açık: kıpırdayanı görür
     for (const e of o.L) {
       if (!e.serbest || e.kirik || e.donuk) continue
       const kip = e.hiz > 0.35 || (e.kacak >= 0 && !e.yerde), g = this.gorme.get(e.id) ?? 0
       if (kip && gorur(n, e, o.L)) {
-        const v = g + dt * (uzaklik(n, e) < 3 ? 2.4 : 1.35) * this.huy.dikkat * (e.kucuk ? 0.8 : 1.1)
+        const v = g + dt * (uzaklik(n, e) < 3 ? 2.4 : 1.35) * this.huy.dikkat * (e.kucuk ? 0.8 : 1.1) * (e.tur.huner == 'sinsi' ? 0.6 : 1)
         this.gorme.set(e.id, v)
         if (v > 0.62 - 0.06 * o.zor) { this.sup.set(e.id, 2); this.avla(e) } else if (v > 0.16 && g <= 0.16) o.bildir({ t: 'unlem', im: '?' })
       } else if (g > 0) this.gorme.set(e.id, Math.max(0, g - dt * 0.3))
@@ -189,7 +191,7 @@ export class BotNakliyeci {
         n.geril = 0
         const e = n.yuk
         if (!e) { this.hal = 'sec'; return }
-        const y = this.sonYalpa, s = this.suphe(e), p = e.kirik ? 0 : y && y.ek ? 0.85 : y && y.A > 0.2 ? 0.24 : 0.03
+        const y = this.sonYalpa, s = this.suphe(e), p = e.kirik ? 0 : y && y.ek ? 0.85 * Math.min(1, y.ek / 0.09) : y && y.A > 0.2 ? 0.24 : 0.03
         if (r() < p + (s > 0.3 ? 0.55 * s : 0) && o.civi > 0) { this.artir(e, 1.2); this.av = e; this.hal = 'avla'; this.t = 0; o.bildir({ t: 'unlem', im: '?' }); this.sozT = 0; this.soyle('supheli', e); o.indir(); this.bek = 0.1 }
         else { if (this.kez < 3 && r() < (p > 0.2 ? 0.55 : this.huy.tekrar + 0.05 * o.zor)) this.sallaK = true; this.sup.set(e.id, s * 0.5); this.hal = 'kapi'; this.t = 0.4; this.soyle('temiz', e, 0.45) }
         return
@@ -242,6 +244,8 @@ export class BotSaklanan {
     s.istek = { x: 0, z: 0 }
     if (s.durum == 'kucakta') { this.h = null; if (this.tepki && e.yalpa && e.yalpa.t >= this.tepki.g) { o.dengele(s, this.tepki.yon); this.tepki = null } return }
     const uzak = o.evre == 'saklan' || (disarida(n.z) && n.z > 4.4), gor = o.evre == 'tasi' && gorur(n, e, o.L, 1.12), yakin = uzaklik(n, e) < 1.9
+    // buharlı ve parlak eşya, bakılırken hünerini kullanıp kurtulmaya çalışır
+    if (gor && s.durum == 'serbest' && (e.tur.huner == 'buhar' || e.tur.huner == 'isik') && uzaklik(n, e) < 3.4 && r() < dt * 0.6 * this.usta) o.sesCikar(s)
     if ((gor || (yakin && !uzak)) && r() < 0.985 + 0.015 * this.usta) { this.bek = Math.max(this.bek, 0.3); return }
     // ses vermeyi nakliyeci dışarıdayken aradan çıkarır
     if (o.evre == 'tasi' && s.sesT < 9 && (uzak || (s.sesT < 4 && !gor)) && r() < dt * 0.9 * this.usta) o.sesCikar(s)

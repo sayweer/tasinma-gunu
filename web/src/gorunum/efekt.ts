@@ -18,6 +18,7 @@ const etiketDoku = (t: string, z: string): T.Texture => tuval(384, 96, x => { x.
 
 const CIVI = new T.MeshStandardMaterial({ color: '#8f979c', metalness: 1, roughness: 0.35 }), CIVI_G = new T.CylinderGeometry(0.008, 0.008, 0.16, 8), CIVI_B = new T.CylinderGeometry(0.028, 0.028, 0.012, 14)
 
+const BUHAR = [new T.Color('#e6ebec'), new T.Color('#b9c4c9'), new T.Color('#d3d3cc')], ISIK = [new T.Color('#fff6cf').multiplyScalar(2.2), new T.Color('#ffd968').multiplyScalar(1.6)]
 const IS = [new T.Color('#2b2523'), new T.Color('#57504b')]
 export class Efekt {
   private i = 0
@@ -61,6 +62,10 @@ export class Efekt {
   toz(e: { x: number; y: number; z: number }, yr: number, n: number): void { for (let i = 0; i < n; i++) { const a = r(0, 6.3); this.at(e.x + Math.cos(a) * yr, e.y + 0.04, e.z + Math.sin(a) * yr, Math.cos(a) * r(0.2, 0.6), r(0.1, 0.35), Math.sin(a) * r(0.2, 0.6), r(0.35, 0.7), r(0.05, 0.11), TOZ, -0.3, 0.5, e.y) } }
   /** Bacadan düşen kurum bulutu. Eksi saydamlık: kenarı yumuşak duman. */
   is(e: Esya): void { for (let i = 0; i < 54; i++) { const a = r(0, 6.3), h = r(0.1, 0.8), u = r(0, 0.4); this.at(e.x + Math.cos(a) * u, r(0.1, 1.6), e.z + Math.sin(a) * u, Math.cos(a) * h, r(0.05, 0.5), Math.sin(a) * h, r(1, 1.9), r(0.45, 0.9), IS[i % 2]!, 0, -0.62) } }
+  /** Buharlı eşyanın bulutu: sesi süresince gizler. */
+  buhar(e: Esya): void { const h = e.tur.h; for (let i = 0; i < 64; i++) { const a = r(0, 6.3), u = r(0, 0.3), hz = r(0.05, 0.6); this.at(e.x + Math.cos(a) * u, e.y + r(0.1, 0.4) + h * r(0, 0.7), e.z + Math.sin(a) * u, Math.cos(a) * hz, r(0.05, 0.6), Math.sin(a) * hz, r(1.3, 2.5), r(0.3, 0.85), BUHAR[i % 3]!, 0, -r(0.2, 0.42)) } }
+  /** Parlak eşyanın çakması. */
+  isik(e: Esya): void { const y = e.y + e.tur.h * 0.8; for (let i = 0; i < 5; i++) this.at(e.x, y, e.z, 0, 0, 0, 0.35 + i * 0.09, 1.7 - i * 0.28, ISIK[0]!, 0, -0.8); for (let i = 0; i < 22; i++) { const a = r(0, 6.3), v = r(1.2, 3); this.at(e.x, y, e.z, Math.cos(a) * v, r(-0.6, 1.6), Math.sin(a) * v, r(0.25, 0.5), r(0.03, 0.07), ISIK[1]!, 0, 0.95) } }
   puf(e: Esya): void { const h = Math.min(1.5, e.tur.h); for (let i = 0; i < 30; i++) { const a = r(0, 6.3); this.at(e.x + Math.cos(a) * r(0.05, 0.3), e.y + r(0.05, h), e.z + Math.sin(a) * r(0.05, 0.3), Math.cos(a) * r(0.4, 1.3), r(0.1, 0.8), Math.sin(a) * r(0.4, 1.3), r(0.35, 0.7), r(0.1, 0.24), PUF, 0, 0.85, e.y) } }
   kirik(e: Esya): void { for (let i = 0; i < 26; i++) { const a = r(0, 6.3); this.at(e.x, e.y + r(0.1, 0.6), e.z, Math.cos(a) * r(0.5, 2.2), r(1, 3), Math.sin(a) * r(0.5, 2.2), r(0.5, 1), r(0.025, 0.06), KIY[i % 3]!, -7, 1, e.y) } this.toz(e, e.tur.yar, 10) }
   konfeti(x: number, y: number, z: number, n = 60): void { for (let i = 0; i < n; i++) { const a = r(0, 6.3); this.at(x, y, z, Math.cos(a) * r(0.4, 2), r(1.4, 3.8), Math.sin(a) * r(0.4, 2), r(1.2, 2.4), r(0.035, 0.065), KON[i % 5]!, -3.6) } }

@@ -54,8 +54,8 @@ export class Esya {
   }
   /** Yürüyüş isteği (dünya yönünde, boyu 0..1). */
   yuru(ix: number, iz: number, dt: number): void {
-    const b = Math.min(1, Math.hypot(ix, iz)), h = b < 0.06 ? 0 : b * BOY[this.tur.boy].hiz * (this.yerde ? 1 : 0.74) // havada yavaşlar: masayı aşıp geçmesin
-    this.hiz += (h - this.hiz) * sonum(h > this.hiz ? 11 : 20, dt)
+    const b = Math.min(1, Math.hypot(ix, iz)), h = b < 0.06 ? 0 : b * BOY[this.tur.boy].hiz * (this.tur.huner == 'hizli' ? 1.5 : 1) * (this.yerde ? 1 : 0.74) // havada yavaşlar: masayı aşıp geçmesin
+    this.hiz += (h - this.hiz) * sonum(h > this.hiz ? 11 : this.tur.huner == 'hizli' ? 7 : 20, dt)
     if (this.hiz < 0.05) { this.hiz = 0; this.yuruyor = Math.max(0, this.yuruyor - dt * 7); return }
     if (b >= 0.06) this.yon += aci(this.yon, Math.atan2(ix, iz)) * sonum(8, dt)
     const u = b < 0.06 ? 0 : 1 / b
@@ -64,7 +64,7 @@ export class Esya {
   }
   zipla(): boolean {
     if (!this.yerde || !this.serbest) return false
-    this.vy = BOY[this.tur.boy].zipla; this.yerde = false
+    this.vy = BOY[this.tur.boy].zipla * (this.tur.huner == 'yayli' ? 1.27 : 1); this.yerde = false
     return true
   }
   /** Düşme, mobilya, duvar. Döner: bu karede yere çarpma hızı (0: çarpmadı). */

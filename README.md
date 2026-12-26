@@ -22,6 +22,17 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 - **Boy:** Küçük eşya hızlıdır, masaya ve şömineye zıplar. Büyük eşya yavaştır ama sallanınca az yalpalar.
 - **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Dibinde ses çıkarınca yakındaki iki gerçek eşya da cevap verir. Gerçek eşyalar arada kendiliğinden de öter.
 - **Kucakta:** Nakliyeci seni sallarsa ok yönünde karşılık ver; gecikirsen fazladan yalpalarsın.
+- **Hüner:** Her eşyanın bir hüneri var; zar yalnız görünüşünü değil taktiğini de değiştirir. Gerçek eşyalar da ses çıkarınca aynısını yapar, yani çaydanlığın buharı kimseyi ele vermez.
+
+  | Hüner | Eşyalar | Ne yapar |
+  |---|---|---|
+  | Hızlı | top, yerküre, puf, fıçı, pazar arabası | yuvarlanır, 1,5 kat hızlıdır |
+  | Yaylı | ördek, ayı, pompa, kızartma makinesi, kumbara, sallanan at | şömine rafına bile zıplar |
+  | Vantrilok | radyo, televizyon, gramofon, telefon, saatler, gitar | sesi uzaktaki başka bir eşyadan gelir |
+  | Buharlı | çaydanlık, semaver, düdüklü tencere, davul fırın, süpürge | ses çıkarınca buhar 2 saniye gizler |
+  | Parlak | lambalar, kupa, akvaryum | ses çıkarınca bakan nakliyecinin gözünü alır |
+  | Ağır | buzdolabı, çamaşır makinesi, klozet, koltuk, büst, damacana, kitaplar | sallanınca az yalpalar |
+  | Sinsi | geri kalanlar | yürürken geç fark edilir |
 - **Kamyonda karar anı:** Puanın cebinde. Kapağı kapatıp bitir ya da 7 saniye içinde **bacadan geri sız**: yeni bir eşya olursun, kamyona yeniden binersen +4. Yakalanırsan bütün puanın yanar; evde kalırsan önceki seferlerin durur. Çok oyunculuda kamyondan zar atıp salondaki gerçek bir eşyayı da dönüştürebilirsin.
 - **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
 - **Puan:** Kamyona binen saklanan +5 (ve zarları), her ek sefer +4, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.

@@ -1,4 +1,5 @@
 // Dokunmatik, fare ve klavye girişi + ekran yazıları. Oyun kuralı bilmez; yalnız niyet üretir.
+import { HUNER, type Huner } from './cekirdek/katalog.ts'
 import { sesAc } from './ses.ts'
 import { uyanikTut } from './uyanik.ts'
 
@@ -84,6 +85,21 @@ let ipT = 0, afT = 0
 export function ipucu(t: string, s = 3): void { const e = $('#ipucu'); e.textContent = t; e.classList.add('gor'); clearTimeout(ipT); ipT = window.setTimeout(() => e.classList.remove('gor'), s * 1000) }
 export function afis(b: string, y = '', s = 1.8): void { yaz('afisB', b); yaz('afisY', y); $('#afis').classList.add('gor'); $('#ipucu').classList.remove('gor'); clearTimeout(afT); afT = window.setTimeout(() => $('#afis').classList.remove('gor'), s * 1000) }
 export const yaziSil = (): void => { $('#ipucu').classList.remove('gor'); $('#afis').classList.remove('gor') }
+/** Hüner simgeleri: hem rozette hem ses düğmesinde. */
+const HUNER_IM: Record<Huner, string> = {
+  hizli: '<path d="M4 5l7 7-7 7M12 5l7 7-7 7"/>', yayli: '<path d="M6 21l12-3-12-3 12-3-12-3M12 9V2.5M8.5 5.5 12 2l3.5 3.5"/>', yanki: '<path d="M4.5 12h.01M9 8a6 6 0 0 1 0 8M13.5 5a10.5 10.5 0 0 1 0 14M18 2.5a15 15 0 0 1 0 19"/>',
+  agir: '<path d="M7.5 9h9l3 11h-15zM12 9a3 3 0 1 0-.01 0"/>', buhar: '<path d="M7 21c-3-4 3-6 0-10s2-6 1-8M12.5 21c-3-4 3-6 0-10s2-6 1-8M18 21c-3-4 3-6 0-10s2-6 1-8"/>', isik: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  sinsi: '<path d="M3 12c3-5 6-7 9-7s6 2 9 7c-3 5-6 7-9 7s-6-2-9-7zM4 20 20 4"/>',
+}
+const NOTA = $('#bSes svg.im').innerHTML
+let hunerSon = ''
+/** Oyuncunun eşyasının hüneri: rozet ve ses düğmesi. */
+export function hunerYaz(h: Huner): void {
+  if (h == hunerSon) return
+  hunerSon = h; const { ad, dugme } = HUNER[h], im = `<g fill="none" stroke="#3a1f0d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${HUNER_IM[h]}</g>`, r = $('#huner')
+  r.innerHTML = `<svg viewBox="0 0 24 24">${im}</svg>${ad}`; r.classList.remove('yeni'); void r.offsetWidth; r.classList.add('yeni')
+  $('#bSes svg.im').innerHTML = dugme ? im : NOTA; $('#bSes .tusAd').textContent = dugme ?? 'Ses çıkar'
+}
 export const ikon = (tur: string): string => `v/ikon-${tur}.webp`
 let listeSon = ''
 export function liste(L: { tur: string; tamam: boolean }[], ben: string | null): void {

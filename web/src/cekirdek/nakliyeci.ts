@@ -12,6 +12,8 @@ export class Nakliyeci {
   yuk: Esya | null = null
   /** Görüş açısı çarpanı: karanlıkta yalnız lambanın vurduğu yeri görür. */
   dar = 1
+  /** Gözü kamaştı: kalan süre boyunca kimseyi göremez. */
+  kor = 0
   hedef: Esya | null = null
   is: Is | null = null
   gir = { x: 0, z: 0 }
@@ -106,7 +108,7 @@ export class Nakliyeci {
     this.hiz += (h - this.hiz) * sonum(8, dt)
   }
   guncelle(dt: number, serbest: boolean): void {
-    this.dt = dt
+    this.dt = dt; this.kor = Math.max(0, this.kor - dt)
     if (this.is) { if (this.is.next().done) this.is = null } else if (serbest) {
       const y = this.yuk, h = !y ? 2.45 : y.kucuk ? 2.0 : y.tur.boy == 'buyuk' ? 1.45 : 1.65
       this.yuru(h * this.carpan, y ? (y.kucuk ? 5 : 3.6) : 7)

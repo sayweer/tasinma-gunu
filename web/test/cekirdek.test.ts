@@ -131,7 +131,7 @@ test('kamyondan zar listede olmayan gerçek bir eşyayı dönüştürür', () =>
   const d = o.L.filter((e, i) => e.tur.kod != once[i]); assert.equal(d.length, 1); assert.ok(d[0]!.kacak < 0 && !k.includes(once[d[0]!.id]!)); assert.equal(olay.filter(o => o.t == 'degisti').length, 1); assert.equal(s.donus, 0)
 })
 test('cesaret gösterene iki gerçek eşya cevap verir', () => {
-  const { o, s, olay, ilerle } = kur(6); karsi(o, s.esya, 1.5); s.sesT = 10; olay.length = 0; o.sesCikar(s); assert.ok(s.cesaret); ilerle(1.2)
+  const { o, s, olay, ilerle } = kur(6); s.esya.donus('kaktus'); karsi(o, s.esya, 1.5); s.sesT = 10; olay.length = 0; o.sesCikar(s); assert.ok(s.cesaret); ilerle(1.2)
   assert.ok(olay.filter(o => o.t == 'ses' && o.e.kacak < 0).length >= 2)
 })
 
@@ -168,4 +168,21 @@ test('herkesin ayakkabısı ayrı; isteyen önce alır, bozuk istek düz renge d
     assert.deepEqual(ayakkabiDagit([8, 0, 0, null, null], t), d, 'her cihazda aynı')
   }
   assert.ok(ayakkabiDagit([99, -3, 5], 7).every(k => k >= 0 && k < CIFTLER.length)); assert.equal(CIFTLER.at(-1)!.esik, TURLER.length)
+})
+
+test('hünerler: hızlı uzağa gider, yaylı şömine rafına çıkar, buhar gizler, ışık göz alır, vantrilok sesi uzağa atar', () => {
+  const yol = (kod: string): number => { const { s } = kur(8); s.esya.donus(kod); s.esya.yerde = true; const x = s.esya.x; for (let i = 0; i < 30; i++) s.esya.yuru(1, 0, DT); return s.esya.x - x }
+  assert.ok(yol('top') > yol('kaktus') * 1.35)
+  const yuk = (kod: string): number => { const e = new Esya(0, kod, null, 1.2, 1, 0); e.yerde = true; e.zipla(); let m = 0; for (let i = 0; i < 60; i++) { e.fizik(DT, []); m = Math.max(m, e.y) } return m }
+  assert.ok(yuk('ordek') > 1.46 && yuk('kaktus') < 1.2, `${yuk('ordek')} ${yuk('kaktus')}`)
+  const dene = (kod: string): { o: El; s: Saklanan; olay: Olay[]; ilerle: (sn: number) => void } => { const q = kur(6); q.s.esya.donus(kod); karsi(q.o, q.s.esya, 1.5); q.s.sesT = 10; q.olay.length = 0; assert.ok(gorur(q.o.nak, q.s.esya, q.o.L)); q.o.sesCikar(q.s); return q }
+  const b = dene('caydanlik'); assert.ok(!gorur(b.o.nak, b.s.esya, b.o.L)); b.ilerle(KURAL.buhar + 0.1); karsi(b.o, b.s.esya, 1.5); assert.ok(gorur(b.o.nak, b.s.esya, b.o.L), 'buhar dağılır')
+  const l = dene('masa_lambasi'); assert.ok(l.o.nak.kor > 1 && !gorur(l.o.nak, l.s.esya, l.o.L)); l.ilerle(KURAL.kor + 0.1); assert.equal(l.o.nak.kor, 0)
+  const v = dene('radyo'), ses = v.olay.find(o => o.t == 'ses')!; assert.ok(ses.t == 'ses' && ses.e !== v.s.esya && ses.e.kacak < 0 && uzaklik(ses.e, v.s.esya) > 2); assert.ok(!v.s.cesaret, 'uzağa atılan ses cesaret sayılmaz')
+})
+test('gerçek eşya da hünerini gösterir: buhar ve ışık kimseyi ele vermez', () => {
+  const { o, olay, ilerle } = kur(12); for (const e of o.L) if (e.kacak < 0) e.donus('caydanlik')
+  olay.length = 0; let ses: Olay | undefined
+  for (let i = 0; i < 20 * 60 && !ses; i++) { ilerle(DT); ses = olay.find(q => q.t == 'ses' && q.e.kacak < 0) }
+  assert.ok(ses?.t == 'ses' && ses.e.kurum > KURAL.buhar - 0.1)
 })

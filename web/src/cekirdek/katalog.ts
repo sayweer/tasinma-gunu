@@ -15,7 +15,28 @@ interface Ham {
 }
 /** Kucakta duruş: don nakliyeciye göre dönüş, sim bakışım (2: iki yönlü, 0: her yön), il öne uzaklık, kal kaldırma, egim kendine yaslama, tut elin yeri. */
 export interface Tutus { don: number; sim: 0 | 1 | 2; il: number; kal: number; egim: number; tut: [number, number, number]; tut2?: [number, number, number]; alttan?: boolean }
-export interface Tur extends Tutus { kod: string; ad: string; ses: SesAdi; gor: string[]; boy: Boy; yar: number; h: number; en: number; derin: number; ustu: number }
+/** Eşyanın hüneri: her dönüşüm başka bir taktik demektir. Gerçek eşyalar da ses çıkarınca aynısını yapar, yoksa hüner kullanan kendini ele verirdi. */
+export type Huner = 'hizli' | 'yayli' | 'yanki' | 'agir' | 'buhar' | 'isik' | 'sinsi'
+export const HUNER: Record<Huner, { ad: string; soz: string; /** Ses düğmesinin adı; hüneri sesle çalışanlarda. */ dugme?: string }> = {
+  hizli: { ad: 'Hızlı', soz: 'Yuvarlanırsın, çok hızlısın.' },
+  yayli: { ad: 'Yaylı', soz: 'Çok yükseğe zıplarsın.' },
+  yanki: { ad: 'Vantrilok', soz: 'Sesin uzaktaki bir eşyadan gelir.', dugme: 'Sesini at' },
+  agir: { ad: 'Ağır', soz: 'Sallanınca az yalpalarsın.' },
+  buhar: { ad: 'Buharlı', soz: 'Buhar salıp gizlenebilirsin.', dugme: 'Buhar sal' },
+  isik: { ad: 'Parlak', soz: 'Yakındakinin gözünü alırsın.', dugme: 'Göz al' },
+  sinsi: { ad: 'Sinsi', soz: 'Yürürken geç fark edilirsin.' },
+}
+const HUNERLI: Partial<Record<Huner, string>> = {
+  hizli: 'top dunya puf fici pazar_arabasi',
+  yayli: 'ordek ayi pompa tost kumbara sallanan_at',
+  yanki: 'radyo televizyon gramofon telefon calar_saat gitar saat',
+  agir: 'buzdolabi camasir klozet berjer bust damacana kitaplar',
+  buhar: 'caydanlik semaver tencere davul_firin supurge',
+  isik: 'lambader masa_lambasi kupa akvaryum',
+}
+const hunerBul = (kod: string): Huner => (Object.keys(HUNERLI) as Huner[]).find(h => HUNERLI[h]!.split(' ').includes(kod)) ?? 'sinsi'
+
+export interface Tur extends Tutus { huner: Huner; kod: string; ad: string; ses: SesAdi; gor: string[]; boy: Boy; yar: number; h: number; en: number; derin: number; ustu: number }
 
 const HAM: Record<string, Ham> = {
   berjer: { ad: 'Koltuk', ses: 'kumas', gor: ['berjer', 'berjer2'], elle: { il: 0.6, kal: 0.33, egim: -0.17, tut: [0.495, 0.555, -0.335] } },
@@ -83,7 +104,7 @@ function kur(kod: string, h: Ham): Tur {
     don: genis ? Math.PI / 2 : 0, sim: genis ? 2 : 1, il, kal: Math.max(boy == 'buyuk' ? 0.15 : 0.2, elY - tutY), egim: boy == 'kucuk' ? -0.05 : o.boy > 0.9 ? -0.15 : -0.09,
     tut: [Math.min(0.5, w / 2 + 0.012), tutY, -kis(il - 0.36, 0, Math.max(0, d / 2 - 0.05))], alttan: false, ...h.elle,
   }
-  return { ...tutus, kod, ad: h.ad, ses: h.ses, gor, boy, yar: h.elle?.sim === 0 && !uzun ? (o.en + o.derin) / 4 : 0.27 * (o.en + o.derin), h: o.boy, en: o.en, derin: o.derin, ustu: h.ustu ?? 0 }
+  return { ...tutus, huner: hunerBul(kod), kod, ad: h.ad, ses: h.ses, gor, boy, yar: h.elle?.sim === 0 && !uzun ? (o.en + o.derin) / 4 : 0.27 * (o.en + o.derin), h: o.boy, en: o.en, derin: o.derin, ustu: h.ustu ?? 0 }
 }
 export const TUR: Record<string, Tur> = Object.fromEntries(Object.entries(HAM).map(([k, h]) => [k, kur(k, h)]))
 export const TURLER = Object.keys(TUR)

@@ -9,6 +9,8 @@ Cihazlar: iPhone 16 Pro, Realme C55 (en zayıf ölçüt), MacBook Air M2. Taray�
 - [x] Dört huylu nakliyeci: yelek rengi, konuşma balonu, mırıltı
 - [x] Günün hâli: zar çıldırdı, istila, elektrik kesildi
 - [x] Ev kedisi; çok oyunculuda yakalanan oyuncu kedi olur, kaçan oyuncu kamyondan zar atar
+- [x] Eşya hünerleri: 48 eşya, yedi hüner; her zar yeni bir taktik (bot liginde kaçış payı %54-73, Ağır sonradan törpülendi)
+- [x] Oyuncu başına ayakkabı; albümde yeni eşya olarak kaçtıkça açılan on çift
 - [x] Bacadan geri sızma: "kal ya da risk al" kararı, puan dökümü, rekor, puana bağlı üç yıldız (5 / 9 / 13)
 - [x] Her zar kaçana +1 puan: ustalaşan da dönüşmeye devam etsin (el başına dönüş 3'ten 4,5'e çıktı)
 - [x] Telefon: karekodla katılma, ekran kilidini engelleme, tam ekran, ana ekran simgesi
