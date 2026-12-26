@@ -74,12 +74,13 @@ export class Kamera {
   }
   /** Kamera ile hedef arasında kalan eşyayı saydamlaştırır. */
   solma(L: Iterable<EsyaGorunum>, gizle: boolean, kediler: readonly KediGorunum[], sabit: readonly SabitGorunum[], haric: Esya | null, dt: number): void {
-    const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || this.bakis == 'yakalandi', p = this.p, h = this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1
+    const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || this.bakis == 'yakalandi', p = this.p, ben = this.bakis == 'sak' ? haric : null
+    const h = ben ? { x: ben.x, y: ben.y + ben.tur.h * 0.35, z: ben.z } : this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1, son = ben ? 1 - 0.12 / Math.sqrt(u) : 0.8 // kendine bakarken dibindeki eşya da perde sayılır
     for (const g of L) {
       const e = g.e; let hedef = 1
       if (ac && e !== haric && e.serbest && e.tur.h > 0.25) {
         const t = kelepce(((e.x - p.x) * dx + (e.z - p.z) * dz) / u, 0, 1), m = Math.hypot(p.x + dx * t - e.x, p.z + dz * t - e.z), y = p.y + (h.y - p.y) * t
-        if (t < 0.8 && m < e.tur.yar + 0.16 && y < e.y + e.tur.h + 0.1 && y > e.y - 0.1) hedef = t < 0.3 ? 0.08 : 0.3
+        if (t < son && m < e.tur.yar + 0.16 && y < e.y + e.tur.h + 0.1 && y > e.y - 0.1) hedef = t < 0.3 ? 0.08 : 0.3
       }
       if (gizle && e.kurum > 0.15) hedef = 0 // nakliyeci, buharın içindekini gerçekten göremez
       sol(g.solan, hedef, dt)
@@ -88,7 +89,7 @@ export class Kamera {
       const k = g.k, t = kelepce(((k.x - p.x) * dx + (k.z - p.z) * dz) / u, 0, 1), onde = ac && k !== this.kedi && t < 0.8 && Math.hypot(p.x + dx * t - k.x, p.z + dz * t - k.z) < 0.4 && p.y + (h.y - p.y) * t < k.y + 1
       sol(g.solan, onde ? 0.12 : 1, dt)
     }
-    const ty = haric && this.bakis == 'sak' ? haric.y + 0.1 : h.y // kendi eşyanın dibi görünsün
+    const ty = ben ? ben.y + 0.1 : h.y // kendi eşyanın dibi görünsün
     for (const g of sabit) { // sabit mobilya kutuludur: bakış çizgisi üstünden geçiyorsa solmaz
       let hedef = 1
       if (ac) for (let i = 0; i < 11; i++) {
