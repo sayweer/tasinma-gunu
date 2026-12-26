@@ -1,5 +1,6 @@
 // Akış: açılış (botların oynadığı el) -> rol -> el -> kapanış -> sonuç. Çekirdeği görünüme, sese ve ekrana bağlar.
 import * as T from 'three'
+import { renderSVG } from 'uqr'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { $, afis, ayar, civiler, dokunmatik, etkin, goster, halka, ikon, ipucu, istek, liste, sureYaz, tusBirak, uzerine, yaz, yaziSil } from './arayuz.ts'
 import { BotNakliyeci, BotSaklanan, HUYLAR } from './cekirdek/botlar.ts'
@@ -103,7 +104,7 @@ const adim_ = (): string => { let a = oku('tg:ad') ?? ''; if (!a) { a = botAdlar
 function lobi(kod?: string): void {
   bagKapat(); const k = kod ?? kodUret(); yaz('lobiKod', k); ($('#lobiAd') as HTMLInputElement).value = adim_()
   const u = new URL(location.href); u.search = '?oda=' + k; u.hash = ''
-  const link = (): void => { yaz('lobiLink', u.href.replace(/^https?:\/\//, '')); $('#lobiLink').dataset.u = u.href }
+  const link = (): void => { yaz('lobiLink', u.href.replace(/^https?:\/\//, '')); $('#lobiLink').dataset.u = u.href; $('#lobiQr').innerHTML = renderSVG(u.href, { ecc: 'M', border: 2, whiteColor: '#fffaf0', blackColor: '#2a1a10' }) }
   link(); if (/^(localhost|127\.)/.test(location.hostname)) fetch('/adres').then(r => r.json()).then((a: string[]) => { if (a[0]) { u.hostname = a[0]; link() } }).catch(() => {})
   yaz('lobiY', 'Bağlanıyor…'); goster('acilis', false); goster('sonuc', false); goster('lobi', true); lobiCiz()
   bag = new Bag(k, adim_(), bagMesaj)
