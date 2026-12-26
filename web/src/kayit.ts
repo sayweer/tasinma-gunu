@@ -1,9 +1,10 @@
 // Oyuncunun kendi cihazında kalan ilerlemesi.
 import { oku, yazD } from './depo.ts'
+import type { Gunluk } from './gunluk.ts'
 import type { Yol } from './hafta.ts'
 
-export interface Kayit extends Yol { cift: number; /** Ayakkabısını kendi seçti; yeni açılan kendiliğinden giyilmez. */ ciftSecti: boolean; rekor: number; rekorN: number; /** Nakliyecilikte ustalık: temiz işte artar, kandırılınca azalır; botlar buna göre keskinleşir. */ nakUsta: number; album: Record<string, { gor: number; kac: number }>; ders: Record<string, number>; el: number }
-const AD = 'tg:kayit', bos = (): Kayit => ({ cift: 0, ciftSecti: false, rekor: 0, rekorN: 0, gun: 0, yildiz: [], toplam: 0, nakUsta: 0, album: {}, ders: {}, el: 0 })
+export interface Kayit extends Yol { gunluk: Gunluk; cift: number; /** Ayakkabısını kendi seçti; yeni açılan kendiliğinden giyilmez. */ ciftSecti: boolean; rekor: number; rekorN: number; /** Nakliyecilikte ustalık: temiz işte artar, kandırılınca azalır; botlar buna göre keskinleşir. */ nakUsta: number; album: Record<string, { gor: number; kac: number }>; ders: Record<string, number>; el: number }
+const AD = 'tg:kayit', bos = (): Kayit => ({ cift: 0, ciftSecti: false, rekor: 0, rekorN: 0, gun: 0, yildiz: [], toplam: 0, nakUsta: 0, album: {}, ders: {}, el: 0, gunluk: { gun: 0, puan: 0, seri: 0 } })
 export const kayit: Kayit = (() => { try { return { ...bos(), ...JSON.parse(oku(AD) ?? '{}') } } catch { return bos() } })()
 // başka sekmede oynanan el bu sekmenin eski hâliyle ezilmesin
 addEventListener('storage', e => { if (e.key == AD && e.newValue) try { Object.assign(kayit, JSON.parse(e.newValue)) } catch { /* bozuk kayıt: eldeki kalır */ } })

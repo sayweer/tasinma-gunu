@@ -10,6 +10,7 @@ import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
 import { DUZLUKLER, SINIR, odayaBak } from '../src/cekirdek/oda.ts'
 import { aci, uzaklik } from '../src/cekirdek/sayi.ts'
+import { gunlukEl, gunlukIsle, tarihYaz } from '../src/gunluk.ts'
 import { acikGun, gunBitti, gunu, zorluk, type Yol } from '../src/hafta.ts'
 import { lig } from './lig.ts'
 import { maymun } from './maymun.ts'
@@ -321,4 +322,10 @@ test('oyuncuların olduğu elde arkadaş yakalamak bottan değerlidir; tek kişi
 test('iki buzdolabının arasına sıkışan nakliyeci zorlayınca sıyrılır', () => {
   const { o, ilerle } = kur(5), n = o.nak, [a, b, ...q] = o.L.filter(e => e.kacak < 0); o.kediler.length = 0; for (const e of [...q, o.saklananlar[0]!.esya]) { e.x = -3; e.z = 2.4; e.y = 0 }
   a!.donus('buzdolabi'); b!.donus('buzdolabi'); a!.x = 3.5; a!.z = 2.6; b!.x = 3.5; b!.z = 1.2; a!.y = b!.y = 0; ilerle(0.5); n.yerlestir(3.7, 1.9, Math.PI); ilerle(4, () => { n.gir.x = 0; n.gir.z = -1 }); assert.ok(n.z < 0.9, n.z.toFixed(2))
+})
+test('günün eli: aynı gün hep aynı, günler birbirinden farklı; seri üst üste günlerde büyür', () => {
+  assert.deepEqual(gunlukEl(20261226), gunlukEl(20261226)); const G = Array.from({ length: 28 }, (_, i) => gunlukEl(20270201 + i))
+  assert.equal(new Set(G.map(g => g.tohum)).size, 28); assert.equal(new Set(G.map(g => g.huy)).size, 4); assert.ok(new Set(G.map(g => g.hal)).size > 3 && new Set(G.map(g => g.hava)).size > 2)
+  const g = { gun: 0, puan: 0, seri: 0 }; assert.ok(gunlukIsle(g, 20261231, 5)); assert.ok(!gunlukIsle(g, 20261231, 3)); assert.deepEqual(g, { gun: 20261231, puan: 5, seri: 1 })
+  assert.ok(gunlukIsle(g, 20270101, 0)); assert.deepEqual(g, { gun: 20270101, puan: 0, seri: 2 }); gunlukIsle(g, 20270103, 9); assert.equal(g.seri, 1); assert.equal(tarihYaz(20270103), '3 Ocak')
 })
