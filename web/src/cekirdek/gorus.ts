@@ -15,15 +15,19 @@ export function gorur(n: Goz, e: Esya, L: readonly Esya[], genis = 1): boolean {
     if (Math.abs(kx - KAPI_X) > 0.5) return false
   }
   if (Math.abs(aci(n.yon, Math.atan2(e.x - n.x, e.z - n.z))) > (n.yuk ? 0.92 : 1.05) * genis * (n.dar ?? 1)) return false
-  const hy = e.y + Math.min(e.tur.h, 1.5) * 0.7, y0 = n.y + GOZ_Y
-  for (const [x, z, hx, hz, h] of PERDE) if (kutuKeser(n, e, x, z, hx, hz, h, y0, hy)) return false
+  return !arada(n, e, L)
+}
+/** Gözle eşyanın arasına mobilya ya da iri bir eşya giriyor mu; bakış yönüne ve uzaklığa bakmaz. */
+export function arada(n: Goz, e: Esya, L: readonly Esya[]): boolean {
+  const u = uzaklik(n, e), hy = e.y + Math.min(e.tur.h, 1.5) * 0.7, y0 = n.y + GOZ_Y
+  for (const [x, z, hx, hz, h] of PERDE) if (kutuKeser(n, e, x, z, hx, hz, h, y0, hy)) return true
   for (const o of L) {
     if (o === e || o === n.yuk || o.tur.yar < 0.24 || !o.serbest || o.tur.h + o.y < 0.8) continue
     const dx = e.x - n.x, dz = e.z - n.z, t = ((o.x - n.x) * dx + (o.z - n.z) * dz) / (u * u)
     if (t < 0.05 || t > 0.95) continue
-    if (Math.hypot(n.x + dx * t - o.x, n.z + dz * t - o.z) < o.tur.yar * 0.75 && y0 + (hy - y0) * t < o.y + o.tur.h * 0.95) return false
+    if (Math.hypot(n.x + dx * t - o.x, n.z + dz * t - o.z) < o.tur.yar * 0.75 && y0 + (hy - y0) * t < o.y + o.tur.h * 0.95) return true
   }
-  return true
+  return false
 }
 function kutuKeser(a: Goz, b: Esya, x: number, z: number, hx: number, hz: number, h: number, y0: number, y1: number): boolean {
   let t0 = 0, t1 = 1

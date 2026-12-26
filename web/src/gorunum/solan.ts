@@ -33,7 +33,7 @@ export class Solan {
       const L: T.Mesh[] = []; model.traverse(o => { if (cizilir(o as T.Mesh)) L.push(o as T.Mesh) })
       for (const m of L) {
         const a = m.material as T.Material
-        if (!(a as T.MeshStandardMaterial).isMeshStandardMaterial && !(this.duzler && (a as T.MeshBasicMaterial).isMeshBasicMaterial)) { if (m.name != 'golge') this.duz.push(m); continue }
+        if (!(a as T.MeshStandardMaterial).isMeshStandardMaterial && !(this.duzler && (a as T.MeshBasicMaterial).isMeshBasicMaterial)) { if (m.name != 'golge' && m.name != 'gok') this.duz.push(m); continue }
         const on = m.clone(false); on.position.set(0, 0, 0); on.quaternion.identity(); on.scale.set(1, 1, 1); on.material = derinlik; on.renderOrder = SIRA; on.castShadow = false; m.add(on)
         this.soluk.push({ m, asil: a, kopya: (m.material = saydam(a)), on, sira: m.renderOrder }); m.renderOrder = SIRA + 0.5
       }

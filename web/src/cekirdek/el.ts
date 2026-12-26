@@ -45,6 +45,8 @@ export interface Saklanan {
   aceleCep: number
   /** Nakliyecinin kuşkulandığı tuzak sayısı (en çok tuzakTavan). */
   tuzakP: number
+  /** İnsan nakliyecinin ekranında, önü açık duruyor: kamerası karakterinin göremediğini de gösterir. Onun cihazı yazar. */
+  ekranda: boolean
   /** Nakliyeci geldiğinde durduğu yer. */
   basYer: { x: number; z: number }
   /** Görev sayaçları: biriken süre, görev verildiğindeki bakılma süresi, dolaşılan hünerler, kaldırıldığı yer. */
@@ -190,7 +192,7 @@ export class El {
       this.L.push(e)
     })
     k.saklananlar.forEach((s, i) => this.saklananlar.push({
-      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, zarP: 0, zarCep: 0, karar: 0, sefer: 0, geriT: -1, gorev: k.gorevsiz ? -1 : gorevSec([...new Set(listeTur)].map(t => TUR[t]!), this.r3), gorevOldu: false, gorevCep: 0, gorevIl: 0, tuzakP: 0, basYer: { x: 0, z: 0 }, aceleCep: 0, sayac: 0, bakBas: 0, hunerler: new Set(), kalk: { x: 0, y: 0, z: 0 }, sesT: KURAL.hazirlik + 8 + this.r() * 12,
+      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, zarP: 0, zarCep: 0, karar: 0, sefer: 0, geriT: -1, gorev: k.gorevsiz ? -1 : gorevSec([...new Set(listeTur)].map(t => TUR[t]!), this.r3), gorevOldu: false, gorevCep: 0, gorevIl: 0, tuzakP: 0, ekranda: false, basYer: { x: 0, z: 0 }, aceleCep: 0, sayac: 0, bakBas: 0, hunerler: new Set(), kalk: { x: 0, y: 0, z: 0 }, sesT: KURAL.hazirlik + 8 + this.r() * 12,
       cesaret: false, tepki: 'yok', erken: 0, yakinT: 0, metre: 0, bakildi: 0, kacinci: 0, tepkiPay: 0, uzak: null, bot: null,
     }))
     if (!k.gorevsiz) this.siparisler = karistir([...new Set(listeTur)], this.r3).slice(0, 2)
