@@ -32,7 +32,7 @@ export async function tarayici({ en = 700, boy = 400, dokunur = false, dpr = 1 }
   let ws
   for (let i = 0; i < 80 && !ws; i++) { try { ws = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type == 'page')?.webSocketDebuggerUrl } catch { await uyu(120) } }
   const s = new WebSocket(ws), bek = new Map(), hatalar = []
-  await new Promise(r => { s.onopen = r })
+  await new Promise((r, j) => { s.onopen = r; s.onerror = () => j(new Error('Chrome bağlantısı açılmadı')); setTimeout(() => j(new Error('Chrome bağlantısı 15 sn açılmadı')), 15000).unref() })
   let n = 0
   const y = (method, params = {}) => new Promise((r, j) => { const no = ++n, t = setTimeout(() => { bek.delete(no); j(new Error('Chrome 30 sn cevap vermedi: ' + method)) }, 30000); bek.set(no, v => { clearTimeout(t); r(v) }); s.send(JSON.stringify({ id: no, method, params })) })
   s.onmessage = e => {

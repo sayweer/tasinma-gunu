@@ -62,7 +62,7 @@ export class Kamera {
     return n
   }
   /** Kamera ile hedef arasında kalan eşyayı saydamlaştırır. */
-  solma(L: Iterable<EsyaGorunum>, kediler: readonly KediGorunum[], sabit: readonly SabitGorunum[], haric: Esya | null, dt: number): void {
+  solma(L: Iterable<EsyaGorunum>, gizle: boolean, kediler: readonly KediGorunum[], sabit: readonly SabitGorunum[], haric: Esya | null, dt: number): void {
     const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || this.bakis == 'yakalandi', p = this.p, h = this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1
     for (const g of L) {
       const e = g.e; let hedef = 1
@@ -70,6 +70,7 @@ export class Kamera {
         const t = kelepce(((e.x - p.x) * dx + (e.z - p.z) * dz) / u, 0, 1), m = Math.hypot(p.x + dx * t - e.x, p.z + dz * t - e.z), y = p.y + (h.y - p.y) * t
         if (t < 0.8 && m < e.tur.yar + 0.16 && y < e.y + e.tur.h + 0.1 && y > e.y - 0.1) hedef = t < 0.3 ? 0.08 : 0.3
       }
+      if (gizle && e.kurum > 0.15) hedef = 0 // nakliyeci, buharın içindekini gerçekten göremez
       sol(g.solan, hedef, dt)
     }
     for (const g of kediler) {

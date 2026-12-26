@@ -186,3 +186,16 @@ test('gerçek eşya da hünerini gösterir: buhar ve ışık kimseyi ele vermez'
   for (let i = 0; i < 20 * 60 && !ses; i++) { ilerle(DT); ses = olay.find(q => q.t == 'ses' && q.e.kacak < 0) }
   assert.ok(ses?.t == 'ses' && ses.e.kurum > KURAL.buhar - 0.1)
 })
+
+test('buhar üst üste basılamaz; buhardaki gerçek eşyaya atılan çivi de ıskalar', () => {
+  const { o, s, ilerle } = kur(6); s.esya.donus('semaver'); karsi(o, s.esya, 1.5); s.sesT = 10; let gizli = 0
+  for (let i = 0; i < 9 * 60; i++) { o.sesCikar(s); ilerle(DT); if (s.esya.kurum > 0) gizli++ }
+  assert.ok(gizli / 60 < KURAL.buhar + 0.2, `${(gizli / 60).toFixed(1)} sn gizli`)
+  const q = kur(9), g = q.o.L.find(e => e.kacak < 0)!; karsi(q.o, g, 1.2); q.o.civile(g); g.kurum = 3; q.ilerle(1.2); assert.ok(!g.kirik); assert.equal(q.o.kirilan, 0); assert.ok(q.olay.some(e => e.t == 'uyari' && e.yazi == 'Iskaladın'))
+})
+test('uzaktaki oyuncu cevap vermezse her eşyada geç kalmış sayılır', () => {
+  for (const kod of ['ordek', 'koli', 'buzdolabi', 'klozet']) {
+    const { o, s, olay, ilerle } = kur(13); s.esya.donus(kod); s.tepkiPay = 0.5; karsi(o, s.esya); for (const l of o.liste) l.tur = kod
+    o.kaldir(s.esya); ilerle(1.6); assert.equal(s.durum, 'kucakta', kod); o.salla(1); ilerle(1.6); assert.ok(olay.some(e => e.t == 'denge' && e.nasil == 'gec'), kod)
+  }
+})

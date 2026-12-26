@@ -74,6 +74,8 @@ export class EsyaGorunum {
   private ayaklar: T.Group[] = []
   /** Giydiği ayakkabı çifti (CIFTLER sırası); canlanmadan önce verilir. */
   cift = 0
+  /** Aralıksız yürüdüğü süre: sinsi eşyanın gözleri ve ayakkabıları geç çıkar. */
+  yolT = 0
   private gor = ''
   private es = 0
   private esH = 0
@@ -161,6 +163,7 @@ export class EsyaGorunum {
         a.rotation.x = -Math.cos(q) * 0.35 * this.ayakA
       })
     }
+    this.yolT = e.yuruyor > 0.15 ? this.yolT + dt : 0
     this.solan.ciz(this.model)
     if (this.golge) {
       const y = e.serbest || e.kamyonda ? (e.yerde ? e.y : zemin(e.x, e.z, e.y, e.kucuk)) : 0, h = this.kok.position.y - y - kalk, b = this.golge.userData.yer ??= this.golge.position.clone()

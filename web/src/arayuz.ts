@@ -91,14 +91,17 @@ const HUNER_IM: Record<Huner, string> = {
   agir: '<path d="M7.5 9h9l3 11h-15zM12 9a3 3 0 1 0-.01 0"/>', buhar: '<path d="M7 21c-3-4 3-6 0-10s2-6 1-8M12.5 21c-3-4 3-6 0-10s2-6 1-8M18 21c-3-4 3-6 0-10s2-6 1-8"/>', isik: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   sinsi: '<path d="M3 12c3-5 6-7 9-7s6 2 9 7c-3 5-6 7-9 7s-6-2-9-7zM4 20 20 4"/>',
 }
+const hunerIm = (h: Huner): string => `<g fill="none" stroke="#3a1f0d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${HUNER_IM[h]}</g>`
+/** Hüner rozeti: simge ve adı. */
+export const hunerRozet = (h: Huner): string => `<svg viewBox="0 0 24 24" aria-hidden="true">${hunerIm(h)}</svg>${HUNER[h].ad}`
 const NOTA = $('#bSes svg.im').innerHTML
 let hunerSon = ''
 /** Oyuncunun eşyasının hüneri: rozet ve ses düğmesi. */
 export function hunerYaz(h: Huner): void {
   if (h == hunerSon) return
-  hunerSon = h; const { ad, dugme } = HUNER[h], im = `<g fill="none" stroke="#3a1f0d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${HUNER_IM[h]}</g>`, r = $('#huner')
-  r.innerHTML = `<svg viewBox="0 0 24 24">${im}</svg>${ad}`; r.classList.remove('yeni'); void r.offsetWidth; r.classList.add('yeni')
-  $('#bSes svg.im').innerHTML = dugme ? im : NOTA; $('#bSes .tusAd').textContent = dugme ?? 'Ses çıkar'
+  hunerSon = h; const { dugme } = HUNER[h], r = $('#huner')
+  r.innerHTML = hunerRozet(h); r.classList.remove('yeni'); void r.offsetWidth; r.classList.add('yeni')
+  $('#bSes svg.im').innerHTML = dugme ? hunerIm(h) : NOTA; $('#bSes .tusAd').textContent = dugme ?? 'Ses çıkar'
 }
 export const ikon = (tur: string): string => `v/ikon-${tur}.webp`
 let listeSon = ''

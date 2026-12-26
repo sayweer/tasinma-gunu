@@ -4,6 +4,8 @@ Evin bütün eşyası salona yığılmış, kamyon kapıda. Bazı eşyalar canl�
 
 ![Salon](web/ekran/acilis.jpg)
 ![Kapanış](web/ekran/kapanis.jpg)
+![Yakalandın](web/ekran/yakalandi.jpg)
+![Albüm](web/ekran/album.jpg)
 ![Elektrik kesildi](web/ekran/gece.jpg)
 
 ## Oyna

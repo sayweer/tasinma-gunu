@@ -59,7 +59,7 @@ export class Bag {
 const y3 = (x: number): number => Math.round(x * 1000) / 1000
 const DURUM: Durum[] = ['serbest', 'kucakta', 'kamyonda', 'yakalandi', 'evde']
 const EVRE = ['saklan', 'tasi', 'bitti'] as const
-interface Goruntu { v: number; h: number; z: number; c: number; y: number; l: number[]; n: number[]; E: number[][]; S: number[][]; K: number[][] }
+interface Goruntu { v: number; h: number; z: number; c: number; y: number; l: number[]; n: number[]; E: number[][]; S: number[][]; K: number[][]; /** Kurum ya da buhar içindekiler: [eşya, kalan süre]. */ B: number[][] }
 type OlayM = { t: Olay['t']; e?: number; s?: number; p?: number[]; g?: [number, number]; [k: string]: unknown }
 
 const turNo = (e: Saklanan['esya']): [number, number] => [TURLER.indexOf(e.tur.kod), e.tur.gor.indexOf(e.gor)]
@@ -128,7 +128,8 @@ export class Hakem {
     }
     this.bag.yolla({ t: 'durum', d: {
       v: EVRE.indexOf(o.evre), h: y3(o.hazirlik), z: y3(o.sure), c: o.civi, y: o.yuklenen, l: o.liste.map(l => (l.tamam ? 1 : 0)),
-      n: [n.x, n.z, n.yon, n.hiz, n.donHiz, n.comel, n.tut, n.kaldirma, n.itme, n.geril, n.nisan].map(y3).concat(n.yuk ? n.yuk.id : -1),
+      n: [n.x, n.z, n.yon, n.hiz, n.donHiz, n.comel, n.tut, n.kaldirma, n.itme, n.geril, n.nisan].map(y3).concat(n.yuk ? n.yuk.id : -1, y3(n.kor)),
+      B: o.L.filter(e => e.kurum > 0).map(e => [e.id, y3(e.kurum)]),
       E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0, s.donus, s.sefer, s.zarCep, s.esya.git ? 0 : y3(s.karar)]),
       K: o.kediler.map(k => [k.x, k.y, k.z, k.yon, k.hiz, k.yerde ? 1 : 0, k.sahip].map(y3)),
     } })
@@ -197,7 +198,7 @@ export class UzakEl extends El {
     })
     this.kediP = g.K; while (this.kediler.length < g.K.length) { this.kediler.push(this.yeniKedi()); this.kediBagla(this.kediler.length - 1) }
     g.K.forEach((a, i) => { const k = this.kediler[i]!; if (a[6]! >= 0 && k.sahip != a[6]) { k.yonet(a[6]!); if (this.benimMi(a[6]!)) { k.uzak = null; k.x = a[0]!; k.y = a[1]!; k.z = a[2]!; this.dinle({ t: 'kedi', s: this.saklananlar[a[6]!]!, kedi: i }) } } })
-    const yuk = g.n[11]!, n = this.nak
+    const yuk = g.n[11]!, n = this.nak; n.kor = g.n[12] ?? 0; for (const [i, k] of g.B) this.L[i!]!.kurum = k!
     for (const a of g.E) {
       const e = this.L[a[0]!]!, f = a[5]!, s = this.sahip(e); e.tasiniyor = !!(f & 1); e.kamyonda = !!(f & 2); e.kirik = !!(f & 4); e.tutus = a[8]!; e.tasYon = a[9]!
       if (!s) { const t = TURLER[a[10]!]!, gor = TUR[t]!.gor[a[11]!]!; if (e.gor != gor) e.donus(t, gor) }
