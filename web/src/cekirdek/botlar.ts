@@ -3,7 +3,7 @@ import type { El, Saklanan, SozAni } from './el.ts'
 import type { Esya } from './esya.ts'
 import { GOREVLER, type Gorev } from './gorevler.ts'
 import { gorur } from './gorus.ts'
-import { DUZLUKLER, KAPI_X, SINIR, disarida, mobilyadanCik, esyaDuvari } from './oda.ts'
+import { duvaraUzak, DUZLUKLER, KAPI_X, SINIR, disarida, mobilyadanCik, esyaDuvari } from './oda.ts'
 import { aci, kis, uzaklik } from './sayi.ts'
 import { Rota } from './yol.ts'
 
@@ -232,6 +232,7 @@ export class BotSaklanan {
   private yerSec(): void {
     const o = this.o, e = this.s.esya, r = o.r; let b: { x: number; y: number; z: number } | null = null, p = -Infinity
     const gorev = this.gorev(), istenen = o.acele?.tur == e.tur.kod // müşterinin istediği kılıktaysa kapıya sokulur
+    const duvarci = r() < 0.55 && !istenen // çoğu gerçek eşya duvar dibindedir: hep ortada duran bot kendini belli eder
     const ustler = e.kucuk ? DUZLUKLER.filter(d => d.yer && d.ust < 1.2) : []
     for (let i = 0; i < 26; i++) {
       const d = ustler.length && r() < 0.4 ? ustler[Math.floor(r() * ustler.length)]! : null
@@ -239,7 +240,7 @@ export class BotSaklanan {
       if (!d) { mobilyadanCik(q, e.tur.yar, false); esyaDuvari(q, e.tur.yar) }
       const bos = Math.min(...o.L.filter(a => a !== e && a.serbest && Math.abs(a.y - q.y) < 0.3).map(a => uzaklik(a, q) - a.tur.yar - e.tur.yar), 1)
       if (bos < 0.05 || (!d && Math.abs(q.x - KAPI_X) < 0.6 && q.z > 1.6)) continue
-      const v = Math.min(bos, 0.5) * 2 - (istenen ? 0.45 : 0.18) * Math.hypot(q.x - KAPI_X, q.z - 2.2) - 0.16 * uzaklik(q, e) + (gorev?.cek?.(o, q) ?? 0) * this.usta + r() * 1.8
+      const v = Math.min(bos, 0.5) * 2 - (istenen ? 0.45 : 0.18) * Math.hypot(q.x - KAPI_X, q.z - 2.2) - 0.16 * uzaklik(q, e) + (gorev?.cek?.(o, q) ?? 0) * this.usta + (duvarci && !d ? 1.5 - 1.6 * Math.min(1.4, duvaraUzak(q)) : 0) + r() * 1.8
       if (v > p) { p = v; b = q }
     }
     this.h = b; this.t = 0

@@ -8,8 +8,8 @@ import { BotNakliyeci, HUYLAR } from '../src/cekirdek/botlar.ts'
 import { GOREVLER, gorevSec } from '../src/cekirdek/gorevler.ts'
 import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
-import { DUZLUKLER, SINIR } from '../src/cekirdek/oda.ts'
-import { uzaklik } from '../src/cekirdek/sayi.ts'
+import { DUZLUKLER, SINIR, odayaBak } from '../src/cekirdek/oda.ts'
+import { aci, uzaklik } from '../src/cekirdek/sayi.ts'
 import { acikGun, gunBitti, gunu, zorluk, type Yol } from '../src/hafta.ts'
 import { lig } from './lig.ts'
 
@@ -254,4 +254,11 @@ test('müşterinin acele isteği: gerçeği götüren nakliyeci, kılığındaki
   gotur(a, a.o.L.find(e => e.kacak < 0 && e.serbest && e.tur.kod == tur)!); assert.equal(a.o.acele, null); a.o.bitir('sure'); assert.deepEqual([a.o.sonuc!.acele, a.o.sonuc!.puanNak], [1, 1 + KURAL.acelePuan])
   const b = yeni(); b.s.esya.donus(b.o.acele!.tur); gotur(b, b.s.esya); assert.equal(b.s.durum, 'kamyonda'); assert.equal(puanla(b.s).find(q => q.ad == 'Acele')?.p, KURAL.acelePuan); b.o.bitir('sure'); assert.equal(b.o.sonuc!.acele, 0)
   const c = yeni(); c.ilerle(KURAL.acele + 0.2); assert.equal(c.o.acele, null); assert.ok(c.olay.some(e => e.t == 'acele' && e.nasil == 'bitti')); c.ilerle(KURAL.aceleAra + 0.2); assert.ok(c.o.acele, 'aradan sonra yenisi gelir')
+})
+test('duran canlı eşya gerçekler gibi odaya döner; duruş yönü sahteyi ele vermez', () => {
+  const { o, s, ilerle } = kur(8, 2), e = s.esya; for (const q of o.L) if (q !== e) q.x = 3.6
+  for (const [ix, iz] of [[-1, 0], [0, -1], [1, 0], [0.6, 0.8]] as const) {
+    e.x = 0.6; e.z = 1.4; e.y = 0; s.istek = { x: ix, z: iz }; ilerle(0.5); s.istek = { x: 0, z: 0 }; ilerle(0.6)
+    const sapma = Math.abs(aci(odayaBak(e.x, e.z), e.yon)); assert.ok(sapma < 0.55, `${ix},${iz}: ${sapma.toFixed(2)}`); const y = e.yon; ilerle(1); assert.equal(e.yon, y, 'yerleştikten sonra kıpırdamaz')
+  }
 })

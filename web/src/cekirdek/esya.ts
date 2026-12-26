@@ -1,6 +1,6 @@
 // Bir eşyanın oyundaki hâli. Saklanan da bir eşyadır; farkı yürüyebilmesi ve dönüşebilmesidir.
 import { BOY, TUR, type Tur } from './katalog.ts'
-import { DUZLUKLER, esyaDuvari, mobilyadanCik, yukseklik, zemin } from './oda.ts'
+import { DUZLUKLER, esyaDuvari, mobilyadanCik, odayaBak, yukseklik, zemin } from './oda.ts'
 import { aci, kis, sonum, uzaklik, yum } from './sayi.ts'
 
 const D = Math.PI / 180, YER_CEKIMI = 11.5
@@ -18,6 +18,8 @@ export class Esya {
   /** Yürüyüş evresi ve hoplama; görünüm okur. */
   faz = 0
   yuruyor = 0
+  /** Durduktan sonra kalan yerleşme dönüşü. */
+  private yerles = 0
   A = 8 * D
   k = 3.5
   yalpa: Yalpa | null = null
@@ -56,7 +58,13 @@ export class Esya {
   yuru(ix: number, iz: number, dt: number): void {
     const b = Math.min(1, Math.hypot(ix, iz)), h = b < 0.06 ? 0 : b * BOY[this.tur.boy].hiz * (this.tur.huner == 'hizli' ? 1.5 : 1) * (this.yerde ? 1 : 0.74) // havada yavaşlar: masayı aşıp geçmesin
     this.hiz += (h - this.hiz) * sonum(h > this.hiz ? 11 : this.tur.huner == 'hizli' ? 7 : 20, dt)
-    if (this.hiz < 0.05) { this.hiz = 0; this.yuruyor = Math.max(0, this.yuruyor - dt * 7); return }
+    if (this.hiz < 0.05) {
+      this.hiz = 0; this.yuruyor = Math.max(0, this.yuruyor - dt * 7)
+      // Duran canlı eşya gerçekler gibi odaya döner: yürüdüğü yöne (duvara) bakıp kalması onu ele veriyordu.
+      if (this.yerles > 0) { this.yerles -= dt; const f = odayaBak(this.x, this.z), s = aci(f, this.yon); if (Math.abs(s) > 0.5) this.yon += aci(this.yon, f + Math.sign(s) * 0.42) * sonum(15, dt) }
+      return
+    }
+    this.yerles = 0.32
     if (b >= 0.06) this.yon += aci(this.yon, Math.atan2(ix, iz)) * sonum(8, dt)
     const u = b < 0.06 ? 0 : 1 / b
     this.x += ix * u * this.hiz * dt; this.z += iz * u * this.hiz * dt

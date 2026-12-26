@@ -1,6 +1,6 @@
 // Taşınma günü dağınıklığı: her elde eşyalar odaya yeniden, çakışmadan dağıtılır.
 import { TUR } from './katalog.ts'
-import { DUZLUKLER, SINIR, mobilyadanCik, esyaDuvari } from './oda.ts'
+import { duvaraUzak, DUZLUKLER, SINIR, mobilyadanCik, esyaDuvari, odayaBak } from './oda.ts'
 import { karistir, type Rasgele } from './sayi.ts'
 
 export interface Yer { tur: string; x: number; y: number; z: number; yon: number }
@@ -32,7 +32,7 @@ export function diz(turler: readonly string[], r: Rasgele): Yer[] {
       if (p.x > -0.95 && p.x < 1.85 && p.z < -2.36 + n.yar) continue
       if (yolda(p.x, p.z, n.yar)) continue
       const bos = Math.min(...kon.filter(o => o.y < 0.3).map(o => Math.hypot(o.x - p.x, o.z - p.z) - (TUR[o.tur]!.yar + n.yar)), 1.2)
-      const duvar = Math.min(p.x - SINIR.x0, SINIR.x1 - p.x, p.z - SINIR.z0, SINIR.z1 - p.z)
+      const duvar = duvaraUzak(p)
       const puan = Math.min(0.32, bos) * 9 - (n.boy == 'buyuk' ? duvar * 1.3 : n.boy == 'orta' ? duvar * 0.35 : 0) + r() * 0.6 - (n.h > 1.2 && p.z > 1.4 && Math.abs(p.x) < 1.6 ? 2 : 0)
       if (puan > enP) { enP = puan; en = { tur: t, x: p.x, y: 0, z: p.z, yon: yuz(p.x, p.z, r) } }
     }
@@ -43,6 +43,6 @@ export function diz(turler: readonly string[], r: Rasgele): Yer[] {
 }
 /** Eşya duvara sırtını verir, odaya bakar. */
 function yuz(x: number, z: number, r: Rasgele): number {
-  const d = [[x - SINIR.x0, Math.PI / 2], [SINIR.x1 - x, -Math.PI / 2], [z - SINIR.z0, 0], [SINIR.z1 - z, Math.PI]] as const, [u, a] = [...d].sort((p, q) => p[0] - q[0])[0]!
-  return (u < 0.9 ? a : Math.atan2(-x * 0.7, 0.6 - z)) + (r() - 0.5) * 0.5
+  const sapma = (r() - 0.5) * 0.5
+  return r() < 0.12 ? r() * Math.PI * 2 : odayaBak(x, z) + sapma // taşınma karmaşası: birkaçı ters durur, yönü tuhaf olan hemen sahte sayılmasın
 }

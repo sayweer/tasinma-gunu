@@ -4,6 +4,12 @@ import { kis, yum } from './sayi.ts'
 const D = Math.PI / 180
 export interface Sabit { model: string; x: number; z: number; yon: number }
 /** Yerinden oynamayan mobilya; üstleri küçük eşyalara saklanma yeridir. */
+export const duvaraUzak = (q: { x: number; z: number }): number => Math.min(q.x - SINIR.x0, SINIR.x1 - q.x, q.z - SINIR.z0, SINIR.z1 - q.z)
+/** Bir eşyanın o yerdeki doğal yönü: duvar dibinde sırtını duvara verir, ortada odaya bakar. */
+export function odayaBak(x: number, z: number): number {
+  const d = [[x - SINIR.x0, Math.PI / 2], [SINIR.x1 - x, -Math.PI / 2], [z - SINIR.z0, 0], [SINIR.z1 - z, Math.PI]] as const, [u, a] = [...d].sort((p, q) => p[0] - q[0])[0]!
+  return u < 0.9 ? a : Math.atan2(-x * 0.7, 0.6 - z)
+}
 /** Salondaki halının üstü. */
 export const halida = (q: { x: number; y: number; z: number }): boolean => q.y < 0.1 && Math.abs(q.x + 0.35) < 1.65 && Math.abs(q.z - 0.45) < 1.1
 export const SABITLER: Sabit[] = [

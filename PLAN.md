@@ -44,6 +44,7 @@ Geri sızma kararı, hep kalan ile hep geri sızanın ortalama puanı: acemi kay
 - Blender'da 8 bit resmin pikselleri sRGB kodlu gelir; ikinci kez kodlama rengi soldurur. Tuvalden üretilen renkli dokuda da `colorSpace` şart.
 - `dedup()` aynı görünen malzemeleri birleştirir; yalnız accessor ve texture için aç.
 - Başsız Chrome'un kare/sn değeri büyük pencerede yanıltıcı; `?kare` ile `__olc()` kullan.
+- İnsan nakliyeci sahteyi duruşundan tanıyabiliyordu: gerçeklerin yönü odaya ±20°, sahtelerinki rastgele 116° sapıyordu (yaşandı). Duruş ya da diziliş değişince gerçek ve sahtenin yön, konum ve komşu dağılımlarını yan yana ölç.
 - Ses düzeyi göz kararı ayarlanınca dönüşme sesi ve zil müziğin altında kalmıştı (yaşandı). Yeni ses ekleyince `node test/ses.mjs` ile ölç.
 - Girişte süreyi olayın işlendiği anla değil `timeStamp` ile ölç: takılan sayfada kaydırma kaybolur.
 - Yakalanan eşya bir daha kaldırılabilirse "kaçtı" sayılır ve lig tablosu 30 puan şişer (yaşandı). Denge ayarından önce sayımın doğruluğuna bak.
