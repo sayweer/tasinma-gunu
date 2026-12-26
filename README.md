@@ -64,6 +64,10 @@ Tek başına dört nakliyeciye karşı oynanır: kulaklığıyla az duyan **Acel
 
 ![Dört nakliyeci](web/ekran/nakliyeciler.jpg)
 
+48 eşyanın her birini başka türlü tutar:
+
+![48 eşyanın taşınışı](web/ekran/tasima.jpg)
+
  Arkadaşlarla 2-6 cihaz: herkes sırayla nakliyeci olur, boş yerleri botlar doldurur.
 
 | | Telefon | Bilgisayar |
