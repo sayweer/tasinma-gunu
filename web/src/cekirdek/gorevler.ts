@@ -11,6 +11,9 @@ export interface Gorev {
   olur?: (L: readonly Tur[]) => boolean
   /** Serbestken her adımda bakılır. */
   an?: (o: El, s: Saklanan, dt: number) => boolean
+  /** Sayılan görevin hedefi ve şimdiye dek yapılan. */
+  hedef?: number
+  ilerle?: (s: Saklanan) => number
   /** Saklananın başına gelen olayda bakılır. */
   olay?: (o: El, s: Saklanan, q: Olay) => boolean
   /** Bot için: bu yer göreve ne kadar yarar. */
@@ -20,12 +23,12 @@ export interface Gorev {
 }
 const yuklendi = (s: Saklanan, q: Olay): boolean => q.t == 'yuklendi' && q.e === s.esya, kalkti = (s: Saklanan, q: Olay): boolean => q.t == 'kalkti' && q.e === s.esya
 export const GOREVLER: readonly Gorev[] = [
-  { soz: '14 saniye gözünün önünde dur', an: (_, s) => s.bakildi - s.bakBas >= 14 },
-  { soz: 'Kedinin dibinde 3 saniye dur', an: (o, s, dt) => { const y = o.kediler.some(k => uzaklik(k, s.esya) < 0.55 + s.esya.tur.yar); s.sayac = y ? s.sayac + dt : Math.max(0, s.sayac - dt * 0.5); return s.sayac >= 3 }, cek: (o, q) => -0.7 * Math.min(...o.kediler.map(k => uzaklik(k, q))) },
+  { soz: '14 saniye gözünün önünde dur', an: (_, s) => s.bakildi - s.bakBas >= 14, hedef: 14, ilerle: s => s.bakildi - s.bakBas },
+  { soz: 'Kedinin dibinde 3 saniye dur', an: (o, s, dt) => { const y = o.kediler.some(k => uzaklik(k, s.esya) < 0.55 + s.esya.tur.yar); s.sayac = y ? s.sayac + dt : Math.max(0, s.sayac - dt * 0.5); return s.sayac >= 3 }, hedef: 3, ilerle: s => s.sayac, cek: (o, q) => -0.7 * Math.min(...o.kediler.map(k => uzaklik(k, q))) },
   { soz: 'Mobilyanın üstünden kucaklan', olur: L => L.some(t => t.boy == 'kucuk'), olay: (_, s, q) => kalkti(s, q) && s.kalk.y > 0.35, cek: (_, q) => q.y > 0.35 ? 1.4 : 0, degis: s => !s.esya.kucuk },
   { soz: 'Halının üstünden kucaklan', olay: (_, s, q) => kalkti(s, q) && halida(s.kalk), cek: (_, q) => halida(q) ? 1.2 : 0 },
   { soz: 'Sallanınca dengeni tuttur', olay: (_, s, q) => q.t == 'denge' && q.s === s && q.nasil == 'iyi' },
-  { soz: 'Üç ayrı hünerle yürü', olur: L => new Set(L.map(t => t.huner)).size >= 3, an: (_, s) => { if (s.esya.yuruyor > 0.5) s.hunerler.add(s.esya.tur.huner); return s.hunerler.size >= 3 }, degis: s => s.hunerler.has(s.esya.tur.huner) },
+  { soz: 'Üç ayrı hünerle yürü', olur: L => new Set(L.map(t => t.huner)).size >= 3, an: (_, s) => { if (s.esya.yuruyor > 0.5) s.hunerler.add(s.esya.tur.huner); return s.hunerler.size >= 3 }, hedef: 3, ilerle: s => s.hunerler.size, degis: s => s.hunerler.has(s.esya.tur.huner) },
   { soz: 'İlk 45 saniyede kamyona bin', olay: (o, s, q) => yuklendi(s, q) && o.sure > 75 },
   { soz: 'Kamyon yarı dolduktan sonra bin', olay: (o, s, q) => yuklendi(s, q) && o.yuklenen > o.liste.length / 2 },
   { soz: 'Büyük bir eşya olarak kaç', olur: L => L.some(t => t.boy == 'buyuk') && L.some(t => t.boy != 'buyuk'), olay: (_, s, q) => yuklendi(s, q) && s.esya.tur.boy == 'buyuk', degis: s => s.esya.tur.boy != 'buyuk' },

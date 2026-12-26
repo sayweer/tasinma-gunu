@@ -64,7 +64,11 @@ export class Kamera {
   private ondeT = 0
   gec(b: Bakis, ani = false): void { if (b != this.bakis) this.aciY = null; this.bakis = b; if (ani) this.ilk = true }
   /** Kameranın baktığı yön: yürüyüş isteği buna göre döner. */
-  yon(): number { return this.bakis == 'nak' && this.onde > 0.02 ? this.yaw : Math.atan2(this.h.x - this.p.x, this.h.z - this.p.z) }
+  yon(): number { return this.onden ? this.yaw : this.bakisYon() }
+  /** Kameranın gerçekten baktığı yön; ekrandaki yön işaretleri buna göre çizilir. */
+  bakisYon(): number { return Math.atan2(this.h.x - this.p.x, this.h.z - this.p.z) }
+  /** Yük gösterilirken kamera nakliyecinin göremediği yanı da görür. */
+  get onden(): boolean { return this.bakis == 'nak' && this.onde > 0.02 }
   yer(): { x: number; z: number } { return this.p }
   private kapali(el: El, haric: Esya | null): number {
     let n = 0
@@ -80,10 +84,12 @@ export class Kamera {
   }
   /** Sallanan yükü gösterir: arkadan bakınca gövde yükü kapatır, yalpası görülmezdi. Kamera nakliyecinin çevresinden dolanıp öne geçer, sonra geri döner. P ve H'yi değiştirir. */
   private yukeBak(el: El, m: Nakliyeci, dik: boolean, dt: number): boolean {
-    const e = m.yuk; if (e?.yalpa) { if (this.ondeT <= 0 && this.onde < 0.1) this.ondeA = NaN; this.ondeT = 0.45 } else this.ondeT -= dt
+    const e = m.yuk, esikte = m.z > 3.3 && m.z < 4.6 && Math.cos(m.yon) < 0.2 // eşikten içeri dönükken iki yanı kapı kanadı kapatır
+    if (e?.yalpa && !esikte) { if (this.ondeT <= 0 && this.onde < 0.1) this.ondeA = NaN; this.ondeT = 0.45 } else this.ondeT -= dt
     this.onde += ((e && this.ondeT > 0 ? 1 : 0) - this.onde) * sonum(this.ondeT > 0 ? 11 : 6, dt)
     if (this.onde < 0.02 || !e) { this.onde = 0; return false }
-    const sinir = (): void => { if (m.z > 6.2) koridor(P, m.z); else if (m.z >= 3.3) { P.x = kelepce(P.x, -1.7, 1.5); P.z = kelepce(P.z, 4.6, 5) } else iceri(P) }, d = (dik ? 1.75 : 1.45) + Math.max(e.tur.h, e.tur.en) * 0.95, y = m.y + 1.5
+    const sinir = (): void => { if (m.z > 6.2) koridor(P, m.z); else if (e.z >= 3.2) { // yük kapıdan çıktıysa kamera da dışarıdadır
+      P.x = kelepce(P.x, -1.7, 1.5); P.z = kelepce(P.z, 4.6, 5) } else iceri(P) }, d = (dik ? 1.75 : 1.45) + Math.max(e.tur.h, e.tur.en) * 0.95, y = m.y + 1.5
     const a0 = Math.atan2(P.x - m.x, P.z - m.z), d0 = Math.hypot(P.x - m.x, P.z - m.z), y0 = P.y, hx = H.x, hy = H.y, hz = H.z
     H.set(e.x * 0.75 + m.x * 0.25, e.y + e.tur.h * 0.5, e.z * 0.75 + m.z * 0.25)
     if (Number.isNaN(this.ondeA)) {

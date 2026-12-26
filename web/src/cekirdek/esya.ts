@@ -10,8 +10,6 @@ export interface Yalpa { t: number; yon: number; A: number; k: number; ek: EkYal
 interface Yol { x0: number; y0: number; z0: number; a0: number; x: number; z: number; a: number; t: number; s: number }
 
 const YERLESME = 0.32
-/** Yerinden oynamayan eşyaya bu kadar (sn) dayanan, sıyrılıp geçer. */
-const SIKISMA = 1.8
 export const OTURMA = 0.3
 /** Tavan kirişlerinin altı. */
 const TAVAN = 3
@@ -140,13 +138,12 @@ export function carpis(kim: { x: number; y: number; z: number; hiz: number; tema
     if (u >= m) continue
     const nx = dx / u, nz = dz / u, t = (kim.temas.get(e.id) ?? 0) + dt * 2
     kim.temas.set(e.id, t)
-    if (ustte && kim.hiz > 0.05 && t > SIKISMA) continue // itemediği eşyayla duvar arasında kalan, zorlarsa sıyrılıp geçer
     let it = 0
     if (iter && kim.hiz > 0.05 && t > (e.kucuk ? 0.18 : 0.6) && (e.y < 0.1 || (ustte && e.kucuk))) {
       const v = (e.tur.boy == 'buyuk' ? 0.45 : e.kucuk ? 1.5 : 0.75) * dt, p = { x: e.x + nx * v, y: e.y, z: e.z + nz * v }
       mobilyadanCik(p, e.tur.yar * 0.86, ustte && e.kucuk); esyaDuvari(p, e.tur.yar * 0.86)
       const bos = L.every(o => o === e || o === haric || !o.serbest || Math.abs(o.y - e.y) > 0.3 || uzaklik(o, p) >= (o.tur.yar + e.tur.yar) * 0.86 || uzaklik(o, p) >= uzaklik(o, e))
-      if (bos && uzaklik(p, e) > v * 0.5) { it = v; e.x = p.x; e.z = p.z; e.bekle = 0.3; kim.temas.set(e.id, Math.min(t, 1)) }
+      if (bos && uzaklik(p, e) > v * 0.5) { it = v; e.x = p.x; e.z = p.z; e.bekle = 0.3 }
     }
     kim.x += -nx * (m - u) + nx * it; kim.z += -nz * (m - u) + nz * it
   }

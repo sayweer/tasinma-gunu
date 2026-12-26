@@ -103,6 +103,8 @@ export function hunerYaz(h: Huner): void {
   r.innerHTML = hunerRozet(h); r.classList.remove('yeni'); void r.offsetWidth; r.classList.add('yeni')
   $('#bSes svg.im').innerHTML = dugme ? hunerIm(h) : NOTA; $('#bSes .tusAd').textContent = dugme ?? 'Ses çıkar'
 }
+/** Kedi olan oyuncunun ses düğmesi. */
+export function kediYaz(): void { if (hunerSon == 'miyav') return; hunerSon = 'miyav'; $('#bSes svg.im').innerHTML = NOTA; $('#bSes .tusAd').textContent = 'Miyavla' }
 export const ikon = (tur: string): string => `v/ikon-${tur}.webp`
 let listeSon = ''
 /** acele: müşterinin o an istediği tür ve kalan süresi; listede çerçevesi yanar, süresi altında erir. */
@@ -120,7 +122,8 @@ export function hafta(L: { ad: string; kisa: string; yildiz: number; kilit: bool
     b.innerHTML = `${g.kisa}<i>${[1, 2, 3].map(n => `<b class="${n <= g.yildiz ? 'var' : ''}"></b>`).join('')}</i>`
   })
 }
-export function civiler(n: number, top: number): void { $('#civiler').innerHTML = Array.from({ length: top }, (_, i) => `<i class="${i < n ? '' : 'bos'}"></i>`).join('') }
+/** yarim: bir yük daha götürünce sıradaki çivi geri gelir. */
+export function civiler(n: number, top: number, yarim = false): void { $('#civiler').innerHTML = Array.from({ length: top }, (_, i) => `<i class="${i < n ? '' : i == n && yarim ? 'yarim' : 'bos'}"></i>`).join('') }
 /** Düğme çevresindeki halka: u 0 boş, 1 dolu. */
 export function halka(id: string, u: number): void { $(`#${id} .d`).style.strokeDashoffset = String(240 * (1 - u)) }
 export const sureYaz = (s: number): string => { s = Math.ceil(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }

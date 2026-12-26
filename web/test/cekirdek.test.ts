@@ -318,3 +318,7 @@ test('oyuncuların olduğu elde arkadaş yakalamak bottan değerlidir; tek kişi
   const puan = (kim: (string | null)[], kacinci: number): number => { const o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: kim.map((k, i) => ({ ad: 's' + i, kim: k })), tohum: 3, hazirlik: 0, gorevsiz: true }, () => {}); o.saklananlar[kacinci]!.durum = 'yakalandi'; o.bitir('sure'); return o.sonuc!.puanNak }
   assert.deepEqual([puan(['a', null, null], 0), puan(['a', null, null], 1), puan([null, null, null], 1)], [KURAL.yakalaOyuncu, KURAL.yakalaBot, KURAL.yakala])
 })
+test('iki buzdolabının arasına sıkışan nakliyeci zorlayınca sıyrılır', () => {
+  const { o, ilerle } = kur(5), n = o.nak, [a, b, ...q] = o.L.filter(e => e.kacak < 0); o.kediler.length = 0; for (const e of [...q, o.saklananlar[0]!.esya]) { e.x = -3; e.z = 2.4; e.y = 0 }
+  a!.donus('buzdolabi'); b!.donus('buzdolabi'); a!.x = 3.5; a!.z = 2.6; b!.x = 3.5; b!.z = 1.2; a!.y = b!.y = 0; ilerle(0.5); n.yerlestir(3.7, 1.9, Math.PI); ilerle(4, () => { n.gir.x = 0; n.gir.z = -1 }); assert.ok(n.z < 0.9, n.z.toFixed(2))
+})

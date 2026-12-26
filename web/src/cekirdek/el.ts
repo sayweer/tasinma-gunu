@@ -39,6 +39,8 @@ export interface Saklanan {
   gorev: number
   gorevOldu: boolean
   gorevCep: number
+  /** Sayılan görevde şimdiye dek yapılan (ekranda 9/14 gibi). */
+  gorevIl: number
   /** Müşterinin acele istediği eşyayken kamyona bindiği seferler. */
   aceleCep: number
   /** Görev sayaçları: biriken süre, görev verildiğindeki bakılma süresi, dolaşılan hünerler, kaldırıldığı yer. */
@@ -148,6 +150,10 @@ export class El {
   /** Gerçeklerin sıradaki sesine kalan süre; ilki her elde başka andadır, yoksa erken ses canlıyı ele verirdi. */
   private gercekSes: number
   private retT = 0
+  /** Nakliyecinin yürümeye çalışıp ilerleyemediği süre; dolunca kısa bir an eşyaların arasından sıyrılır. */
+  private takilT = 0
+  private siyrilT = 0
+  private takilYer = { x: 0, z: 0 }
   /** Cesaret gösterene gerçek eşyalardan gelen karşılıklar. */
   private yanit: { t: number; e: Esya }[] = []
   /** Zar çıldırdığında sıradaki toplu dönüşmeye kalan süre. */
@@ -175,7 +181,7 @@ export class El {
       this.L.push(e)
     })
     k.saklananlar.forEach((s, i) => this.saklananlar.push({
-      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, donus: 0, zarCep: 0, karar: 0, sefer: 0, geriT: -1, gorev: k.gorevsiz ? -1 : gorevSec([...new Set(listeTur)].map(t => TUR[t]!), this.r3), gorevOldu: false, gorevCep: 0, aceleCep: 0, sayac: 0, bakBas: 0, hunerler: new Set(), kalk: { x: 0, y: 0, z: 0 }, sesT: KURAL.hazirlik + 8 + this.r() * 12,
+      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, donus: 0, zarCep: 0, karar: 0, sefer: 0, geriT: -1, gorev: k.gorevsiz ? -1 : gorevSec([...new Set(listeTur)].map(t => TUR[t]!), this.r3), gorevOldu: false, gorevCep: 0, gorevIl: 0, aceleCep: 0, sayac: 0, bakBas: 0, hunerler: new Set(), kalk: { x: 0, y: 0, z: 0 }, sesT: KURAL.hazirlik + 8 + this.r() * 12,
       cesaret: false, tepki: 'yok', erken: 0, yakinT: 0, metre: 0, bakildi: 0, kacinci: 0, tepkiPay: 0, uzak: null, bot: null,
     }))
     for (let i = k.gun == 'kedi' ? 5 : 1; i > 0; i--) this.kediler.push(this.yeniKedi())
@@ -202,7 +208,7 @@ export class El {
   private aday(menzil: (e: Esya) => number, genislik: number, agirlik: number): Esya | null {
     const n = this.nak; let b: Esya | null = null, s = Infinity
     for (const e of this.L) {
-      if (!e.serbest || e.kirik || e.donuk) continue
+      if (!e.serbest || e.kirik || e.donuk || e.kurum > 0) continue // buharın içindeki seçilemez
       const u = uzaklik(n, e) - e.tur.yar, f = Math.abs(aci(n.yon, Math.atan2(e.x - n.x, e.z - n.z)))
       if (u > menzil(e) || f > genislik + (u < 0.3 ? 0.6 : 0)) continue
       const p = u * agirlik + f
@@ -440,10 +446,14 @@ export class El {
     n.guncelle(dt, this.evre == 'tasi')
     if (!n.mesgul || !n.tut) {
       const x0 = n.x, z0 = n.z
-      if (n.z < 3.3) this.itisle(() => carpis(n, 0.27, 1.5, this.L, dt, n.yuk, true))
+      this.siyrilT = Math.max(0, this.siyrilT - dt)
+      if (n.z < 3.3 && !this.siyrilT) this.itisle(() => carpis(n, 0.27, 1.5, this.L, dt, n.yuk, true))
       const p = { x: n.x, y: 0, z: n.z }; mobilyadanCik(p, 0.26, false); duvardanCik(p, 0.27, true)
       const u = Math.hypot(p.x - x0, p.z - z0), k = Math.min(1, (CEKILME * dt) / (u || 1)) // yeni bıraktığı eşyadan sıçrayarak değil, yürüyerek çekilir
       n.x = x0 + (p.x - x0) * k; n.z = z0 + (p.z - z0) * k
+      // Eşyayla duvar arasında kalıp yürüyemeyen, zorlarsa sıyrılıp geçer.
+      if (n.hiz < 0.5 || uzaklik(n, this.takilYer) > 0.2) { this.takilT = 0; this.takilYer = { x: n.x, z: n.z } } else this.takilT += dt
+      if (this.takilT > SIKISMA) { this.takilT = 0; this.siyrilT = 0.8 }
     }
     this.retT = Math.max(0, this.retT - dt)
     if (n.yuk && n.z > 6.45 && !n.mesgul && this.evre == 'tasi') {
@@ -466,7 +476,7 @@ export class El {
       if (this.evre == 'tasi') {
         s.sesT -= dt; if (s.sesT <= 0) this.sesCikar(s, true)
         if (gorur(this.nak, e, this.L)) s.bakildi += dt
-        if (s.gorev >= 0 && !s.gorevOldu && GOREVLER[s.gorev]!.an?.(this, s, dt)) this.gorevTamam(s)
+        const g = GOREVLER[s.gorev]; if (g && !s.gorevOldu) { if (g.an?.(this, s, dt)) this.gorevTamam(s); s.gorevIl = g.ilerle ? Math.min(g.hedef!, Math.floor(g.ilerle(s))) : 0 }
       }
     } else if (s.bot) s.bot.adim(dt)
     // sallanıp karşılık vermeyen fazladan yalpalar
@@ -478,11 +488,11 @@ export class El {
   /** Yer çekimi ve komşuların içinden sıyrılma: gerçek de canlı da aynı yoldan geçer. */
   otur(e: Esya, dt: number): void {
     if (e.oturma > 0) {
-      e.oturma -= dt; this.esyayaCarp(e, dt, false, false)
+      e.oturma -= dt; this.esyayaCarp(e, dt, false, false); this.dus(e, dt)
       if (e.oturma <= 0) for (const q of this.L) if (q !== e && q.serbest && q.oturma <= 0 && e.oturSay < 6 && Math.abs(q.y - e.y) < 0.1 && uzaklik(q, e) < (q.tur.yar + e.tur.yar) * 0.6) { q.oturma = OTURMA; q.oturSay = e.oturSay + 1 } // duvarla sıkıştıysa komşusu yer açar
-    }
-    const v = e.fizik(dt, this.L); if (v > 1.4) this.ol({ t: 'dustu', e, hiz: v })
+    } else this.dus(e, dt)
   }
+  private dus(e: Esya, dt: number): void { const v = e.fizik(dt, this.L); if (v > 1.4) this.ol({ t: 'dustu', e, hiz: v }) }
   /** fn sırasında başka cihazda yaşayan bir eşya yerinden oynadıysa itişi o cihaza da bildirir. */
   private itisle(fn: () => void): void {
     const uzaktaki = this.itildi ? this.saklananlar.filter(s => s.uzak && s.durum == 'serbest').map(s => ({ s, x: s.esya.x, z: s.esya.z })) : []
@@ -530,6 +540,8 @@ export class El {
 }
 /** Nakliyecinin çarptığı şeyden en çok uzaklaşma hızı (m/sn); yürüme hızından büyük olmalı ki içine giremesin. */
 const CEKILME = 3.4
+/** Bu kadar (sn) yürüyüp ilerleyemeyen nakliyeci sıkışmıştır. */
+const SIKISMA = 1.6
 const TEMAS = new WeakMap<Esya, Map<number, number>>()
 function kaydirici(e: Esya) {
   let t = TEMAS.get(e)

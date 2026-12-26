@@ -129,6 +129,9 @@ export class EsyaGorunum {
   /** Zıplama itkisi gibi dışarıdan verilen esneme. */
   esnet(v: number): void { this.esH += v }
 
+  /** Doluysa eşya bu yerde ve duruşta çizilir. */
+  donuk: { x: number; y: number; z: number; yon: number } | null = null
+  don(dur: boolean): void { if (!dur) this.donuk = null; else this.donuk ??= { x: this.e.x, y: this.e.y, z: this.e.z, yon: this.yon } }
   /** goster: canlılık belirtileri bu bakışta görünsün mü (0..1). hedef: gözlerin baktığı dünya noktası. */
   ciz(dt: number, hedef: T.Vector3 | null, goster = 0): void {
     const e = this.e
@@ -150,8 +153,8 @@ export class EsyaGorunum {
     const f = e.faz, kalk = 0.135 * boyut * this.ayakA, sal = Math.sin(f) * 0.075 * this.ayakA * (e.tur.h > 1.2 ? 0.55 : 1)
     if (e.kirik) this.kirikT += dt
     const kr = e.kirik ? yum(0, 0.25, this.kirikT) * (e.kucuk ? 1.4 : 1) : 0, o = this.el
-    this.yon = e.serbest ? this.yon + aci(this.yon, e.yon) * sonum(30, dt) : e.yon
-    this.kok.position.set(o ? o.x : e.x, (o ? o.y : e.y) + kalk + Math.abs(Math.cos(f)) * 0.035 * boyut * this.ayakA - kr * 0.02, o ? o.z : e.z)
+    const y = this.donuk ?? e; this.yon = e.serbest ? this.yon + aci(this.yon, y.yon) * sonum(30, dt) : e.yon
+    this.kok.position.set(o ? o.x : y.x, (o ? o.y : y.y) + kalk + Math.abs(Math.cos(f)) * 0.035 * boyut * this.ayakA - kr * 0.02, o ? o.z : y.z)
     this.yalpaRz += ((o ? o.rz : sal) - this.yalpaRz) * (o ? 1 : sonum(30, dt))
     this.kok.rotation.set((o ? o.rx : 0) + kr * 0.1, o ? o.ry : this.yon, this.yalpaRz + kr * 0.17, 'YXZ')
     this.govde.scale.set(sx, sy, sx)
