@@ -115,6 +115,11 @@ export class Nakliyeci {
     this.x += Math.sin(this.yon) * this.hiz * dt; this.z += Math.cos(this.yon) * this.hiz * dt
     this.y += (yukseklik(this.z) - this.y) * sonum(20, dt)
   }
+  /** El bitti: başladığı işi bitirir, yürüyorsa durur. */
+  dur(dt: number): void {
+    if (!this.is) { this.hiz -= this.hiz * sonum(9, dt); this.donHiz -= this.donHiz * sonum(14, dt) }
+    this.guncelle(dt, false)
+  }
   /** Çarpışmalar bittikten sonra kucaktaki eşya bedene bağlanır. */
   yukuTasi(): void {
     const e = this.yuk

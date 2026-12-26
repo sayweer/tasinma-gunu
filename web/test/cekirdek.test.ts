@@ -156,3 +156,7 @@ test('geri sızıp evde kalan yeni zarlarını alamaz; nakliyecinin temiz listes
 test('karar süresi dolan, başkası oynarken de geri sızamaz', () => {
   const { o, s, ilerle } = kur(8, 2); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.karar = KURAL.karar; ilerle(KURAL.karar - 1); assert.ok(o.geriOlur(s)); ilerle(1.5); assert.ok(!o.geriOlur(s)); assert.equal(o.evre, 'tasi')
 })
+
+test('el bitince yürüyen nakliyeci durur, duvardan geçip gitmez', () => {
+  const { o, ilerle } = kur(8, 1); o.nak.yerlestir(0.9, 0.5, Math.PI); ilerle(0.6, () => { o.nak.gir.z = -1 }); assert.ok(o.nak.hiz > 1); o.bitir('sure'); const z = o.nak.z; ilerle(4); assert.ok(z - o.nak.z < 0.5, `${(z - o.nak.z).toFixed(2)} m`)
+})

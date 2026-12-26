@@ -335,12 +335,13 @@ export class El {
       const o = this.sure; this.sure = Math.max(0, this.sure - dt)
       if (this.sure < 10 && Math.ceil(o) != Math.ceil(this.sure)) this.ol({ t: 'tik', kalan: Math.ceil(this.sure) })
       if (this.sure <= 0) this.bitir('sure')
-      this.nakBot?.adim(dt)
+      if (this.tekOyuncu >= 0 && this.saklananlar[this.tekOyuncu]!.durum == 'yakalandi') n.gir.x = n.gir.z = 0 // av bitti: yakaladığı yerde kalır
+      else this.nakBot?.adim(dt)
       if (this.k.gun == 'zar') this.dalga(dt)
     }
     if (this.evre != 'tasi') { n.gir.x = n.gir.z = 0 }
     for (const s of this.saklananlar) this.saklananAdim(s, dt)
-    if (this.evre != 'bitti') { this.nakAdim(dt); this.gercekSesler(dt) } else n.guncelle(dt, false)
+    if (this.evre != 'bitti') { this.nakAdim(dt); this.gercekSesler(dt) } else n.dur(dt)
     for (const e of this.L) {
       e.adim(dt)
       if (e.bekle > 0) e.bekle -= dt
