@@ -18,6 +18,7 @@ const etiketDoku = (t: string, z: string): T.Texture => tuval(384, 96, x => { x.
 
 const CIVI = new T.MeshStandardMaterial({ color: '#8f979c', metalness: 1, roughness: 0.35 }), CIVI_G = new T.CylinderGeometry(0.008, 0.008, 0.16, 8), CIVI_B = new T.CylinderGeometry(0.028, 0.028, 0.012, 14)
 
+const IS = [new T.Color('#2b2523'), new T.Color('#57504b')]
 export class Efekt {
   private i = 0
   private p: Zerre[] = Array.from({ length: N }, () => ({ o: 0, s: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, b: 0, c: TOZ, yc: 0, al: 1, zem: 0 }))
@@ -58,6 +59,8 @@ export class Efekt {
   }
   private at(x: number, y: number, z: number, vx: number, vy: number, vz: number, s: number, b: number, c: T.Color, yc = 0, al = 1, zem = yukseklik(z)): void { Object.assign(this.p[(this.i = (this.i + 1) % N)]!, { o: s, s, x, y, z, vx, vy, vz, b, c, yc, al, zem }) }
   toz(e: { x: number; y: number; z: number }, yr: number, n: number): void { for (let i = 0; i < n; i++) { const a = r(0, 6.3); this.at(e.x + Math.cos(a) * yr, e.y + 0.04, e.z + Math.sin(a) * yr, Math.cos(a) * r(0.2, 0.6), r(0.1, 0.35), Math.sin(a) * r(0.2, 0.6), r(0.35, 0.7), r(0.05, 0.11), TOZ, -0.3, 0.5, e.y) } }
+  /** Bacadan düşen kurum bulutu. */
+  is(e: Esya): void { for (let i = 0; i < 34; i++) { const a = r(0, 6.3), h = r(0.3, 1.5); this.at(e.x + Math.cos(a) * 0.12, r(0.1, 1.5), e.z + Math.sin(a) * 0.12, Math.cos(a) * h, r(0.1, 0.9), Math.sin(a) * h, r(0.6, 1.2), r(0.1, 0.26), IS[i % 2]!, -0.3, 0.85) } }
   puf(e: Esya): void { const h = Math.min(1.5, e.tur.h); for (let i = 0; i < 30; i++) { const a = r(0, 6.3); this.at(e.x + Math.cos(a) * r(0.05, 0.3), e.y + r(0.05, h), e.z + Math.sin(a) * r(0.05, 0.3), Math.cos(a) * r(0.4, 1.3), r(0.1, 0.8), Math.sin(a) * r(0.4, 1.3), r(0.35, 0.7), r(0.1, 0.24), PUF, 0, 0.85, e.y) } }
   kirik(e: Esya): void { for (let i = 0; i < 26; i++) { const a = r(0, 6.3); this.at(e.x, e.y + r(0.1, 0.6), e.z, Math.cos(a) * r(0.5, 2.2), r(1, 3), Math.sin(a) * r(0.5, 2.2), r(0.5, 1), r(0.025, 0.06), KIY[i % 3]!, -7, 1, e.y) } this.toz(e, e.tur.yar, 10) }
   konfeti(x: number, y: number, z: number, n = 60): void { for (let i = 0; i < n; i++) { const a = r(0, 6.3); this.at(x, y, z, Math.cos(a) * r(0.4, 2), r(1.4, 3.8), Math.sin(a) * r(0.4, 2), r(1.2, 2.4), r(0.035, 0.065), KON[i % 5]!, -3.6) } }

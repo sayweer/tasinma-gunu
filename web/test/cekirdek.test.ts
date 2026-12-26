@@ -1,7 +1,7 @@
 // node --test test/ : kuralların kendisi, tarayıcısız.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { El, KURAL, type GunHali, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
+import { El, KURAL, puanla, type GunHali, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
 import { Esya } from '../src/cekirdek/esya.ts'
 import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
@@ -61,7 +61,7 @@ test('yakalanan saklanan bir daha kaldırılamaz ve hedef olmaz', () => {
   const { o, s, ilerle } = kur(13, 2); karsi(o, s.esya, 0.5); o.civile(s.esya); ilerle(1.2); assert.equal(s.durum, 'yakalandi'); assert.notEqual(o.yakin(), s.esya); assert.notEqual(o.nisanli(), s.esya); o.kaldir(s.esya); ilerle(1); assert.equal(o.nak.yuk, null)
 })
 test('kaçak yüklenince liste ilerler ama puan saklanana yazılır', () => {
-  const { o, s, ilerle } = kur(21); karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.2); o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(5, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 })
+  const { o, s, ilerle } = kur(21); karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.2); o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(5, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); ilerle(KURAL.karar)
   assert.equal(o.yuklu, 1); assert.equal(o.evre, 'bitti', 'evde saklanan kalmadı'); assert.deepEqual([o.sonuc!.kacak, o.sonuc!.gercek, o.sonuc!.puan[0]], [1, 0, 5])
 })
 test('küçük eşya masaya çıkar, büyük eşya çıkamaz', () => {
@@ -123,7 +123,7 @@ test('gece nakliyeci yanındakini görmez, önündekini görür', () => {
 test('her zar, kaçarsa +1; üçten fazlası sayılmaz; evde kalan alamaz', () => {
   const { o, s } = kur(4, 2)
   for (let i = 0; i < 4; i++) { s.zarT = 0; o.zar(s) }
-  assert.equal(s.donus, 4); o.saklananlar[1]!.donus = 2; s.durum = 'kamyonda'; o.bitir('sure'); assert.deepEqual(o.sonuc!.puan, [5 + KURAL.donusPuan, 0])
+  assert.equal(s.donus, 4); o.saklananlar[1]!.donus = 2; s.durum = 'kamyonda'; s.sefer = 1; o.bitir('sure'); assert.deepEqual(o.sonuc!.puan, [5 + KURAL.donusPuan, 0])
 })
 test('kamyondan zar listede olmayan gerçek bir eşyayı dönüştürür', () => {
   const { o, s, olay } = kur(4, 2), once = o.L.map(e => e.tur.kod), k = o.kalanTurler(); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.zarT = 0; o.zar(s); o.zar(s)
@@ -132,4 +132,16 @@ test('kamyondan zar listede olmayan gerçek bir eşyayı dönüştürür', () =>
 test('cesaret gösterene iki gerçek eşya cevap verir', () => {
   const { o, s, olay, ilerle } = kur(6); karsi(o, s.esya, 1.5); s.sesT = 10; olay.length = 0; o.sesCikar(s); assert.ok(s.cesaret); ilerle(1.2)
   assert.ok(olay.filter(o => o.t == 'ses' && o.e.kacak < 0).length >= 2)
+})
+
+test('kamyondan geri sızan yeni eşya olur; ikinci sefer daha çok puan, yakalanan hepsini yakar', () => {
+  const { o, s, ilerle } = kur(8, 2)
+  const tasit = (): void => { for (const l of o.liste) if (l.tur == s.esya.tur.kod) l.tamam = false; karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.2); o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(2.5, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); o.nak.gir.z = 0 }
+  tasit(); assert.equal(s.durum, 'kamyonda'); assert.equal(s.sefer, 1); assert.ok(o.geriOlur(s))
+  const eski = s.esya.id; o.geriSiz(s); assert.equal(s.durum, 'serbest'); assert.equal(s.esya.id, eski); assert.ok(o.kalanTurler().includes(s.esya.tur.kod)); ilerle(1.5); assert.ok(s.esya.z < 3 && s.esya.y < 0.6, 'odada, yerde')
+  tasit(); assert.equal(s.sefer, 2); assert.equal(puanla(s).reduce((a, q) => a + q.p, 0), KURAL.kamyonPuan + KURAL.seferPuan)
+  o.geriSiz(s); ilerle(1); karsi(o, s.esya, 1.2); o.civile(s.esya); ilerle(1.2); assert.equal(s.durum, 'yakalandi'); assert.deepEqual(puanla(s), [])
+})
+test('tek kişilikte kamyondaki oyuncu kapağı kapatabilir ya da süresi dolar', () => {
+  for (const kapat of [true, false]) { const { o, s, ilerle } = kur(8, 1); o.tekOyuncu = 0; s.durum = 'kamyonda'; s.esya.kamyonda = true; s.sefer = 1; ilerle(3); assert.equal(o.evre, 'tasi'); assert.ok(o.kararKalan > 3 && o.kararKalan < 5); if (kapat) o.kal(); else ilerle(KURAL.karar - 2.5); assert.equal(o.evre, 'bitti'); assert.equal(o.sonuc!.neden, 'oyuncu') }
 })

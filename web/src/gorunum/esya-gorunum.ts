@@ -163,7 +163,7 @@ export class EsyaGorunum {
       const y = e.serbest || e.kamyonda ? (e.yerde ? e.y : zemin(e.x, e.z, e.y, e.kucuk)) : 0, h = this.kok.position.y - y - kalk, b = this.golge.userData.yer ??= this.golge.position.clone()
       const cs = Math.cos(this.kok.rotation.y), sn = Math.sin(this.kok.rotation.y)
       this.golge.position.set(this.kok.position.x + b.x * cs + b.z * sn, y + 0.005, this.kok.position.z - b.x * sn + b.z * cs); this.golge.rotation.set(-Math.PI / 2, 0, this.kok.rotation.y)
-      ;(this.golge.material as T.MeshBasicMaterial).opacity = 0.78 * Math.max(0, 1 - Math.max(0, h) * 2.6) * (1 - 0.35 * this.ayakA); this.golge.visible = (this.golge.material as T.MeshBasicMaterial).opacity > 0.02
+      ;(this.golge.material as T.MeshBasicMaterial).opacity = 0.78 * Math.max(0, 1 - Math.max(0, h) * 2.6) * (1 - 0.35 * this.ayakA) * this.solan.solma; this.golge.visible = (this.golge.material as T.MeshBasicMaterial).opacity > 0.02
     }
   }
 }

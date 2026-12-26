@@ -76,6 +76,8 @@ export class BotNakliyeci {
   pufladi(e: Esya): void {
     if (gorur(this.o.nak, e, this.o.L)) { this.artir(e, 1.6); this.avla(e) } else if (this.o.nak.z < 3.8 && uzaklik(this.o.nak, e) < 5) this.artir(e, 0.25)
   }
+  /** Bacadan geri gelen, ona göre yeni bir eşyadır. */
+  unut(e: Esya): void { this.sup.delete(e.id); this.gorme.delete(e.id); this.yer.delete(e.id) }
   yuklendi(): void { this.hal = 'don'; this.t = 0 }
   private avla(e: Esya): void {
     if (this.o.civi < 1 || this.hal == 'avla' || e.donuk) return

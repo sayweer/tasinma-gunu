@@ -96,6 +96,8 @@ export class Kamera {
   }
   /** Sonuç yazısı alttayken sahne yukarı kayar. */
   sonucta = false
+  /** Kapanışta kamyondaki en uzun kaçağın boyu. */
+  kacakBoy = 0
   adim(dt: number, el: El | null, ben: Saklanan | null, son: number): void {
     const o = innerWidth / innerHeight, dik = o < 1, n = el?.nak ?? null
     this.t += dt
@@ -129,7 +131,9 @@ export class Kamera {
       }
       case 'kapanis': {
         const u = yum(0.2, 2.6, son); P.set(0.55 - 0.35 * u, 2.25, 3.75 + 0.6 * u); // sonuç yazısı dik ekranda altta, yatık ekranda soldadır: sahne boş kalan yana kayar
-        H.set(this.sonucta && !dik ? 1.15 : -0.12, this.sonucta ? (dik ? -0.5 : 1.25) : 1.55, 7.7); f = dik ? 80 : this.sonucta ? 60 : 52; hp = son < 0.05 ? 999 : 4; hh = 4
+        const uzun = kelepce((this.kacakBoy - 1.1) / 0.8, 0, 1) // portmanto, buzdolabı gibi uzunların başı kesilmesin
+        P.z -= (dik ? 1.1 : 0.55) * uzun
+        H.set(this.sonucta && !dik ? 1.15 : -0.12, (this.sonucta ? (dik ? -0.5 : 1.25) : 1.55) + (dik ? 0.62 : 0.16) * uzun, 7.7); f = dik ? 80 : this.sonucta ? 60 : 52; hp = son < 0.05 ? 999 : 4; hh = 4
         break
       }
       case 'izle':
