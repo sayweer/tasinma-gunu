@@ -148,7 +148,8 @@ export class Hakem {
       const bagli = this.bag.bagli(s.kim)
       if (!bagli && k.uzak) { this.kediP.delete(i); k.bosta() } else if (bagli && !k.uzak) this.kediBagla(i)
     })
-    this.son.clear(); if (this.el.sonuc) this.bag.yolla({ t: 'olay', o: { t: 'son', sonuc: this.el.sonuc } }); else this.gonder(true)
+    this.son.clear(); this.gonder(true) // önce hâl: kopukken biten eli kaçıran, kamyonda olduğunu bilsin
+    if (this.el.sonuc) this.bag.yolla({ t: 'olay', o: { t: 'son', sonuc: this.el.sonuc } })
   }
 }
 /** Uzaktan gelen yeri yumuşatarak uygular. p: x,y,z,yon,hiz,yuruyor,yerde */

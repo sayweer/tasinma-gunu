@@ -27,12 +27,12 @@ const koridor = (p: T.Vector3, z: number): void => {
 
 /** İçeri yeni giren nakliyecinin kamerası kapı açıklığından bakar: duvara yapışıp kaskın tepesine çıkmaz. Kapı ekseninden uzaklaştıkça içeri süzülür. */
 const kapidan = (p: T.Vector3, m: { x: number; y: number; z: number }, uzak: number): boolean => {
-  if (p.z < 2.6) return false
+  if (p.z < 2.6 || p.z - m.z < 0.8) return false // yana bakarken kapı ekseni yoktur
   const x = m.x + (p.x - m.x) * Math.min(1, Math.max(0.01, 3.2 - m.z) / (p.z - m.z)), u = Math.abs(x - KAPI_X)
   if (u > 0.5) return false
   const k = 1 - yum(0.24, 0.5, u), yatik = (p.y - m.y - 1.12) / (p.z - m.z), z = Math.min(p.z, Math.max(3.4, m.z + uzak))
   p.z = 2.6 + (z - 2.6) * k; p.x = x + (p.x - x) * k * 0.6
-  p.y = Math.min(m.y + 1.12 + yatik * (p.z - m.z) + 0.25, 1.12 + 0.85 * (p.z - m.z) / Math.max(0.3, 3.2 - m.z)) // üst pervazın altından görür
+  p.y = Math.min(m.y + 1.12 + yatik * Math.max(0, p.z - m.z) + 0.25, 1.12 + 0.85 * Math.max(0.4, p.z - m.z) / Math.max(0.3, 3.2 - m.z)) // üst pervazın altından görür
   koridor(p, m.z); return true
 }
 

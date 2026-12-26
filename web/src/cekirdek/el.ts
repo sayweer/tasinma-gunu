@@ -290,7 +290,7 @@ export class El {
     const k = this.kalanTurler()
     if (this.acele) { this.acele.t -= dt; if (this.acele.t <= 0 || !k.includes(this.acele.tur)) this.aceleBitti('bitti'); return }
     if ((this.aceleT -= dt) > 0 || this.sure < KURAL.acele + 5) return
-    const eldeki = k.filter(t => this.L.some(e => e.serbest && !e.kirik && e.tur.kod == t))
+    const eldeki = k.filter(t => this.L.some(e => e.serbest && !e.kirik && !e.donuk && e.tur.kod == t))
     if (eldeki.length) { this.acele = { tur: sec(eldeki, this.r3), t: KURAL.acele }; this.ol({ t: 'acele', tur: this.acele.tur, nasil: 'istek' }) }
   }
   private aceleBitti(nasil: 'oldu' | 'bitti', e?: Esya): void { const tur = this.acele!.tur; this.acele = null; this.aceleT = KURAL.aceleAra; this.ol({ t: 'acele', tur, nasil, ...(e ? { e } : {}) }) }

@@ -12,7 +12,7 @@ await t.de(`__o.el.adim=()=>{}`); await uyu(1500)
 const dB = x => (20 * Math.log10(x + 1e-6)).toFixed(1).padStart(7)
 const olc = async (ad, ifade, ms = 430) => {
   await t.de(ifade); await uyu(ms)
-  const [tepe, guc] = await t.de(`(()=>{ const a=new Float32Array(32768); __olcer.getFloatTimeDomainData(a); let p=0,s=0,en=0; a.forEach((v,i)=>{ p=Math.max(p,Math.abs(v)); s+=v*v; if(i%480==479){ en=Math.max(en,s/480); s=0 } }); return [p,Math.sqrt(en)] })()`)
+  const [tepe, guc] = await t.de(`(()=>{ const a=new Float32Array(32768), w=Math.round(__olcer.context.sampleRate/100); __olcer.getFloatTimeDomainData(a); let p=0,s=0,en=0; a.forEach((v,i)=>{ p=Math.max(p,Math.abs(v)); s+=v*v; if(i%w==w-1){ en=Math.max(en,s/w); s=0 } }); return [p,Math.sqrt(en)] })()`)
   console.log(ad.padEnd(18), 'tepe', dB(tepe), ' güç', dB(guc)); await uyu(700)
 }
 await olc('müzik (elde)', '0'); await t.de('__kaz[1].disconnect()'); await uyu(700)
