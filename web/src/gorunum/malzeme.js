@@ -9,15 +9,15 @@ vec3 CustomToneMapping( vec3 color ) {
   color=pow(max(color,0.),vec3(1.28)); float l=dot(color,vec3(.2126,.7152,.0722)); color=l+1.22*(color-l);
   color=O*color; color=pow(max(vec3(0.),color),vec3(2.2)); color=LINEAR_REC2020_TO_LINEAR_SRGB*color; return clamp(color,0.,1.); }`)
 // Karanlık: bütün hazır malzemeler rengini en sonda bu çarpanla karartır; ek ışık ve ek geçiş yoktur, ışık haritalı ev de lambaya karşılık verir.
-// gece: [karanlık 0..1, lamba yeri xyz, lamba yönü xyz, köz titremesi, günün saatinin rengi rgb, gündüz köz ışığı]. Dizi olduğu için bütün malzemeler aynı belleği okur.
-export const gece=new Float32Array(12); gece.fill(1,8,11)
-const GECE=`uniform float gece[12]; varying vec3 vGe;
+// gece: [karanlık 0..1, lamba yeri xyz, lamba yönü xyz, köz titremesi, günün saatinin rengi rgb, gündüz köz ışığı, oyuncunun kendi yeri xyz ve ışığı (yalnız kendi ekranında)]. Dizi olduğu için bütün malzemeler aynı belleği okur.
+export const gece=new Float32Array(16); gece.fill(1,8,11)
+const GECE=`uniform float gece[16]; varying vec3 vGe;
 vec3 geceIsik(vec3 n){ vec3 ton=vec3(gece[8],gece[9],gece[10]);
   if(gece[0]<.001){ if(gece[11]>.001){ vec3 q=cameraPosition-(vec4(vGe,0.)*viewMatrix).xyz-vec3(.35,.45,-2.75); ton+=vec3(1.,.50,.20)*gece[11]/(1.+1.1*dot(q,q)); } return ton; }
   vec3 p=cameraPosition-(vec4(vGe,0.)*viewMatrix).xyz, L=vec3(gece[1],gece[2],gece[3])-p; float d=length(L); L/=d;
   float c=dot(-L,vec3(gece[4],gece[5],gece[6])), k=smoothstep(.80,.93,c)*1.0+smoothstep(.62,.86,c)*.16, y=.30+.70*max(0.,dot(n,L));
   vec3 F=vec3(.35,.45,-2.75)-p; float f=dot(F,F);
-  vec3 i=vec3(.082,.108,.19)+vec3(.05,.085,.17)*(1.-smoothstep(-4.,3.5,p.x))+vec3(1.15,.98,.70)*k*y*2.1/(1.+.055*d*d)+vec3(1.,.40,.11)*gece[7]*2.4/(1.+1.9*f)+vec3(.66,.52,.35)*smoothstep(1.25,.1,d); // son terim: lambanın dibi, taşıyanın yüzü ve kucağındaki seçilsin
+  vec3 i=vec3(.082,.108,.19)+vec3(.05,.085,.17)*(1.-smoothstep(-4.,3.5,p.x))+vec3(1.15,.98,.70)*k*y*2.1/(1.+.055*d*d)+vec3(1.,.40,.11)*gece[7]*2.4/(1.+1.9*f)+vec3(.66,.52,.35)*smoothstep(1.25,.1,d)+vec3(.62,.54,.42)*gece[15]*smoothstep(1.15,.2,distance(p,vec3(gece[12],gece[13],gece[14]))); // son terim: lambanın dibi, taşıyanın yüzü ve kucağındaki seçilsin
   #ifdef PARLAK
   i=max(i,vec3(PARLAK));
   #endif

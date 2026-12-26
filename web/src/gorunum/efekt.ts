@@ -4,6 +4,7 @@ import { yukseklik } from '../cekirdek/oda.ts'
 import type { Esya } from '../cekirdek/esya.ts'
 import type { Nakliyeci } from '../cekirdek/nakliyeci.ts'
 import { S, yan } from './dunya.js'
+import { gece } from './malzeme.js'
 
 const N = 420, C = (h: string): T.Color => new T.Color(h), r = (a: number, b: number): number => a + Math.random() * (b - a)
 const TOZ = C('#d9bf97'), PUF = C('#fff1d6'), KIY = [C('#8a4e29'), C('#c48a55'), C('#5b2f18')], KON = [C('#f3b822'), C('#ffdf7a'), C('#e0492b'), C('#2fa39b'), C('#fff3dc')]
@@ -49,7 +50,7 @@ export class Efekt {
     this.m.frustumCulled = false; this.m.renderOrder = 12
     const sari = new T.MeshBasicMaterial({ color: C('#ffcf4a').multiplyScalar(1.7), transparent: true, opacity: 0.95, depthWrite: false })
     this.hal = new T.Mesh(new T.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), sari); this.hal.renderOrder = 3
-    this.ben = new T.Mesh(new T.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false })); this.ben.renderOrder = 3; this.ben.visible = false; S.add(this.ben); yan.gizle.push(this.ben)
+    this.ben = new T.Mesh(new T.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), Object.assign(new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }), { defines: { PARLAK: '1.' } })); this.ben.renderOrder = 3; this.ben.visible = false; S.add(this.ben); yan.gizle.push(this.ben)
     const o = new T.Shape(); o.moveTo(0, 0.34); o.lineTo(0.24, 0.02); o.lineTo(0.09, 0.02); o.lineTo(0.09, -0.3); o.lineTo(-0.09, -0.3); o.lineTo(-0.09, 0.02); o.lineTo(-0.24, 0.02)
     this.ok = new T.Mesh(new T.ShapeGeometry(o).rotateX(-Math.PI / 2), sari); this.ok.renderOrder = 3
     this.iz = new T.Mesh(new T.CylinderGeometry(0.012, 0.004, 1, 6).rotateX(Math.PI / 2).translate(0, 0, 0.5), new T.MeshBasicMaterial({ color: C('#ffe9b0').multiplyScalar(3), transparent: true }))
@@ -96,7 +97,7 @@ export class Efekt {
       const u = Math.max(0, p.o / p.s); P.setXYZ(i, p.x, p.y, p.z); R.setXYZ(i, p.c.r, p.c.g, p.c.b); B.setXY(i, p.b * (p.yc ? 1 : 1.5 - 0.5 * u), Math.min(1, u * 2) * p.al)
     })
     P.needsUpdate = R.needsUpdate = B.needsUpdate = true
-    const b = this.benim; this.ben.visible = !!b
+    const b = this.benim; this.ben.visible = !!b; gece[15] = b ? 1 : 0; if (b) { gece[12] = b.x; gece[13] = b.y + b.tur.h * 0.5; gece[14] = b.z } // karanlıkta kendini seçsin
     if (b) { const s = b.tur.yar * 1.12 + 0.045, m = this.ben.material as T.MeshBasicMaterial; this.ben.position.set(b.x, b.y + 0.02, b.z); this.ben.scale.set(s, 1, s); m.color.set(this.benimBakiliyor ? '#e2452c' : '#f8c533'); m.opacity = this.benimBakiliyor ? 0.62 + 0.2 * Math.sin(this.t * 9) : 0.5 }
     const h = this.halka; this.hal.visible = !!h
     if (h) { const s = h.tur.yar * 1.16 + 0.03 + 0.03 * Math.sin(this.t * 5); this.hal.position.set(h.x, h.y + 0.022, h.z); this.hal.scale.set(s, 1, s) }

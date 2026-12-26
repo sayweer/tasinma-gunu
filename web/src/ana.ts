@@ -546,7 +546,7 @@ const civiCiz = (n = el!.civi): void => civiler(n, KURAL.civi, el!.yuklenen % 2 
 /** Ekranın ortasından hedefin yönünü gösteren işaret. */
 function yonIm(id: string, gor: boolean, m: { x: number; z: number }, h: { x: number; z: number }): void {
   const s = $(id); s.classList.toggle('gor', gor); if (!gor) return
-  const r = -aci(kam.bakisYon(), Math.atan2(h.x - m.x, h.z - m.z)) - Math.PI / 2, a = (r * 180) / Math.PI, en = Math.min(300, innerWidth * 0.33), boy = Math.min(300, innerHeight * 0.33)
+  const r = -aci(kam.bakisYon(), Math.atan2(h.x - m.x, h.z - m.z)) - Math.PI / 2, a = (r * 180) / Math.PI, alt = Math.sin(r) > 0, en = Math.min(300, innerWidth * (alt ? 0.3 : 0.33)), boy = Math.min(300, innerHeight * (!alt ? 0.33 : innerWidth < innerHeight ? 0.24 : 0.2)) // alt yarıda düğmelerin ve görev kutusunun üstünde kalır
   s.style.setProperty('--r', `${(1 / Math.hypot(Math.cos(r) / en, Math.sin(r) / boy)).toFixed(0)}px`); s.style.transform = `rotate(${a}deg)`; (s.firstElementChild as HTMLElement).style.transform = `rotate(${-a}deg)`
 }
 /** Çivinin gideceği eşyanın çevresine ekranda çerçeve çizer. */
