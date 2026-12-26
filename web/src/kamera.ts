@@ -206,7 +206,7 @@ export class Kamera {
     switch (this.bakis) {
       case 'acilis': {
         const d = dik ? 7.3 : Math.min(8.2, 6.1 * Math.max(1, 1.78 / o)), az = 0.10 + Math.sin(this.t * 0.11) * 0.05, e = dik ? 0.27 : 0.30
-        H.set(dik ? kelepce((n?.x ?? 0) * 0.75, -1.1, 1.3) : 0, dik ? 1 : 0.84, -0.35); P.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).multiplyScalar(d).add(H); f = dik ? 60 : 41; hp = dik ? 1.6 : 5; hh = dik ? 1.6 : 9
+        H.set(dik ? kelepce((n?.x ?? 0) * 0.75, -1.1, 1.3) : 0, dik ? 1 : 0.84, -0.35); P.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).multiplyScalar(d).add(H); f = dik ? 60 : 41; hp = dik ? 1.6 : 5; hh = dik ? 1.6 : 9; if (dik) yY = 0.07 + kelepce(2.1 - 1 / o, 0, 0.4) * 0.2 // başlıkla düğmelerin arasında kalsın
         break
       }
       case 'hazirlik': { // nakliyeci kamyonun önünde bekler

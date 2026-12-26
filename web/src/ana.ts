@@ -28,7 +28,7 @@ import { ayakkabi } from './gorunum/ayakkabi-gorunum.ts'
 import { tamEkran } from './uyanik.ts'
 import { HAVALAR, havaAdim, havaKur, saatHavasi, type Hava } from './gorunum/hava.ts'
 import { Lamba } from './gorunum/lamba.ts'
-import { Solan } from './gorunum/solan.ts'
+import { Solan, solanHazirla } from './gorunum/solan.ts'
 import { gece } from './gorunum/malzeme.js'
 import { sozSec } from './sozler.ts'
 import { dinle, muzik, ses, sesDegis, titret, yagmurSesi, acik as sesAcik } from './ses.ts'
@@ -546,7 +546,7 @@ const civiCiz = (n = el!.civi): void => civiler(n, KURAL.civi, el!.yuklenen % 2 
 /** Ekranın ortasından hedefin yönünü gösteren işaret. */
 function yonIm(id: string, gor: boolean, m: { x: number; z: number }, h: { x: number; z: number }): void {
   const s = $(id); s.classList.toggle('gor', gor); if (!gor) return
-  const r = -aci(kam.bakisYon(), Math.atan2(h.x - m.x, h.z - m.z)) - Math.PI / 2, a = (r * 180) / Math.PI, alt = Math.sin(r) > 0, en = Math.min(300, innerWidth * (alt ? 0.3 : 0.33)), boy = Math.min(300, innerHeight * (!alt ? 0.33 : innerWidth < innerHeight ? 0.24 : 0.2)) // alt yarıda düğmelerin ve görev kutusunun üstünde kalır
+  const r = -aci(kam.bakisYon(), Math.atan2(h.x - m.x, h.z - m.z)) - Math.PI / 2, a = (r * 180) / Math.PI, alt = Math.sin(r) > 0, en = Math.min(300, innerWidth * (alt ? 0.3 : 0.33)), boy = Math.min(300, innerHeight * (!alt ? 0.33 : innerWidth < innerHeight ? 0.19 : 0.2)) // alt yarıda düğmelerin ve görev kutusunun üstünde kalır
   s.style.setProperty('--r', `${(1 / Math.hypot(Math.cos(r) / en, Math.sin(r) / boy)).toFixed(0)}px`); s.style.transform = `rotate(${a}deg)`; (s.firstElementChild as HTMLElement).style.transform = `rotate(${-a}deg)`
 }
 /** Çivinin gideceği eşyanın çevresine ekranda çerçeve çizer. */
@@ -572,7 +572,7 @@ function ekran(): void {
   } else if (ben) {
     const s = ben, e = s.esya, serbest = s.durum == 'serbest', g = serbest && o.evre == 'tasi' && gorur(n, e, o.L)
     ayar.denge = s.durum == 'kucakta'; $('#goz').dataset.g = !serbest ? '2' : g ? '1' : '0'; yaz('gozY', s.durum == 'kucakta' ? 'Kucakta' : s.durum == 'kamyonda' ? `Kamyonda, ${topla(s)} puan` : s.durum == 'yakalandi' ? 'Yakalandın' : o.evre == 'saklan' ? 'Dışarıda' : g ? 'Seni görüyor' : e.kurum > 0 ? 'Gizlisin' : n.kor > 0 ? 'Gözü kamaştı' : 'Görmüyor'); if (kediNo < 0 && !gorunum.get(e)!.donuyor) hunerYaz(e.tur.huner); goster('huner', serbest && kediNo < 0); const gv = s.gorev >= 0 && kediNo < 0 && (serbest || s.durum == 'kucakta'); goster('gorev', gv); if (gv) { const q = GOREVLER[s.gorev]!; yaz('gorevY', q.soz + (q.hedef && !s.gorevOldu ? ` (${s.gorevIl}/${q.hedef})` : '')); $('#gorev').classList.toggle('oldu', s.gorevOldu) }
-    $('#kenar').classList.toggle('g', g && (e.hiz > 0.3 || !e.yerde)); const kasada = s.durum == 'kamyonda' && bag != null && o.evre == 'tasi', secer = o.geriOlur(s) && kediNo < 0; goster('karar', secer); if (secer) { goster('kalB', !bag); yaz('geriY', `+${KURAL.seferPuan}, yakalanırsan hepsi yanar`); yaz('kalY', `${topla(s)} puan cebinde`); $('#karar').style.setProperty('--k', String(Math.min(s.karar, o.sure - KURAL.geriSon) / KURAL.karar)) } goster('sakTus', serbest || kediNo >= 0 || kasada); goster('bZip', !kasada); goster('bSes', !kasada); goster('bZar', kediNo < 0); goster('zarP', s.zarP > 0 && !kasada); yaz('zarP', `+${s.zarP}`); $('#zarP').classList.toggle('dolu', s.zarP == KURAL.zarTavan); etkin('bZar', s.zarT <= 0); halka('bZar', 1 - s.zarT / KURAL.zar); halka('bSes', Math.max(0, s.sesT / KURAL.ses)); $('#bSes').classList.toggle('acil', s.sesT < 5 && o.evre == 'tasi'); ef.benim = serbest && !gorunum.get(e)!.donuyor ? e : null; ef.benimBakiliyor = g; $('#bSes').classList.toggle('arti', serbest && !s.cesaret && o.evre == 'tasi' && sesHazir(s) && e.tur.huner != 'yanki' && n.z < 3.4 && Math.hypot(n.x - e.x, n.z - e.z) < KURAL.sesMenzil); etkin('bSes', kediNo >= 0 || (o.evre == 'tasi' && sesHazir(s))); yaz('zarY', kasada ? 'Salonu karıştır' : 'Dönüş'); if (kediNo >= 0) { kediYaz(); const k = o.kediler[kediNo]!; halka('bSes', 1 - k.miyavT / 1.2); etkin('bSes', k.miyavT <= 0); $('#bSes').classList.remove('acil'); yaz('gozY', s.tuzakP ? `Kedisin, ${s.tuzakP} puan` : 'Kedisin'); $('#goz').dataset.g = '2' }
+    $('#kenar').classList.toggle('g', g && (e.hiz > 0.3 || !e.yerde)); const kasada = s.durum == 'kamyonda' && bag != null && o.evre == 'tasi', secer = o.geriOlur(s) && kediNo < 0; goster('karar', secer); if (secer) { goster('kalB', !bag); yaz('geriY', `+${KURAL.seferPuan}, yakalanırsan hepsi yanar`); yaz('kalY', `${topla(s)} puanla eve git`); $('#karar').style.setProperty('--k', String(Math.min(s.karar, o.sure - KURAL.geriSon) / KURAL.karar)) } goster('sakTus', serbest || kediNo >= 0 || kasada); goster('bZip', !kasada); goster('bSes', !kasada); goster('bZar', kediNo < 0); goster('zarP', s.zarP > 0 && !kasada); yaz('zarP', `+${s.zarP}`); $('#zarP').classList.toggle('dolu', s.zarP == KURAL.zarTavan); etkin('bZar', s.zarT <= 0); halka('bZar', 1 - s.zarT / KURAL.zar); halka('bSes', Math.max(0, s.sesT / KURAL.ses)); $('#bSes').classList.toggle('acil', s.sesT < 5 && o.evre == 'tasi'); ef.benim = serbest && !gorunum.get(e)!.donuyor ? e : null; ef.benimBakiliyor = g; $('#bSes').classList.toggle('arti', serbest && !s.cesaret && o.evre == 'tasi' && sesHazir(s) && e.tur.huner != 'yanki' && n.z < 3.4 && Math.hypot(n.x - e.x, n.z - e.z) < KURAL.sesMenzil); etkin('bSes', kediNo >= 0 || (o.evre == 'tasi' && sesHazir(s))); yaz('zarY', kasada ? 'Salonu karıştır' : 'Dönüş'); if (kediNo >= 0) { kediYaz(); const k = o.kediler[kediNo]!; halka('bSes', 1 - k.miyavT / 1.2); etkin('bSes', k.miyavT <= 0); $('#bSes').classList.remove('acil'); yaz('gozY', s.tuzakP ? `Kedisin, ${s.tuzakP} puan` : 'Kedisin'); $('#goz').dataset.g = '2' }
     $('#nakYon').classList.toggle('bakiyor', g); yonIm('#nakYon', serbest && o.evre == 'tasi' && n.z < 3.6 && !ekranda(n), e, n)
     if (serbest) {
       if (dersT > 3.6 && ders('yuru')) ipucu(dokunmatik ? 'Solda sürükle: yürü. Sağda sürükle: çevrene bak.' : 'WASD ile yürü, fareyle sürükleyip çevrene bak.', 3.6)
@@ -661,6 +661,7 @@ async function ac(): Promise<void> {
   const a = duvarOn.visible, b = disi.visible; duvarOn.visible = disi.visible = true; await R.compileAsync(S, K); duvarOn.visible = a; disi.visible = b
   $('#yukle').classList.add('bitti'); if (P.has('kare') || P.has('denetim')) denetim()
   ;(window as any).__hazir = 1
+  void solanHazirla(R, S, K, [...Object.values(kalipler), adam as T.Group, ...kediG.map(k => k.kok)], yan.acik ? yan.h : null)
   if (P.has('kare')) { yan.ciz(R, S, K); R.render(S, K) } else requestAnimationFrame(x => { sonK = x; dongu(x) })
 }
 ac().catch(e => { console.error(e); $('#hata').textContent = 'Sahne açılamadı: ' + (e as Error).message })
