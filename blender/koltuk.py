@@ -28,14 +28,15 @@ def koltuk(ad,w=.92,kumas=None,minder=1,kanat=True,arka_h=.40,deve=0.,ayak=None,
         d=kutu(q,(0,.02,.45+arka_h/2+.10),(ic+.045,.105,arka_h/2+.14),.085)
         on=np.clip((f32(.0)-q[1])/f32(.03),0,1)
         qz=q[2]+tepe(q[0])*np.clip((q[2]-.45)/f32(.4),0,1)*0
+        ax,az=np.abs(q[0])-f32(ic-.075),np.abs(q[2]-f32(.52))-f32(.27); d2=L2(np.maximum(ax,0),np.maximum(az,0))+np.minimum(np.maximum(ax,az),0)-f32(.055); d=yb(d,L2(d2,q[1]-f32(.1235))-f32(.0085),.004)      # sırtın arkasında biyeli pano
         return d-f32(.012)*np.exp(-(q[0]/f32(ic))**2)*on+kapitone((q[0],qz),d,sira)*on
     def govde(p):
         x=np.abs(p[0]); s=(x,p[1],p[2])
         d=kutu(p,(0,.0,.29),(w/2-.055,.365,.10),.045)
         kol=yb(kutu(s,(w/2-.085,-.01,.42),(.062,.345,.20),.035),silindir(s,(w/2-.082,-.015,.615),.092,.72,'y',.03),.05)
         k2=yb(kutu((s[0],s[1]*0,s[2]),(w/2-.085,0,.42),(.062,1,.20),.035),L2(s[0]-f32(w/2-.082),s[2]-f32(.615))-f32(.092),.05)
-        d=yb(d,kol,.03); d=yb(d,np.maximum(L2(k2+f32(.007),s[1]+f32(.368))-f32(.0078),f32(.235)-p[2]),.004)      # kol önünde biye
-        d=yb(d,L2(p[1]+f32(.358),p[2]-f32(.212))-f32(.0075)+np.maximum(np.abs(p[0])-f32(w/2-.09),0),.004)            # alt kuşak biyesi
+        d=yb(d,kol,.03); d=yb(d,np.maximum(L2(k2+f32(.013),s[1]+f32(.3515))-f32(.0095),f32(.245)-p[2]),.004)      # kol önünde biye
+        d=yb(d,L2(p[1]+f32(.3535),p[2]-f32(.215))-f32(.0085)+np.maximum(np.abs(p[0])-f32(w/2-.09),0),.004)            # alt kuşak biyesi
         d=yb(d,sirt(p),.018)
         if kanat:
             q=don(tasi(s,w/2-.115,.20,.80),'z',10); k=kutu(q,(0,-.01,0),(.052,.165,.27),.048); q2=don(q,'x',-28); k=yk(k,kutu(q2,(0,.05,-.02),(.2,.20,.33),.06),.05); d=yb(d,k,.035)

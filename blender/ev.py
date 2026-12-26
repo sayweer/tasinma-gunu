@@ -1,6 +1,7 @@
 """Salon: x[-4.2,4.2] y[-3.2,3.4] z[0,3.3]. Pencereler solda (güneş), arkada kitaplık, şömine, kemerli geçit. Ön duvar ve tavan içe bakan tek yüz."""
 from kutuphane import *
 from esyalar import CEV,PIR,BOY,bacak
+from disari import KAP,lambri,kapi,askilik,kamyon,dis_zemin,cephe
 X0,X1,Y0,Y1,H=-4.2,4.2,-3.2,3.4,3.3
 PEN=[(.55,1.85),(-1.75,-.45)]; PZ=(.42,2.72)                                     # pencerelerin y aralığı ve yüksekliği
 KEM=(2.35,3.65,2.45)                                                             # kemerli geçit x aralığı ve tepe
@@ -66,8 +67,8 @@ def perde(P,yc_,gen,tut):
     q=[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(k) for i in range(n)]; o=ag('perde',v,q,m); so=o.modifiers.new('k','SOLIDIFY'); so.thickness=.008; P.append(o)
     P.append(torna('bag',[(gen*.165,-.028),(gen*.185,-.02),(gen*.185,.02),(gen*.165,.028)],malzeme('biye','#c89a4a',.7),(X0+.125,yc_+tut*gen*.24,1.12),20)); P[-1].scale=(.42,1.5,1)
 def somine(P,cx=.45):
-    y=Y1-.42; G=2.15; r=np.random.default_rng(7); T=[malzeme('tas'+str(i),h,.9) for i,h in enumerate(('#bba98c','#a8906f','#cdbd9f','#97836a','#b89c7a','#c6b494','#a39079','#8f7c66'))]; harc=malzeme('harc','#84745c',.95); b=malzeme('mermer','#ddd0b8',.55); ko=malzeme('is','#120d0a',.98)
-    P.append(kutu_ag('baca',(cx,Y1-.19,H/2+.2),(G/2-.03,.20,H/2-.2),harc,0))
+    y=Y1-.42; G=2.15; r=np.random.default_rng(7); T=[malzeme('tas'+str(i),h,.9) for i,h in enumerate(('#d2c8b8','#b7ab99','#e0d6c5','#a59a8a','#c9b79c','#d6c9b2','#bcb0a0','#a99c8c'))]; harc=malzeme('harc','#8b8072',.95); b=malzeme('mermer','#ddd0b8',.55); ko=malzeme('is','#120d0a',.98)
+    P.append(kutu_ag('baca',(cx,Y1-.19,(H+1.2)/2),(G/2-.03,.20,(H-1.2)/2),harc,0))
     def siralar(ax0,ax1,yz,ters):
         z=1.52
         while z<H-.02:
@@ -131,14 +132,20 @@ def tablo(P,m,w,h,ad,tur):
     for i,(b,q) in enumerate(((.56,'#8a9a86'),(.46,'#6b7f58'),(.34,'#4f6638'),(.20,'#3b4d28'))):
         t=b+sum(r.uniform(.01,.05)*np.sin(X*r.uniform(3,17)+r.uniform(0,6)) for _ in range(5)); mm=(1/(1+np.exp((Y-t)*160)))[...,None]; R=R*(1-mm)+mm*(c(q)*(1+.35*(Y-t+.1))[...,None])
     mm=np.exp(-((X-.42-.22*(.34-Y)*np.sin(Y*16))/(.03+.22*np.clip(.36-Y,0,1)))**2)*(Y<.36); R=R*(1-.8*mm[...,None])+.8*mm[...,None]*c('#c5d6cf')
-    for _ in range(7):
-        a,b,s=r.uniform(.02,.98),r.uniform(.24,.42),r.uniform(.05,.12); g=np.exp(-(((X-a)/s)**2+((Y-b-s)/s/1.4)**2)*1.6)*(.8+.2*np.sin(X*170+r.uniform(0,6))*np.sin(Y*130)); g=np.clip(g*1.5,0,1)[...,None]; R=R*(1-g)+g*c('#31421f')*r.uniform(.8,1.5)
-    R*=(1+.10*np.sin(X*240+6*np.sin(Y*40))*np.sin(Y*210))[...,None]; S=np.clip(np.where(R>.0031308,1.055*np.maximum(R,1e-9)**(1/2.4)-.055,12.92*R),0,1); im=bpy.data.images.new(ad,W,HH); A=np.ones((HH,W,4),f32); A[...,:3]=S; im.pixels.foreach_set(A.ravel()); im.filepath_raw=os.path.join(DOKU,ad+'.png'); im.file_format='PNG'; im.save()
+    for _ in range(9):
+        a,b,q=r.uniform(.02,.98),r.uniform(.24,.40),r.uniform(.035,.085); renk=c('#3d5227')*r.uniform(.7,1.5)
+        for _ in range(16): g=np.clip(1.5*np.exp(-(((X-a-r.uniform(-q,q)*.8)/q/.45)**2+((Y-b-q*1.5-r.uniform(-q,q)*1.1)/q/.6)**2)*1.5),0,1)[...,None]; R=R*(1-g*.8)+g*.8*renk*r.uniform(.8,1.35)
+    B=R.copy()                                                                  # fırça: küçük yönlü darbeler, her biri yerinin rengini alır
+    for n in range(5200):
+        cx,cy=int(r.integers(W)),int(r.integers(HH)); L,G=r.uniform(7,17)*(1.5 if n<1500 else 1),r.uniform(2.2,4.2)*(1.5 if n<1500 else 1); yy=cy/HH; an=r.normal(.05 if yy>.5 else .5,.45); k=int(L)+2; x0,x1,y0,y1=max(0,cx-k),min(W,cx+k),max(0,cy-k),min(HH,cy+k)
+        if x1-x0<3 or y1-y0<3: continue
+        u,v=np.meshgrid(np.arange(x0,x1)-cx,np.arange(y0,y1)-cy); a_=u*math.cos(an)+v*math.sin(an); b_=-u*math.sin(an)+v*math.cos(an); m=np.clip(1.4-(a_/L)**2*1.4-(b_/G)**2*1.4,0,1)[...,None]*.85; R[y0:y1,x0:x1]=R[y0:y1,x0:x1]*(1-m)+m*B[cy,cx]*(r.uniform(.86,1.15)+.09*np.sin(b_*2.2))[...,None]
+    S=np.clip(np.where(R>.0031308,1.055*np.maximum(R,1e-9)**(1/2.4)-.055,12.92*R),0,1); im=bpy.data.images.new(ad,W,HH); A=np.ones((HH,W,4),f32); A[...,:3]=S; im.pixels.foreach_set(A.ravel()); im.filepath_raw=os.path.join(DOKU,ad+'.png'); im.file_format='PNG'; im.save()
     return ad
 def ev():
     doku_hazirla(); P=[]; w=BEY(); du=DUV()
     P.append(duz('zemin',[(X0,Y0,0),(X1,Y0,0),(X1,Y1,0),(X0,Y1,0)],ZEM())); P.append(duz('hol-zemin',[(KEM[0],Y1,0),(KEM[1],Y1,0),(KEM[1],Y1+2.6,0),(KEM[0],Y1+2.6,0)],ZEM())); P.append(duz('tavan',[(X0,Y1,H),(X1,Y1,H),(X1,Y0,H),(X0,Y0,H)],malzeme('tavan','#efe6d4',.9)))
-    P.append(izgara_duvar('sol','x',X0,Y0,Y1,0,H,[(a,b,*PZ) for a,b in PEN],du,1)); P.append(izgara_duvar('sag','x',X1,Y0,Y1,0,H,[],du,-1)); P.append(izgara_duvar('arka','y',Y1,X0,X1,0,H,[(KEM[0],KEM[1],0,KEM[2])],du,-1)); P.append(izgara_duvar('on','y',Y0,X0,X1,0,H,[],du,1))
+    P.append(izgara_duvar('sol','x',X0,Y0,Y1,0,H,[(a,b,*PZ) for a,b in PEN],du,1)); P.append(izgara_duvar('sag','x',X1,Y0,Y1,0,H,[],du,-1)); P.append(izgara_duvar('arka','y',Y1,X0,X1,0,H,[(KEM[0],KEM[1],0,KEM[2])],du,-1)); ONL=[izgara_duvar('on','y',Y0,X0,X1,0,H,[(KAP[0],KAP[1],0,KAP[2])],du,1)]
     c=(KEM[0]+KEM[1])/2; R=(KEM[1]-KEM[0])/2; z=KEM[2]-R; n=20                   # kemer dolgusu, içi, pervazı
     for s in(-1,1):
         v=[(c+s*R,Y1,KEM[2])]+[(c+s*R*math.cos(t),Y1,z+R*math.sin(t)) for t in np.linspace(0,math.pi/2,n)]; q=[(0,i,i+1) if s<0 else (0,i+1,i) for i in range(1,n)]; o=ag('dolgu',v,q,du,True); P.append(o)
@@ -162,15 +169,21 @@ def ev():
         cc=(a+b)/2; P.append(torna('korniş',[(.014,-1.02),(.014,1.02)],MOB(),(X0+.125,cc,PZ[1]+.19),12,(0,1,0)))
         for s in(-1,1): P.append(torna('uc',puruzsuz([(.016,0),(.030,.02),(.026,.05),(0,.07)],4),MOB(),(X0+.125,cc+s*1.02,PZ[1]+.19),14,(0,s,0)))
     for s,e in((KEM[0]-.125,-1.35),): profil(P,(e,Y1,0),(s,Y1,0),(0,-1,0),SUP,w)
-    profil(P,(X0,Y1,0),(-3.55,Y1,0),(0,-1,0),SUP,w); profil(P,(KEM[1]+.125,Y1,0),(X1,Y1,0),(0,-1,0),SUP,w); profil(P,(X0,Y0,0),(X0,Y1,0),(1,0,0),SUP,w); profil(P,(X1,Y1,0),(X1,Y0,0),(-1,0,0),SUP,w); profil(P,(X1,Y0,0),(X0,Y0,0),(0,1,0),SUP,w)
-    for a,b,i in(((X0,Y1,H),(X1,Y1,H),(0,-1,0)),((X0,Y0,H),(X0,Y1,H),(1,0,0)),((X1,Y1,H),(X1,Y0,H),(-1,0,0)),((X1,Y0,H),(X0,Y0,H),(0,1,0))): profil(P,a,b,i,KOR,w)
+    profil(P,(X0,Y1,0),(-3.55,Y1,0),(0,-1,0),SUP,w); profil(P,(KEM[1]+.125,Y1,0),(X1,Y1,0),(0,-1,0),SUP,w); profil(P,(X0,Y0,0),(X0,Y1,0),(1,0,0),SUP,w); profil(P,(X1,Y1,0),(X1,Y0,0),(-1,0,0),SUP,w); profil(ONL,(X1,Y0,0),(KAP[1]+.15,Y0,0),(0,1,0),SUP,w); profil(ONL,(KAP[0]-.15,Y0,0),(X0,Y0,0),(0,1,0),SUP,w)
+    for a,b,i in(((X0,Y1,H),(X1,Y1,H),(0,-1,0)),((X0,Y0,H),(X0,Y1,H),(1,0,0)),((X1,Y1,H),(X1,Y0,H),(-1,0,0))): profil(P,a,b,i,KOR,w)
+    profil(ONL,(X1,Y0,H),(X0,Y0,H),(0,1,0),KOR,w); profil(ONL,(X1,Y0,2.98),(X0,Y0,2.98),(0,1,0),RAY,w)
     for a,b,i in(((X0,Y1,2.98),(X1,Y1,2.98),(0,-1,0)),((X0,Y0,2.98),(X0,Y1,2.98),(1,0,0)),((X1,Y1,2.98),(X1,Y0,2.98),(-1,0,0))): profil(P,a,b,i,RAY,w)
     for y in(-1.9,-.1,1.7): P.append(kutu_ag('kiris',(0,y,H-.09),(X1,.10,.095),MOB(),.012,2))
     somine(P); kitaplik(P)
-    for i,(m,ww,hh,rot,t) in enumerate((((X1-.03,.55,1.72),1.35,.92,-90,3),((X1-.03,-1.55,1.72),.72,.92,-90,8))):
-        ad=tablo(P,m,ww,hh,'tablo'+str(i),t); mt=doku_mal(ad,ad+'.png',0); o=duz(ad,[(-ww/2,-.012,-hh/2),(ww/2,-.012,-hh/2),(ww/2,-.012,hh/2),(-ww/2,-.012,hh/2)],mt); o.location=m; o.rotation_euler.z=math.radians(rot); o['tam']=1; P.append(o); g=malzeme('altin-cerceve','#b98a3c',.38,1)
-        for a,b in(((0,0,hh/2+.035),(ww/2+.07,.028,.040)),((0,0,-hh/2-.035),(ww/2+.07,.028,.040)),((ww/2+.035,0,0),(.040,.028,hh/2+.07)),((-ww/2-.035,0,0),(.040,.028,hh/2+.07))):
-            k=kutu_ag('cer',(m[0]-a[2]*0,m[1]-a[0]*(1 if rot<0 else -1),m[2]+a[2]),(b[1],b[0],b[2]),g,.014,3); P.append(k)
+    for a,b in((-1.33,.45-1.09),(.45+1.09,KEM[0]-.13),(KEM[1]+.13,X1)): lambri(P,'y',Y1,a,b,-1,w)
+    lambri(P,'x',X1,Y0,Y1,-1,w); lambri(P,'x',X0,1.95+.14,Y1-.02,1,w); lambri(P,'x',X0,Y0,-1.75-.17,1,w); lambri(P,'x',X0,-.45+.17,.55-.17,1,w)
+    lambri(ONL,'y',Y0,X0,KAP[0]-.155,1,w); lambri(ONL,'y',Y0,KAP[1]+.155,X1,1,w); kapi(ONL,Y0,w,PIR()); askilik(ONL,1.75,Y0,w,PIR())
+    g=malzeme('altin-cerceve','#b98a3c',.38,1)
+    for i,(L,m,ww,hh,rot,t) in enumerate(((P,(X1-.03,.55,1.86),1.35,.92,-90,3),(P,(X1-.03,-1.55,1.86),.72,.92,-90,8),(ONL,(-2.65,Y0+.03,1.86),1.25,.88,180,5),(ONL,(3.10,Y0+.03,1.86),.74,.92,180,12))):
+        ad=tablo(P,m,ww,hh,'tablo'+str(i),t); o=duz(ad,[(-ww/2,-.012,-hh/2),(ww/2,-.012,-hh/2),(ww/2,-.012,hh/2),(-ww/2,-.012,hh/2)],doku_mal(ad,ad+'.png',0)); M=Matrix.Translation(m)@Matrix.Rotation(math.radians(rot),4,'Z'); o.matrix_world=M; L.append(o)
+        for a,b in(((0,0,hh/2+.035),(ww/2+.07,.028,.040)),((0,0,-hh/2-.035),(ww/2+.07,.028,.040)),((ww/2+.035,0,0),(.040,.028,hh/2+.07)),((-ww/2-.035,0,0),(.040,.028,hh/2+.07))): k=kutu_ag('cer',(0,0,0),b,g,.014,3); k.matrix_world=M@Matrix.Translation(a); L.append(k)
+    for o in ONL: o['on']=1
+    P+=ONL
     return P
 def uvler(o):
     """uv0: dünya ölçekli döşeme; uv1: ışık haritası."""
@@ -191,6 +204,7 @@ def isiklar(gunes=True,gok=True):
         for a,b in PEN: l=bpy.data.lights.new('gok','AREA'); l.shape='RECTANGLE'; l.size=PZ[1]-PZ[0]; l.size_y=b-a; l.energy=225; l.color=(.82,.92,1.0); o=bpy.data.objects.new('gok',l); o.location=(X0-.24,(a+b)/2,(PZ[0]+PZ[1])/2); o.rotation_euler=(0,math.radians(-90),0); bpy.context.collection.objects.link(o); L.append(o)
         l=bpy.data.lights.new('hol','AREA'); l.size=1.0; l.energy=55; l.color=(1,.90,.74); o=bpy.data.objects.new('hol',l); o.location=((KEM[0]+KEM[1])/2,Y1+1.4,2.85); bpy.context.collection.objects.link(o); L.append(o)
         l=bpy.data.lights.new('dolgu','AREA'); l.shape='RECTANGLE'; l.size=6; l.size_y=2; l.energy=26; l.color=(.95,.96,1.0); o=bpy.data.objects.new('dolgu',l); o.location=(.4,Y0+.1,2.2); o.rotation_euler=(math.radians(82),0,0); bpy.context.collection.objects.link(o); L.append(o)
+        l=bpy.data.lights.new('kapi','AREA'); l.shape='RECTANGLE'; l.size=KAP[1]-KAP[0]; l.size_y=KAP[2]; l.energy=95; l.color=(.90,.96,1.0); o=bpy.data.objects.new('kapi',l); o.location=((KAP[0]+KAP[1])/2,Y0-.2,KAP[2]/2); o.rotation_euler=(math.radians(90),0,0); bpy.context.collection.objects.link(o); L.append(o)
         for s in(-1,1): l=bpy.data.lights.new('aplik','POINT'); l.energy=5; l.shadow_soft_size=.05; l.color=(1,.66,.34); o=bpy.data.objects.new('aplik',l); o.location=(.45+s*1.42,Y1-.13,2.03); bpy.context.collection.objects.link(o); L.append(o)
     return L
 DIZ={'hali':(-.35,-.45,0,0),'sehpa':(-.55,-.30,.014,0),'kanepe':(-.45,1.45,0,0),'saat':(3.72,2.95,0,-28),'lambader':(-1.95,1.75,0,0),'bitki':(1.95,2.45,0,20),'sifonyer':(3.80,.55,0,-90),'berjer':(-2.85,-.15,0,62),'koli':(2.35,-1.75,0,18)}
