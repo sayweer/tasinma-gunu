@@ -5,6 +5,7 @@ Evin bütün eşyası salona yığılmış, kamyon kapıda. Bazı eşyalar canl�
 ![48 eşya](web/ekran/esyalar.jpg)
 ![Salon](web/ekran/acilis.jpg)
 ![Kapanış](web/ekran/kapanis.jpg)
+![Sallama](web/ekran/sallama.jpg)
 ![Yakalandın](web/ekran/yakalandi.jpg)
 ![Albüm](web/ekran/album.jpg)
 ![Gün batımı](web/ekran/batim.jpg)
@@ -44,6 +45,7 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 - **Günün eli:** Aynı gün herkese aynı salon, liste, ilk eşya ve nakliyeci düşer. Sunucu yoktur: tohum tarihten gelir. Kaçış fotoğrafındaki puanı arkadaşınla kıyasla.
 - **Kaçış fotoğrafı:** Kaçınca sonuç ekranındaki makineyle sahnenin polaroidini paylaş ya da indir. ([örnek](web/ekran/polaroid.jpg))
 - **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
+- **Salla:** Elindeki yükü sallayınca kamera öne geçer. Her eşya biraz sallanır; fazladan yalpalayan büyük olasılıkla canlıdır. Gevşek gerçekler de seni yanıltır, bir daha salla.
 - **Puan:** Kamyona binen saklanan +5 (ve zarları), her ek sefer +4, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3 (çok oyunculuda arkadaşın +4, bot +1), kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
 
 ## Taşınma haftası
