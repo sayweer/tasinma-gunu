@@ -19,6 +19,7 @@ import { AY, G, K, P, R, S, Y, adam, bekleyen, disi, duvarOn, esya as kalip, gl,
 import { Bag, Hakem, KIM, UzakEl, kodUret, type Mesaj } from './ag.ts'
 import { Kamera, type SabitGorunum } from './kamera.ts'
 import { oku, yazD } from './depo.ts'
+import { fotoVer, polaroid } from './foto.ts'
 import { GUN_SAYISI, acikGun, gunBitti, gunu, haftaNo, zorluk, type Gun } from './hafta.ts'
 import { albumeYaz, kayit, sakla } from './kayit.ts'
 import { ayakkabiDagit, CIFTLER } from './cekirdek/ayakkabi.ts'
@@ -393,7 +394,7 @@ function sonucGoster(): void {
   document.querySelectorAll<HTMLElement>('#yildizlar .var svg').forEach((e, i) => { e.style.animationDelay = `${0.25 + i * 0.22}s`; setTimeout(() => mod == 'sonuc' && ses.yildiz(i), 250 + i * 220) })
   $('#tablo').innerHTML = ''
   yaz('tekrar', rol == 'sak' ? (iyi ? `Sıradaki: ${gunu(kayit, secGun).ad}` : 'Yeniden dene') : 'Tekrar oyna'); yaz('degis', rol == 'sak' ? 'Nakliyeci ol' : 'Eşyaya dönüş')
-  goster('sonuc', true); if (iyi) ses.kazan(); else ses.kaybet()
+  goster('sonuc', true); goster('fotoB', rol == 'sak' && ben?.durum == 'kamyonda'); if (iyi) ses.kazan(); else ses.kaybet()
   muzik(0.4)
 }
 
@@ -409,7 +410,7 @@ function sonucAg(): void {
     const d = document.createElement('div'), im = document.createElement('img'), a = document.createElement('span'), n = document.createElement('small'), b = document.createElement('b')
     d.className = q.kim == KIM ? 'ben' : ''; im.alt = ''; im.src = q.im ? ikon(q.im) : '/ikon.svg'; a.textContent = q.ad; n.textContent = `${q.ne} · +${q.p}`; b.textContent = String(puan[q.kim!] ?? 0); d.append(im, a, n, b); return d
   }))
-  goster('sonuc', true); goster('degis', false); sonucDugme(); const b = o.saklananlar.find(q => q.kim == KIM); if (b ? b.durum == 'kamyonda' : s.kacak == 0) ses.kazan(); else ses.kaybet()
+  goster('sonuc', true); goster('fotoB', ben?.durum == 'kamyonda'); goster('degis', false); sonucDugme(); const b = o.saklananlar.find(q => q.kim == KIM); if (b ? b.durum == 'kamyonda' : s.kacak == 0) ses.kazan(); else ses.kaybet()
   if (bitisAg) yaz('sonY', bitisAg)
 }
 let sayildi = false
@@ -431,6 +432,12 @@ uzerine('kaydir', kaydir); uzerine('q', kaydir); uzerine('e', y => { if (kamyond
 uzerine('yon', (y = 1) => { if (sakta() && ben!.durum == 'kucakta') el!.dengele(ben!, y) })
 const tel = (): void => { if (dokunmatik) tamEkran() }
 uzerine('oynaNak', () => { ses.dugme(); tel(); basla('nak') }); uzerine('oynaSak', () => { ses.dugme(); tel(); basla('sak') })
+uzerine('foto', () => {
+  if (mod != 'sonuc' || !ben) return
+  ses.dugme(); yan.ciz(R, S, K); R.render(S, K) // tuval aynı görevde okunmalı, yoksa boş çıkar
+  const c = polaroid(R.domElement, `${ben.esya.tur.ad} olarak kaçtım!`, `Taşınma Günü · ${el!.k.nakAd} hiçbir şey anlamadı`)
+  document.body.classList.add('flas'); setTimeout(() => document.body.classList.remove('flas'), 260); void fotoVer(c)
+})
 uzerine('gunAc', (n = 0) => { if (mod != 'acilis' || n > acikGun(kayit)) return; ses.dugme(); secGun = n; const h = HUYLAR[gunu(kayit, n).huy]!; yelek.value.set(h.renk); nakG.tak(h.aksesuar); haftaCiz() })
 uzerine('tekrar', () => { ses.dugme(); if (bag) sonrakiEl(); else basla(rol) }); uzerine('degis', () => { ses.dugme(); basla(rol == 'nak' ? 'sak' : 'nak') })
 uzerine('cik', () => { if (!$('#album').classList.contains('yok')) goster('album', false); else if (mod != 'acilis' || bag) { bagKapat(); acilis() } })
