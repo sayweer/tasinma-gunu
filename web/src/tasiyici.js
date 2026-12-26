@@ -38,7 +38,7 @@ export class Tasiyici{
     for(const s of['p','n']){ const i=s=='p'?1:-1,k=g.el[s],om=g.omuz(s,_b),of=Y.a[s=='p'?'n':'p'],ol=Y.a[s],sw=yur*(1-a)*((of.p.x-ol.p.x)*sn+(of.p.z-ol.p.z)*cs)*.62; const E=this.el[s]
       k.h.set(om.x+i*(.085+.03*c),om.y-.485+Math.abs(sw)*.12,om.z+.05+sw+.10*c); g.elYon(s,_y.set(i*.10,-1,.16+sw*1.2).normalize(),_v.set(-i*.25,.1,1),E); k.d.copy(E); k.kutup.set(i*.35,-.25,-1)
       if(this.poz=='sevinc'){ k.h.set(om.x+i*.17,om.y+.44+.03*Math.sin(this.pozT*12+i),om.z+.10); g.elYon(s,_y.set(i*.2,1,.1).normalize(),_v.set(-i,.1,.2),_q); k.d.copy(_q); k.kutup.set(i,-.1,-.3) }
-      if(this.poz=='uzgun'&&s=='n'){ k.h.lerp(_v.set(.03,1.36-.12*uz,.33),uz); g.elYon(s,_y.set(.25,.9,-.35).normalize(),_v.set(1,.1,.1),_q); k.d.slerp(_q,uz); k.kutup.set(-.8,-.8,.1) }
+      if(this.poz=='uzgun'&&s=='n'){ k.h.lerp(_v.set(.02,1.36-.10*uz,.31),uz); g.elYon(s,_y.set(.52,.84,.12).normalize(),_v.set(1,.1,.1),_q); k.d.slerp(_q,uz); k.kutup.set(-.8,-.8,.1) }
       if(this.nisan>0&&s=='n'){ k.h.lerp(_v.set(-.10,1.16+(this.tepme||0)*.05,.50-(this.tepme||0)*.10),this.nisan); g.elYon(s,_y.set(.06,-.06,1).normalize(),_v.set(.1,1,0),_q); k.d.slerp(_q,this.nisan); k.kutup.set(-.7,-.7,-.2) }
       if(D.tut>0&&e){ const n=e.tanim,u=(s=='n'&&n.tut2)||n.tut,w=D.tut; _v.set(i*u[0],u[1],u[2]).applyMatrix4(_t.matrixWorld).applyMatrix4(_m); k.h.lerp(_v,w); if(n.alttan) g.elYon(s,_y.set(-i*.55,-.10,1).normalize(),_v.set(i*.9,.25,.1),_q); else if(n.tut2) g.elYon(s,_y.set(-i*.9,.05,.6).normalize(),_v.set(0,1,.1),_q); else g.elYon(s,_y.set(-i*.22,-.12-.25*c,1).normalize(),_v.set(-i*.25,1,.1),_q); k.d.slerp(_q,w); k.kutup.lerp(_v.set(i*.75,-.65,-.25),w) } }
     this.tepme=Math.max(0,(this.tepme||0)-dt*5); g.coz() }

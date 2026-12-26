@@ -16,4 +16,4 @@ export const ses={
   puf:()=>hisir(700,.7,.26,.25,0,2600), teslim:()=>{ ton(523,523,.12,.14,'triangle'); ton(784,784,.18,.14,'triangle',.09) }, ret:()=>ton(200,150,.2,.16,'square'),
   yakala:()=>{ [392,523,659,784].forEach((f,i)=>ton(f,f,.2,.16,'triangle',i*.08)) }, kazan:()=>{ [523,659,784,1047,784,1047].forEach((f,i)=>ton(f,f,.24,.16,'triangle',i*.12)) }, kaybet:()=>{ [392,349,311,262].forEach((f,i)=>ton(f,f*.98,.3,.15,'triangle',i*.17)) },
   tik:()=>ton(1100,1000,.04,.07,'square'), ka:()=>{ ton(90,38,.5,.4); hisir(260,.8,.4,.3) }, motor:()=>{ for(let i=0;i<16;i++) ton(62+i*1.5,48,.12,.22,'sawtooth',i*.10) } }
-export const titret=m=>{ try{ navigator.vibrate&&navigator.vibrate(m) }catch{} }
+export const titret=m=>{ try{ navigator.vibrate&&navigator.userActivation?.hasBeenActive&&navigator.vibrate(m) }catch{} }

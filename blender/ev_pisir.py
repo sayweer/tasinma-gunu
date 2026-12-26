@@ -58,7 +58,8 @@ w=bpy.data.worlds.new('w'); s.world=w; bg=w.node_tree.nodes.get('Background'); b
 L=E.isiklar(False,True); a=pis(e,'gok',{'DIRECT','INDIRECT'},N,ORN); [bpy.data.objects.remove(l) for l in L]
 L=E.isiklar(True,False); a+=pis(e,'gunes',{'INDIRECT'},N,ORN); a=arindir(a,'ev'); M=kodla(a,'ev-isik',4.); a+=pis(e,'gunesd',{'DIRECT'},N,24 if SON else 12); MD=kodla(a,'ev-isik-d',6.)      # -d: zayıf telefon için güneş de haritada
 # dışarısı: gökyüzü + güneş tamamen haritada
-D=DI.kamyon()+DI.dis_zemin()+DI.cephe(E.BEY(),E.PIR()); uygula(D); [o.data.uv_layers.new(name='uv0') for o in D if 'uv0' not in o.data.uv_layers]; d=tekle('dis',D); isik_uv(d,.0016); bg.inputs[0].default_value=(.62,.80,1,1); bg.inputs[1].default_value=1.25; b=pis(d,'dis',{'DIRECT','INDIRECT'},1024,ORN); M2=kodla(arindir(b,'dis'),'dis-isik',7.)
+D=DI.kamyon()+DI.dis_zemin()+DI.cephe(E.BEY(),E.PIR()); uygula(D); [o.data.uv_layers.new(name='uv0') for o in D if 'uv0' not in o.data.uv_layers]; d=tekle('dis',D); isik_uv(d,.0016); bg.inputs[0].default_value=(.62,.80,1,1); bg.inputs[1].default_value=1.25; kl=bpy.data.lights.new('kasa-lamba','AREA'); kl.shape='RECTANGLE'; kl.size=1.5; kl.size_y=2.4; kl.energy=70; kl.color=(1,.80,.55); ko=bpy.data.objects.new('kasa-lamba',kl); bpy.context.collection.objects.link(ko); ko.location=(-.10,-7.9,3.12); b=pis(d,'dis',{'DIRECT','INDIRECT'},1024,ORN); bpy.data.objects.remove(ko);   # kasa lambası: kapanış sahnesi karanlıkta kalmasın
+M2=kodla(arindir(b,'dis'),'dis-isik',7.)
 # yansıma küresi: odanın ortasından
 E.isiklar(False,True); cd=bpy.data.cameras.new('p'); cd.type='PANO'
 try: cd.panorama_type='EQUIRECTANGULAR'

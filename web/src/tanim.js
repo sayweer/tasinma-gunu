@@ -19,10 +19,10 @@ export const LISTE=()=>['berjer','koli','koli','bitki',BUYUK[Math.floor(Math.ran
 export const EV=[['berjer',0],['berjer',1],['berjer',0],['koli',0],['koli',0],['koli',0],['bitki',0],['bitki',0]]
 export const SURE=100, CIVI=2, KAPI_X=-.10
 // kamyon içi yerler
-export const KASA=[[-.62,8.55],[.44,8.55],[-.60,7.65],[.42,7.65],[-.10,7.0],[-.1,8.0]]
+export const KASA=[[-.62,8.75],[.44,8.75],[-.60,7.90],[.42,7.90],[-.10,7.30],[-.1,8.3]]   // önü boş kalır: kaçak kapanışta oraya sıçrar
 const ENGEL=[[-.95,1.85,-3.5,-2.36],[-3.75,-1.15,-3.5,-2.78]]                       // şömine, kitaplık
 export const disarida=z=>z>3.55
-export function yukseklik(z){ return z<3.93?0:z<6.35?.95*(z-3.93)/2.42:.955 }
+export function yukseklik(z){ return z<3.93?0:z<6.35?.95*(z-3.93)/2.42:.967 }
 // p'yi yürünebilir alana iter; disari=false ise odadan çıkamaz (koltuk kendi başına kamyona yürüyemez)
 export function sinirla(p,r,disari=true){ const kap=Math.abs(p.x-KAPI_X)<.52
   if(p.z>3.30-r){ if(disari&&(p.z>3.34||kap)){ const g=p.z>6.5?.80:.40; p.x=Math.min(KAPI_X+g,Math.max(KAPI_X-g,p.x)); p.z=Math.min(p.z,8.2) } else p.z=3.30-r }

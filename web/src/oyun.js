@@ -34,8 +34,9 @@ export class Oyun{
     if(n.yuk&&n.z>6.45&&!n.mesgul&&!this.bitti){ if(this.kalanTurler().has(n.yuk.tur)) n.yap(this.yukle(n.yuk)); else { P.z=6.45; if(!(this.retT>0)){ this.retT=2.5; this.ol('uyari',n.yuk.tanim.ad+' listede yok') } } } this.retT=Math.max(0,(this.retT||0)-dt); if(!n.yuk&&n.z>6.9&&!n.mesgul) P.z=6.9
     // karşılık vermeyen oyuncunun fazladan yalpası
     if(s.yalpa&&s.tepkisiz&&s.yalpa.t>.62&&!(this.bot.bekle>0)){ s.tepkisiz=false; s.yalpa.ek.push({t:s.yalpa.t,s:.55,A:7*Math.PI/180,yon:s.yalpa.yon}); this.ol('denge','gec') }
+    if(!this.bitti&&this.rol=='sak'&&!s.tasiyan&&!s.kamyonda&&this.goruluyor()) this.bakildi=(this.bakildi||0)+dt
     if(s.tasiyan) this.tasima+=Math.abs(n.Y.hiz)*dt
     if(s.kamyonda&&this.rol=='sak'&&!this.bitti&&(this.kamT=(this.kamT||0)+dt)>2.6) this.son('kacti') }   // oyuncu kamyondaysa beklemesin
   ciz(dt){ this.nak.ciz(); for(const e of this.L) e.ciz(dt) }
-  son(neden){ if(this.bitti) return; this.bitti=true; const s=this.sahte,l=this.liste.every(l=>l.tamam),kac=s.kamyonda; this.sonuc={neden,liste:l,kacti:kac,yakalandi:!!this.yakalandi,nakKazandi:!!this.yakalandi||(l&&!kac),metre:Math.max(1,Math.round(this.tasima)),kacinci:s.kacinci}; this.ol('son',this.sonuc) }
+  son(neden){ if(this.bitti) return; this.bitti=true; const s=this.sahte,l=this.liste.every(l=>l.tamam),kac=s.kamyonda; this.sonuc={neden,liste:l,kacti:kac,yakalandi:!!this.yakalandi,nakKazandi:!!this.yakalandi||(l&&!kac),metre:Math.max(1,Math.round(this.tasima)),bakis:Math.round(this.bakildi||0),kacinci:s.kacinci}; this.ol('son',this.sonuc) }
 }
