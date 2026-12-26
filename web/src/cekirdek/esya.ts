@@ -99,7 +99,7 @@ export function yalpaAci(y: Yalpa | null): number {
 }
 
 /** Yürüyen cisim ile duran eşyalar: önce durdurur, itmeyi sürdürürse eşya kayar. */
-export function carpis(kim: { x: number; y: number; z: number; temas: Map<number, number> }, r: number, h: number, L: readonly Esya[], dt: number, haric: Esya | null, iter: boolean): void {
+export function carpis(kim: { x: number; y: number; z: number; temas: Map<number, number> }, r: number, h: number, L: readonly Esya[], dt: number, haric: Esya | null, iter: boolean, ustte = false): void {
   for (const e of L) {
     if (e === haric || !e.serbest || e.y > kim.y + h || kim.y > e.y + e.tur.h - 0.04 || (e.tur.ustu && kim.y > e.y + e.tur.ustu - 0.09)) continue
     const dx = e.x - kim.x, dz = e.z - kim.z, u = Math.hypot(dx, dz) || 1e-3, m = r + e.tur.yar * 0.92
@@ -107,9 +107,9 @@ export function carpis(kim: { x: number; y: number; z: number; temas: Map<number
     const nx = dx / u, nz = dz / u, t = (kim.temas.get(e.id) ?? 0) + dt * 2
     kim.temas.set(e.id, t)
     let it = 0
-    if (iter && t > (e.kucuk ? 0.18 : 0.6) && e.y < 0.1) {
+    if (iter && t > (e.kucuk ? 0.18 : 0.6) && (e.y < 0.1 || (ustte && e.kucuk))) {
       const v = (e.tur.boy == 'buyuk' ? 0.45 : e.kucuk ? 1.5 : 0.75) * dt, p = { x: e.x + nx * v, y: e.y, z: e.z + nz * v }
-      mobilyadanCik(p, e.tur.yar * 0.86, false); esyaDuvari(p, e.tur.yar * 0.86)
+      mobilyadanCik(p, e.tur.yar * 0.86, ustte && e.kucuk); esyaDuvari(p, e.tur.yar * 0.86)
       const bos = L.every(o => o === e || o === haric || !o.serbest || Math.abs(o.y - e.y) > 0.3 || uzaklik(o, p) >= (o.tur.yar + e.tur.yar) * 0.86 || uzaklik(o, p) >= uzaklik(o, e))
       if (bos) { it = v; e.x = p.x; e.z = p.z; e.bekle = 0.3 }
     }

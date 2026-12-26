@@ -8,7 +8,7 @@ import { gir } from './arayuz.ts'
 import type { EsyaGorunum } from './gorunum/esya-gorunum.ts'
 import { K, R, disi, duvarOn } from './gorunum/dunya.js'
 
-export type Bakis = 'acilis' | 'hazirlik' | 'nak' | 'sak' | 'izle' | 'yakalandi' | 'kapanis'
+export type Bakis = 'acilis' | 'hazirlik' | 'nak' | 'sak' | 'izle' | 'kedi' | 'yakalandi' | 'kapanis'
 const V = (): T.Vector3 => new T.Vector3(), P = V(), H = V(), Q = V()
 const kelepce = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x))
 /** Kamerayı odanın duvarları içinde tutar. */
@@ -37,6 +37,8 @@ export class Kamera {
   private kasada = false
   private t = 0
   bakis: Bakis = 'acilis'
+  /** 'kedi' bakışında izlenen kedi. */
+  kedi: { x: number; y: number; z: number } | null = null
   gec(b: Bakis, ani = false): void { if (b != this.bakis) this.aciY = null; this.bakis = b; if (ani) this.ilk = true }
   /** Kameranın baktığı yön: yürüyüş isteği buna göre döner. */
   yon(): number { return Math.atan2(this.h.x - this.p.x, this.h.z - this.p.z) }
@@ -55,7 +57,7 @@ export class Kamera {
   }
   /** Kamera ile hedef arasında kalan eşyayı saydamlaştırır. */
   solma(L: Iterable<EsyaGorunum>, haric: Esya | null, dt: number): void {
-    const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'yakalandi', p = this.p, h = this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1
+    const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || this.bakis == 'yakalandi', p = this.p, h = this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1
     for (const g of L) {
       const e = g.e; let hedef = 1
       if (ac && e !== haric && e.serbest && e.tur.h > 0.25) {
@@ -85,7 +87,7 @@ export class Kamera {
     this.t += dt
     let f = 50, hp = 6, hh = 9, rol = 0
     if (gir.bakDX || gir.bakDY) {
-      if (this.bakis == 'sak' || this.bakis == 'izle' || (this.bakis == 'nak' && !n?.yuk)) { this.yaw -= gir.bakDX * 0.0062; this.yuk = kelepce(this.yuk + gir.bakDY * 0.004, -0.3, 0.6); this.serbest = 1.6 }
+      if (this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || (this.bakis == 'nak' && !n?.yuk)) { this.yaw -= gir.bakDX * 0.0062; this.yuk = kelepce(this.yuk + gir.bakDY * 0.004, -0.3, 0.6); this.serbest = 1.6 }
       gir.bakDX = gir.bakDY = 0
     }
     this.serbest -= dt
@@ -123,6 +125,11 @@ export class Kamera {
         H.set(m.x + s * 0.55 + c * sg, m.y + 1.08, m.z + c * 0.55 - s * sg); this.arka(m.x, m.y + 1.12, m.z, d, e, sg)
         if (m.z < 3.3) { iceri(P); this.ferahla(m.x, m.z, d * 0.94, 0.95, dt) } else koridor(P, m.z)
         f = dik ? 60 : 54; hp = 8; engelli = true
+        break
+      }
+      case 'kedi': {
+        const e = this.kedi!, y = e.y + 0.34, d = dik ? 3.1 : 2.5
+        H.set(e.x, y, e.z); this.arka(e.x, y, e.z, d, 0.4 + this.yuk + this.kalk * 0.4, 0); iceri(P); this.ferahla(e.x, e.z, d, y, dt); f = dik ? 62 : 56; hp = 8; hh = 12; engelli = true
         break
       }
       case 'sak': {

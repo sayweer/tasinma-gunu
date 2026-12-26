@@ -3,6 +3,7 @@
 import { BotSaklanan } from './cekirdek/botlar.ts'
 import { El, type Durum, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
 import { carpis, type EkYalpa } from './cekirdek/esya.ts'
+import type { Kedi } from './cekirdek/kedi.ts'
 import { oku, yazD } from './depo.ts'
 import { TUR, TURLER } from './cekirdek/katalog.ts'
 import { aci, sonum, uzaklik } from './cekirdek/sayi.ts'
@@ -15,7 +16,8 @@ export type Mesaj =
   | { t: 'h'; no: number; p: number[] }
   | { t: 'zar' | 'ses' | 'zipla'; no: number }
   | { t: 'denge'; no: number; nasil: 'iyi' | 'gec' | 'ters'; ek: EkYalpa | null }
-  | { t: 'hazir' }
+  | { t: 'kedi'; i: number; p: number[] }
+  | { t: 'miyav'; i: number }
 type Gelen = { t: 'kisiler'; L: Kisi[] } | { t: 'dolu' } | { t: 'koptu' } | { t: 'm'; k: string; m: Mesaj }
 
 const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789'
@@ -55,7 +57,7 @@ export class Bag {
 const y3 = (x: number): number => Math.round(x * 1000) / 1000
 const DURUM: Durum[] = ['serbest', 'kucakta', 'kamyonda', 'yakalandi', 'evde']
 const EVRE = ['saklan', 'tasi', 'bitti'] as const
-interface Goruntu { v: number; h: number; z: number; c: number; y: number; l: number[]; n: number[]; E: number[][]; S: number[][] }
+interface Goruntu { v: number; h: number; z: number; c: number; y: number; l: number[]; n: number[]; E: number[][]; S: number[][]; K: number[][] }
 type OlayM = { t: Olay['t']; e?: number; s?: number; p?: number[]; g?: [number, number]; [k: string]: unknown }
 
 // ---------- hakem ----------
@@ -65,6 +67,7 @@ export class Hakem {
   private tam = 0
   private hedef = new Map<number, { p: number[]; t: number }>()
   private sus = new Map<number, number>()
+  private kediP = new Map<number, number[]>()
   el: El
   private bag: Bag
   constructor(el: El, bag: Bag) {
@@ -78,10 +81,17 @@ export class Hakem {
     if ('e' in o && o.e) { m.e = o.e.id; m.p = [y3(o.e.x), y3(o.e.y), y3(o.e.z), y3(o.e.yon)] }
     if ('s' in o && o.s) { m.s = o.s.no; if (t == 'donustu') m.g = [TURLER.indexOf(o.s.esya.tur.kod), o.s.esya.tur.gor.indexOf(o.s.esya.gor)]; if (t == 'denge') m.ek = o.s.esya.yalpa?.ek.at(-1) ?? null }
     if (t == 'indi') { const s = this.el.sahip((o as { e: Saklanan['esya'] }).e); if (s?.uzak) { this.hedef.delete(s.no); this.sus.set(s.no, 0.35) } }
+    if (o.t == 'kedi' && o.s.kim != KIM) this.kediBagla(o.kedi)
     if (t == 'dustu' || t == 'uyari' || t == 'zipladi') return
     this.bag.yolla({ t: 'olay', o: m })
   }
   al(kim: string, m: Mesaj): void {
+    if (m.t == 'kedi' || m.t == 'miyav') {
+      const k = this.el.kediler[m.i]
+      if (!k || k.sahip < 0 || this.el.saklananlar[k.sahip]?.kim != kim) return
+      if (m.t == 'miyav') this.el.miyavla(m.i); else if (m.p.length == 6 && m.p.every(Number.isFinite)) this.kediP.set(m.i, m.p)
+      return
+    }
     if (!('no' in m)) return
     const s = this.el.saklananlar[m.no]
     if (!s || s.kim != kim) return
@@ -89,6 +99,11 @@ export class Hakem {
     else if (m.t == 'ses') this.el.sesCikar(s)
     else if (m.t == 'zipla') this.el.bildir({ t: 'zipladi', e: s.esya })
     else if (m.t == 'denge' && s.tepki == 'bekle' && s.esya.yalpa) { s.tepki = 'verdi'; if (m.ek) s.esya.yalpa.ek.push({ ...m.ek, t: s.esya.yalpa.t + 0.01 }); this.el.bildir({ t: 'denge', s, nasil: m.nasil }) }
+  }
+  /** Kedi oyuncunun cihazında yürür; eşyaları ittiği burada hesaplanır. */
+  private kediBagla(i: number): void {
+    const k = this.el.kediler[i]!
+    k.uzak = dt => { const p = this.kediP.get(i); if (!p) return; kediUygula(k, p, dt); carpis({ x: k.x, y: k.y, z: k.z, temas: k.temas }, 0.15, 0.4, this.el.L, dt, null, true, true) }
   }
   private yurut(s: Saklanan, dt: number): void {
     const e = s.esya, h = this.hedef.get(s.no); this.sus.set(s.no, Math.max(0, (this.sus.get(s.no) ?? 0) - dt))
@@ -110,6 +125,7 @@ export class Hakem {
       v: EVRE.indexOf(o.evre), h: y3(o.hazirlik), z: y3(o.sure), c: o.civi, y: o.yuklenen, l: o.liste.map(l => (l.tamam ? 1 : 0)),
       n: [n.x, n.z, n.yon, n.hiz, n.donHiz, n.comel, n.tut, n.kaldirma, n.itme, n.geril, n.nisan].map(y3).concat(n.yuk ? n.yuk.id : -1),
       E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0]),
+      K: o.kediler.map(k => [k.x, k.y, k.z, k.yon, k.hiz, k.yerde ? 1 : 0, k.sahip].map(y3)),
     } })
   }
   /** Kopan oyuncunun eşyasını bot devralır, dönünce geri alır. */
@@ -129,20 +145,29 @@ function uygula(e: Saklanan['esya'], p: number[], dt: number, dur: boolean): voi
   e.yon += aci(e.yon, yon) * k; e.hiz = dur ? 0 : hiz; e.yuruyor += ((dur ? 0 : yur) - e.yuruyor) * k; e.yerde = !!yerde; e.vy = 0; if (e.yuruyor > 0.05) e.faz += dt * (9 + e.hiz * 2.6)
 }
 
+function kediUygula(k: Kedi, p: number[], dt: number): void {
+  const u = sonum(18, dt), [x, y, z, yon, hiz, yerde] = p as [number, number, number, number, number, number]
+  if (Math.hypot(x - k.x, z - k.z) > 1.4) { k.x = x; k.z = z; k.y = y } else { k.x += (x - k.x) * u; k.z += (z - k.z) * u; k.y += (y - k.y) * sonum(26, dt) }
+  k.yon += aci(k.yon, yon) * u; k.hiz = hiz; k.yerde = !!yerde; k.faz += dt * (hiz > 0.05 ? 5 + hiz * 4.4 : 0); k.otur += ((hiz < 0.05 && yerde ? 1 : 0) - k.otur) * sonum(2.2, dt)
+}
+
 // ---------- öteki cihazlar ----------
 export class UzakEl extends El {
   private bag: Bag
   private g: Goruntu | null = null
   private hed = new Map<number, number[]>()
   private yayT = 0
+  private kediT = 0
   private dinle: (o: Olay) => void
   /** Hakemden son görüntüden beri geçen süre. */
   sessiz = 0
   /** Sıradaki görüntüde kendi eşyasının yeri de hakemden alınır (ilk açılış ve yeniden bağlanma). */
   esitle = true
   constructor(k: Kurulum, ol: (o: Olay) => void, bag: Bag) {
-    super(k, ol); this.bag = bag; this.dinle = ol
+    super(k, ol); this.bag = bag; this.dinle = ol; this.kediler.forEach((_, i) => this.kediBagla(i))
   }
+  private kediP: number[][] = []
+  private kediBagla(i: number): void { const k = this.kediler[i]!; k.uzak = dt => { const p = this.kediP[i]; if (p) kediUygula(k, p, dt) } }
   private get benim(): Saklanan | null { return this.saklananlar.find(s => s.kim == KIM) ?? null }
   al(m: Mesaj): void {
     if (m.t == 'durum') this.goruntu(m.d)
@@ -159,6 +184,8 @@ export class UzakEl extends El {
       if (e.gor != gor) e.donus(t, gor)
       s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]
     })
+    this.kediP = g.K; while (this.kediler.length < g.K.length) { this.kediler.push(this.yeniKedi()); this.kediBagla(this.kediler.length - 1) }
+    g.K.forEach((a, i) => { const k = this.kediler[i]!; if (a[6]! >= 0 && k.sahip != a[6]) { k.yonet(a[6]!); if (this.benimMi(a[6]!)) { k.uzak = null; k.x = a[0]!; k.y = a[1]!; k.z = a[2]!; this.dinle({ t: 'kedi', s: this.saklananlar[a[6]!]!, kedi: i }) } } })
     const yuk = g.n[11]!, n = this.nak
     for (const a of g.E) {
       const e = this.L[a[0]!]!, f = a[5]!, s = this.sahip(e); e.tasiniyor = !!(f & 1); e.kamyonda = !!(f & 2); e.kirik = !!(f & 4); e.tutus = a[8]!; e.tasYon = a[9]!
@@ -173,6 +200,7 @@ export class UzakEl extends El {
   private olayGeldi(m: OlayM): void {
     const e = m.e == null ? null : this.L[m.e]!, s = m.s == null ? null : this.saklananlar[m.s]!
     if (m.t == 'evre') { if (m.evre == 'tasi') this.basladi(-0.1, 4.4, Math.PI); return }
+    if (m.t == 'kedi') return // görüntüden okunur: yeniden bağlanan da kediliğini bulur
     if (m.t == 'son') { if (this.evre == 'bitti') return; this.evre = 'bitti'; this.sonuc = m.sonuc as Sonuc; for (const q of this.saklananlar) if (q.durum == 'serbest' || q.durum == 'kucakta') q.durum = 'evde'; this.dinle({ t: 'son', sonuc: this.sonuc }); return }
     if (m.t == 'salla' && e) { e.yalpa = { t: 0, yon: m.yon as number, A: e.A, k: e.k, ek: [] }; const q = this.sahip(e); if (q) { q.tepki = 'bekle'; q.bot?.sallandi(m.yon as number) } }
     if (m.t == 'niyet') this.nak.geril = 0.01
@@ -185,6 +213,7 @@ export class UzakEl extends El {
     const { e: _e, s: _s, p: _p, g: _g, ek: _k, ...kalan } = m
     this.dinle({ ...kalan, ...(e ? { e } : {}), ...(s ? { s } : {}) } as unknown as Olay)
   }
+  override miyavla(i: number): void { const k = this.kediler[i]; if (k && k.miyavT <= 0) { k.miyavT = 1.2; this.bag.yolla({ t: 'miyav', i }) } }
   override zar(s: Saklanan): void { if (s.durum == 'serbest' && s.zarT <= 0 && this.evre != 'bitti') { s.zarT = 1; this.bag.yolla({ t: 'zar', no: s.no }) } }
   override sesCikar(s: Saklanan): void { if (this.evre == 'tasi' && s.durum == 'serbest') this.bag.yolla({ t: 'ses', no: s.no }) }
   override zipla(s: Saklanan): void { const y = s.esya.yerde; super.zipla(s); if (y && !s.esya.yerde) this.bag.yolla({ t: 'zipla', no: s.no }) }
@@ -214,6 +243,7 @@ export class UzakEl extends El {
       if (h) uygula(e, h, dt, this.sessiz > 0.6 && !s?.kim)
     }
     n.yukuTasi()
+    if (this.evre != 'bitti') this.kediler.forEach((k, i) => { k.adim(dt, this.L, n); if (ben && k.sahip == ben.no && !k.uzak && (this.kediT += dt) > 0.05) { this.kediT = 0; this.bag.yolla({ t: 'kedi', i, p: [k.x, k.y, k.z, k.yon, k.hiz].map(y3).concat(k.yerde ? 1 : 0) }) } })
     if (!ben || this.evre == 'bitti') return
     ben.zarT = Math.max(0, ben.zarT - dt); if (this.evre == 'tasi' && ben.durum == 'serbest') ben.sesT -= dt
     const e = ben.esya

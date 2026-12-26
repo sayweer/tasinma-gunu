@@ -19,8 +19,8 @@ export const S=new T.Scene(); S.background=new T.Color('#1d120b'); export const 
 const yon=new T.LoadingManager(); yon.onProgress=(_,a,b)=>{$('#cubuk i').style.transform=`scaleX(${a/b})`}; yon.onError=u=>{$('#hata').textContent='Bir dosya yüklenemedi: '+u.split('/').pop()+'. Sayfayı yenile.'}
 const gx=new GLTFLoader(yon).setMeshoptDecoder(MeshoptDecoder), tx=new T.TextureLoader(yon), taban='v/', glb=a=>gx.loadAsync(taban+a+'.glb').then(g=>g.scene)
 export const bekleyen=[], doku=(a,renkli,tekrar)=>{let c; bekleyen.push(new Promise(r=>c=r)); const t=tx.load(taban+a+'.webp',()=>{ const g=t.image; if(kal=='dusuk'&&g.width>=1024&&!/isik|zemin/.test(a)){ const k=document.createElement('canvas'); k.width=g.width>>1; k.height=g.height>>1; k.getContext('2d').drawImage(g,0,0,k.width,k.height); t.image=k; t.needsUpdate=true } c() },undefined,()=>c()); t.flipY=false; t.colorSpace=renkli?T.SRGBColorSpace:T.NoColorSpace; if(tekrar) t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=AY.an; return t}
-const TUY={kanepe:.30,berjer:.26,berjer2:.40,ayi:.34,sandalye:.12}, KUMAS=new Set(['kanepe','berjer','berjer2']), NORMALLI=new Set(['kanepe','berjer','berjer2','puf','top','pazar_arabasi'])
-const MODELLER=[...new Set([...Object.values(TUR).flatMap(t=>t.gor),...SABITLER.map(s=>s.model),'ayak','hali'])]
+const TUY={kanepe:.30,berjer:.26,berjer2:.40,ayi:.34,sandalye:.12,kedi:.3,kedi_bacak:.3,kedi_kuyruk:.3}, KUMAS=new Set(['kanepe','berjer','berjer2']), NORMALLI=new Set(['kanepe','berjer','berjer2','puf','top','pazar_arabasi','kedi'])
+const MODELLER=[...new Set([...Object.values(TUR).flatMap(t=>t.gor),...SABITLER.map(s=>s.model),'ayak','kedi','kedi_bacak','kedi_kuyruk','hali'])]
 export const yan=new Yansima(kal=='yuksek'?900:640); yan.acik=kal!='dusuk'&&P.get('yan')!='0'
 export const esya={}, golge={}, kor=new T.MeshBasicMaterial({color:new T.Color(3,.9,.2)})
 function esyaKur(ad,g){ const k=new T.Group(); k.name=ad; g.traverse(o=>{ if(!o.isMesh) return; o.castShadow=true; o.receiveShadow=true

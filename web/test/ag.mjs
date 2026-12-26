@@ -26,7 +26,7 @@ try {
     }
     say('yerler birbirini tutuyor', n > 10 && sapma < 1.1, `${n} örnek, en çok ${sapma.toFixed(2)} m`)
     if ((await T[el].de('__o.mod')) == 'el') await T[el].de(`__o.el.sure=0.05`)
-    await Promise.all(T.map(t => t.bekle(`__o.mod=='sonuc'`, 12000)))
+    await Promise.all(T.map(t => t.bekle(`__o.mod=='sonuc'`, 12000))).catch(async h => { console.log((await Promise.all(T.map(t => t.de(`JSON.stringify({mod:__o.mod,evre:__o.el?.evre,sure:__o.el?.sure,sonuc:!!__o.el?.sonuc,sessiz:__o.el?.sessiz,hakem:!!__o.hakem,yuk:__o.el?.nak.yuk?.tur.kod,mesgul:__o.el?.nak.mesgul,S:__o.el?.saklananlar.map(s=>s.durum),kopuk:!document.querySelector('#kopuk').classList.contains('yok')})`)))).join('\n')); throw h })
     const P = await Promise.all(T.map(t => t.de(`JSON.stringify([__o.puan,__o.el.saklananlar.map(s=>s.durum),__o.el.sonuc])`))); say('sonuç ve puan herkeste aynı', new Set(P).size == 1, P[0].slice(0, 230)); if (new Set(P).size > 1) console.log(P.join('\n'))
     if (process.env.FOTO) await Promise.all(T.map((t, i) => t.foto(`${process.env.FOTO}-${el}-son-${i}.jpg`)))
   }

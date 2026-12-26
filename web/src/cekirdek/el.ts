@@ -4,6 +4,7 @@ import { BOY, TUR, TURLER } from './katalog.ts'
 import { diz } from './dizilis.ts'
 import { gorur } from './gorus.ts'
 import { KAPI_X, KASA, duvardanCik, mobilyadanCik } from './oda.ts'
+import { Kedi } from './kedi.ts'
 import { Nakliyeci } from './nakliyeci.ts'
 import { aci, karistir, kis, sec, tohumla, uzaklik, type Rasgele } from './sayi.ts'
 import type { BotNakliyeci, BotSaklanan } from './botlar.ts'
@@ -40,7 +41,7 @@ export interface Kayit { tur: string; tamam: boolean; kacak: number }
 export interface Sonuc { neden: 'sure' | 'liste' | 'bosaldi' | 'oyuncu'; gercek: number; kacak: number; yakalanan: number; kirilan: number; puanNak: number; puan: number[] }
 
 /** Nakliyecinin söylendiği anlar; sözleri görünüm seçer. */
-export type SozAni = 'giris' | 'kaldir' | 'agir' | 'supheli' | 'temiz' | 'gordu' | 'yakaladi' | 'kirdi' | 'dolap' | 'ses' | 'acele'
+export type SozAni = 'giris' | 'kaldir' | 'agir' | 'supheli' | 'temiz' | 'gordu' | 'yakaladi' | 'kirdi' | 'dolap' | 'ses' | 'acele' | 'kedi'
 export type Olay =
   | { t: 'kalkiyor' | 'kalkti' | 'indi'; e: Esya }
   | { t: 'niyet' | 'salla'; e: Esya; yon: number }
@@ -54,6 +55,8 @@ export type Olay =
   | { t: 'uyari'; yazi: string; s?: Saklanan }
   | { t: 'unlem'; im: '?' | '!' }
   | { t: 'soz'; an: SozAni; e?: Esya }
+  | { t: 'miyav'; kedi: number }
+  | { t: 'kedi'; s: Saklanan; kedi: number }
   | { t: 'evre'; evre: Evre }
   | { t: 'tik'; kalan: number }
   | { t: 'son'; sonuc: Sonuc }
@@ -66,6 +69,7 @@ export class El {
   nakBot: BotNakliyeci | null = null
   L: Esya[] = []
   saklananlar: Saklanan[] = []
+  kediler: Kedi[] = []
   liste: Kayit[]
   evre: Evre = 'saklan'
   sure: number
@@ -106,8 +110,18 @@ export class El {
       no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, sesT: KURAL.hazirlik + 8 + this.r() * 12,
       cesaret: false, tepki: 'yok', erken: 0, yakinT: 0, metre: 0, bakildi: 0, kacinci: 0, tepkiPay: 0, uzak: null, bot: null,
     }))
+    this.kediler.push(this.yeniKedi())
     this.nak.yerlestir(KAPI_X, 5.35, 0)
   }
+  /** Kedinin kendi rastgeleliği vardır: elin dizilişini ve zarları etkilemez. */
+  protected yeniKedi(): Kedi { const r = tohumla(this.k.tohum + 101 * (this.kediler.length + 1)); return new Kedi(-2.4 + r() * 1.2, 1.2 + r(), r() * 6, r) }
+  /** Yakalanan oyuncu eldeki ilk sahipsiz kediye geçer; yoksa yenisi gelir. */
+  kediOl(s: Saklanan): number {
+    let i = this.kediler.findIndex(k => k.sahip < 0)
+    if (i < 0) { this.kediler.push(this.yeniKedi()); i = this.kediler.length - 1 }
+    this.kediler[i]!.yonet(s.no); return i
+  }
+  miyavla(i: number): void { const k = this.kediler[i]; if (k && k.miyavT <= 0 && this.evre != 'bitti') { k.miyavT = 1.2; this.ol({ t: 'miyav', kedi: i }) } }
   bildir(o: Olay): void { this.ol(o) }
   sahip(e: Esya): Saklanan | null { return e.kacak >= 0 ? this.saklananlar[e.kacak]! : null }
   kalanTurler(): string[] { return [...new Set(this.liste.filter(l => !l.tamam).map(l => l.tur))] }
@@ -162,6 +176,7 @@ export class El {
       if (s && s.durum == 'serbest' && gorur(n, e, this.L, 1.35)) {
         s.durum = 'yakalandi'; s.istek = { x: 0, z: 0 }; e.hiz = 0; e.donuk = true
         this.ol({ t: 'civi', e, isabet: true, kalan: this.civi })
+        if (s.kim && this.tekOyuncu < 0) this.ol({ t: 'kedi', s, kedi: this.kediOl(s) })
       } else if (!s && e.serbest) {
         e.kirik = true; this.kirilan++; this.sure = Math.max(1, this.sure - KURAL.kirCeza)
         this.ol({ t: 'civi', e, isabet: false, kalan: this.civi })
@@ -248,8 +263,10 @@ export class El {
       if (e.bekle > 0) e.bekle -= dt
       if (e.serbest && !(e.kacak >= 0 && this.saklananlar[e.kacak]!.uzak && this.saklananlar[e.kacak]!.durum == 'serbest')) { const v = e.fizik(dt, this.L); if (v > 1.4) this.ol({ t: 'dustu', e, hiz: v }) }
     }
+    if (this.evre != 'bitti') this.kediler.forEach((k, i) => { k.adim(dt, this.L, n); if (k.sahip < 0 && !k.uzak && this.r2() < dt / 14) this.miyavla(i) })
     this.bittiMi(dt)
   }
+  private r2 = tohumla(5)
   private nakAdim(dt: number): void {
     const n = this.nak
     n.guncelle(dt, this.evre == 'tasi')

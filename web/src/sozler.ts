@@ -12,6 +12,7 @@ const ORTAK: Record<SozAni, string[]> = {
   kirdi: ['Eyvah, gerçekmiş.', 'Bunu maaşımdan keserler.', 'Kimse görmedi.'],
   dolap: ['Ben biraz dışarı çıkayım.', 'Kamyona bakıp geleyim.', 'Çay molası!'],
   ses: ['O ses ne?', 'Kim o?', '{e} mi öttü?'],
+  kedi: ['Pist!', 'Kedi, rahat dur!', 'Onu bırak!', 'Sen de mi gidiyorsun?'],
   acele: ['Kamyon kalkıyor!', 'Hadi hadi hadi!', 'Son yük!'],
 }
 const OZEL: Record<string, Partial<Record<SozAni, string[]>>> = {

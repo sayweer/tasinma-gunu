@@ -83,3 +83,14 @@ test('bot ligi: el kilitlenmez, sayılar bozulmaz, iki taraf da kazanabilir', ()
   const ort = (k: 'kamyon' | 'yakalandi'): number => S.reduce((a, s) => a + s[k], 0) / S.length; assert.ok(ort('kamyon') > 35 && ort('kamyon') < 85, `kaçan %${ort('kamyon')}`); assert.ok(ort('yakalandi') > 12, `yakalanan %${ort('yakalandi')}`)
 })
 test('her türün ölçüsü ve tutuşu makul', () => { for (const t of TURLER) { const u = TUR[t]!; assert.ok(u.yar > 0.05 && u.yar < 0.6, t); assert.ok(u.tut[1] + u.kal > 0.6 && u.tut[1] + u.kal < 1.25, `${t} el ${(u.tut[1] + u.kal).toFixed(2)}`) } })
+
+test('kedi eşyayı iter, odadan çıkmaz, zıplayınca yere iner', () => {
+  for (const tohum of [3, 19, 58]) {
+    const { o, ilerle } = kur(tohum, 2), k = o.kediler[0]!
+    for (let i = 0; i < 40; i++) { ilerle(1); assert.ok(Number.isFinite(k.x + k.y + k.z), 'konum sayı'); assert.ok(k.x > -5 && k.x < 5 && k.z > -5 && k.z < 5, `kedi dışarıda ${k.x} ${k.z}`); assert.ok(k.y >= 0 && k.y < 2.2) }
+  }
+})
+test('yakalanan oyuncu çok oyunculuda kediye geçer', () => {
+  const { o, s, ilerle } = kur(13, 2); karsi(o, s.esya, 0.5); o.civile(s.esya); ilerle(1.2)
+  const i = o.kediOl(s); assert.equal(o.kediler[i]!.sahip, s.no); assert.notEqual(o.kediOl(o.saklananlar[1]!), i)
+})

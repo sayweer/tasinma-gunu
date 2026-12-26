@@ -62,7 +62,7 @@ export class Efekt {
     for (let i = 0; i < 10; i++) this.at(p.x, p.y, p.z, r(-0.6, 0.6) + Math.sin(a) * 1.4, r(-0.3, 0.8), r(-0.6, 0.6) + Math.cos(a) * 1.4, r(0.1, 0.25), r(0.03, 0.08), KON[1]!)
   }
   /** Eşyanın çıkardığı ses, yerde açılan bir halka olarak da görünür. */
-  sesHalka(e: Esya, cesaret: boolean): void { const d = this.dalga.reduce((a, b) => (a.t < b.t ? a : b)); d.t = 1; d.m.position.set(e.x, e.y + 0.03, e.z); (d.m.material as T.MeshBasicMaterial).color.set(cesaret ? '#ffcf4a' : '#fff3dc').multiplyScalar(1.6) }
+  sesHalka(e: { x: number; y: number; z: number }, cesaret: boolean): void { const d = this.dalga.reduce((a, b) => (a.t < b.t ? a : b)); d.t = 1; d.m.position.set(e.x, e.y + 0.03, e.z); (d.m.material as T.MeshBasicMaterial).color.set(cesaret ? '#ffcf4a' : '#fff3dc').multiplyScalar(1.6) }
   unlem(t: '?' | '!', n: Nakliyeci): void { for (const k in this.un) if (k != t) this.un[k]!.t = 0; const u = this.un[t]!; this.nk = n; if (u.t <= 0) u.t0 = 0; u.t = t == '!' ? 1.1 : 0.7 }
   isim(t: string, renk: string, yer: () => T.Vector3 | null): void { const s = new T.Sprite(new T.SpriteMaterial({ map: etiketDoku(t, renk), depthTest: false, transparent: true, toneMapped: false })); s.renderOrder = 21; s.scale.set(0.72, 0.18, 1); S.add(s); yan.gizle.push(s); this.etiket.push({ s, yer }) }
   /** Eşyaya saplanan çivi. */

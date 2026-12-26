@@ -25,7 +25,7 @@ function modelKopya(ad: string): { g: T.Group; golge: T.Mesh | null } {
   return { g, golge }
 }
 
-class Gozler {
+export class Gozler {
   kok = new T.Group()
   private goz: { b: T.Mesh; p: T.Mesh; l: T.Mesh }[] = []
   private kirp = 1 + Math.random() * 3
@@ -38,8 +38,8 @@ class Gozler {
       b.castShadow = false; this.kok.add(b, p, l); this.goz.push({ b, p, l })
     }
   }
-  yerlestir(gor: string): void {
-    const [a, y, z, r] = GOZ_OZEL[gor] ?? GOZ[gor]!.goz
+  yerlestir(gor: string | [number, number, number, number]): void {
+    const [a, y, z, r] = typeof gor != 'string' ? gor : GOZ_OZEL[gor] ?? GOZ[gor]!.goz
     this.r = r; this.kok.position.set(0, y, z)
     this.goz.forEach((g, i) => { g.b.position.set((i ? 1 : -1) * a, 0, 0) })
   }

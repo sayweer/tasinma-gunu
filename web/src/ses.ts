@@ -89,6 +89,7 @@ export const ses = {
     const k = cikis(yer, 1.15)
     for (let i = 0; i < hece; i++) { const f = tiz * rs(0.88, 1.12) * (soru && i > hece - 3 ? 1.12 + 0.14 * (i - hece + 3) : 1), ge = i * 0.105 + rs(0, 0.018); ton(f, f * rs(0.86, 1.05), 0.095, 0.17, { c: k, tip: 'sawtooth', ge, a: 0.012 }); hisir(rs(500, 1100), 5, 0.08, 0.16, { c: k, ge }) }
   },
+  miyav: (yer: Yer | null): void => { const k = cikis(yer, 1.1), f = rs(0.92, 1.12); ton(620 * f, 980 * f, 0.16, 0.13, { c: k, tip: 'sawtooth', a: 0.05, tit: [7, 20] }); ton(980 * f, 520 * f, 0.34, 0.15, { c: k, tip: 'sawtooth', ge: 0.13, a: 0.04, tit: [7, 25] }); hisir(1500 * f, 6, 0.4, 0.1, { c: k, a: 0.06, f1: 900 }) },
   slot: (i: number): void => ton(520 + i * 34, 500 + i * 34, 0.05, 0.11, { tip: 'square' }),
   oturdu: (): void => { ton(660, 660, 0.14, 0.16, { tip: 'triangle' }); ton(990, 990, 0.26, 0.16, { tip: 'triangle', ge: 0.09 }) },
   teslim: (): void => { ton(523, 523, 0.12, 0.14, { tip: 'triangle' }); ton(784, 784, 0.18, 0.14, { tip: 'triangle', ge: 0.09 }) },

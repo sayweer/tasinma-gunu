@@ -621,7 +621,46 @@ def ayak():
     return tekle('ayak', P)
 
 
-HEPSI2 = {f.__name__: f for f in (caydanlik, semaver, tencere, tost, vazo, televizyon, radyo, masa_lambasi, gramofon, dunya, telefon, calar_saat, kupa, bavul, gitar, sandalye, puf, ordek, ayi, kumbara, top, sallanan_at, klozet, camasir, buzdolabi, supurge, koni, cuce, kova, pompa, kaktus, vantilator, akvaryum, semsiyelik, fici, bust, kitaplar, portmanto, damacana, pazar_arabasi, davul_firin, legen, camasirlik, masa, ayak)}
+# ---------- evin kedisi ----------
+def _tekir(o, k, k2, b, bol):
+    """Yoğun ağı yüz yüz boyar: tekir çizgi, beyaz göğüs ve patik."""
+    o.data.materials.append(k2); o.data.materials.append(b)
+    for f in o.data.polygons: f.material_index = bol(f.center, f.normal)
+
+
+def kedi():
+    """Kedinin gövdesi ve başı; bacakları ve kuyruğu ayrı parça. Yüzü -Y."""
+    P = []; k = malzeme('kedi-turuncu', '#e08a34', .8); k2 = malzeme('kedi-koyu', '#b45f1c', .8); b = malzeme('kedi-beyaz', '#fbf2e0', .8); pe = malzeme('kedi-pembe', '#f09a92', .6)
+    def g(p):
+        a = (np.abs(p[0]), p[1], p[2]); d = birlestir([elips(p, (0, .075, .185), (.082, .125, .083)), elips(p, (0, -.055, .190), (.074, .095, .078)), kapsul(p, (0, -.105, .215), (0, -.150, .275), .056, .050)], .05)
+        d = yb(d, elips(p, (0, -.180, .315), (.092, .080, .079)), .025); d = yb(d, elips(a, (.026, -.246, .293), (.030, .026, .024)), .014)
+        q = don(tasi(a, .058, -.168, .385), 'y', 16); ku = kapsul(q, (0, 0, -.030), (0, -.006, .034), .034, .008); d = yb(d, yk(ku, np.abs(q[1]) - f32(.017), .010), .012); return d
+    def bol(c, n):
+        if c.y < -.215 and c.z < .315 and abs(c.x) < .062: return 2             # ağız çevresi
+        if c.y < -.085 and c.z < .262 and n.z < .35 and abs(c.x) < .050: return 2
+        if c.z > .392 and n.y < -.75: return 2
+        if c.y < -.12: return 1 if (c.z > .345 and (abs(c.x) < .008 or .022 < abs(c.x) < .034) and c.y < -.17) or (abs(c.x) > .072 and abs(((c.z * 1.0 + c.y * .3) * 36) % 1 - .5) < .20) else 0
+        return 1 if abs(((c.y + .015 * math.sin(c.z * 40)) * 15) % 1 - .5) < .17 and c.z > .165 else 0
+    o = yont('g', g, (-.12, -.30, .08), (.12, .23, .46), .0036, k); _tekir(o, k, k2, b, bol); P.append(o)
+    P.append(yont('burun', lambda p: elips(p, (0, -.270, .309), (.011, .007, .008)), (-.02, -.28, .29), (.02, -.25, .33), .0025, pe))
+    s = malzeme('kedi-biyik', '#fffdf5', .5)
+    for x in (-1, 1):
+        for i in (-1, 0, 1): P.append(boru('biyik', [(x * .036, -.258, .292 + i * .006), (x * .078, -.262, .294 + i * .013), (x * .118, -.250, .290 + i * .021)], .0013, s, 4))
+    return tekle('kedi', P)
+
+
+def kedi_bacak():
+    k = malzeme('kedi-turuncu', '#e08a34', .8); b = malzeme('kedi-beyaz', '#fbf2e0', .8)
+    o = yont('g', lambda p: yk(yb(kapsul(p, (0, 0, -.020), (0, 0, -.140), .031, .021), elips(p, (0, -.014, -.158), (.027, .036, .021)), .015), f32(-.172) - p[2], .004), (-.05, -.07, -.19), (.05, .05, .03), .0038, k); _tekir(o, k, k, b, lambda c, n: 2 if c.z < -.118 else 0); return tekle('kedi_bacak', [o])
+
+
+def kedi_kuyruk():
+    k = malzeme('kedi-turuncu', '#e08a34', .8); k2 = malzeme('kedi-koyu', '#b45f1c', .8); b = malzeme('kedi-beyaz', '#fbf2e0', .8)
+    L = [(0, 0, 0), (0, .070, .030), (0, .115, .100), (0, .120, .185), (0, .085, .250)]
+    o = yont('g', lambda p: birlestir([kapsul(p, L[i], L[i + 1], .021 - .001 * i) for i in range(4)], .02), (-.04, -.03, -.03), (.04, .16, .29), .0038, k); _tekir(o, k, k2, b, lambda c, n: 2 if c.z > .222 else 1 if (c.z * 22) % 1 < .36 else 0); return tekle('kedi_kuyruk', [o])
+
+
+HEPSI2 = {f.__name__: f for f in (caydanlik, semaver, tencere, tost, vazo, televizyon, radyo, masa_lambasi, gramofon, dunya, telefon, calar_saat, kupa, bavul, gitar, sandalye, puf, ordek, ayi, kumbara, top, sallanan_at, klozet, camasir, buzdolabi, supurge, koni, cuce, kova, pompa, kaktus, vantilator, akvaryum, semsiyelik, fici, bust, kitaplar, portmanto, damacana, pazar_arabasi, davul_firin, legen, camasirlik, masa, ayak, kedi, kedi_bacak, kedi_kuyruk)}
 if __name__ == '__main__':
     import sys, time
     ad = sys.argv[sys.argv.index('--') + 1:]; cik = ad[0]; sec = ad[1:] or list(HEPSI2); temizle(); x = 0.; y = 0; L = []
