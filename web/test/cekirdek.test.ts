@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { El, KURAL, puanla, type GunHali, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
 import { Esya } from '../src/cekirdek/esya.ts'
 import { ayakkabiDagit, CIFTLER } from '../src/cekirdek/ayakkabi.ts'
+import { GOREVLER, gorevSec } from '../src/cekirdek/gorevler.ts'
 import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
 import { DUZLUKLER, SINIR } from '../src/cekirdek/oda.ts'
@@ -12,7 +13,7 @@ import { lig } from './lig.ts'
 
 const DT = 1 / 60
 function kur(tohum = 7, kisi = 1): { o: El; olay: Olay[]; s: Saklanan; ilerle: (sn: number, f?: () => void) => void } {
-  const olay: Olay[] = [], o = new El({ nakAd: 'N', nakKim: 'n', saklananlar: Array.from({ length: kisi }, (_, i) => ({ ad: 'S' + i, kim: 's' + i })), tohum, hazirlik: 0 }, e => olay.push(e))
+  const olay: Olay[] = [], o = new El({ nakAd: 'N', nakKim: 'n', saklananlar: Array.from({ length: kisi }, (_, i) => ({ ad: 'S' + i, kim: 's' + i })), tohum, hazirlik: 0, gorevsiz: true }, e => olay.push(e))
   const ilerle = (sn: number, f?: () => void): void => { for (let i = 0; i < sn / DT; i++) { f?.(); o.adim(DT) } }
   ilerle(0.05)
   return { o, olay, s: o.saklananlar[0]!, ilerle }
@@ -197,5 +198,26 @@ test('uzaktaki oyuncu cevap vermezse her eşyada geç kalmış sayılır', () =>
   for (const kod of ['ordek', 'koli', 'buzdolabi', 'klozet']) {
     const { o, s, olay, ilerle } = kur(13); s.esya.donus(kod); s.tepkiPay = 0.5; karsi(o, s.esya); for (const l of o.liste) l.tur = kod
     o.kaldir(s.esya); ilerle(1.6); assert.equal(s.durum, 'kucakta', kod); o.salla(1); ilerle(1.6); assert.ok(olay.some(e => e.t == 'denge' && e.nasil == 'gec'), kod)
+  }
+})
+
+test('gizli görev kamyona binince +2; yakalanan ve evde kalan alamaz; istilada boy görevi çıkmaz', () => {
+  const no = GOREVLER.findIndex(g => g.soz.startsWith('8 saniye')), { o, s, olay, ilerle } = kur(8, 2); s.gorev = no; karsi(o, s.esya, 1.4); ilerle(7); assert.ok(!s.gorevOldu); ilerle(1.5); assert.ok(s.gorevOldu)
+  assert.equal(olay.filter(q => q.t == 'gorev').length, 1); assert.deepEqual(puanla(s), [], 'daha kamyonda değil')
+  for (const l of o.liste) if (l.tur == s.esya.tur.kod) l.tamam = false
+  o.kaldir(s.esya); ilerle(1.2); o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(2.5, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); assert.equal(s.durum, 'kamyonda'); assert.equal(puanla(s).find(q => q.ad == 'Görev')?.p, KURAL.gorevPuan)
+  for (let t = 0; t < 200; t++) assert.ok(!/hüner|Büyük|Küçük/.test(GOREVLER[gorevSec('istila', () => (t % 97) / 97)]!.soz))
+})
+test('her görev yapılabilir', () => {
+  const dene: Record<string, (q: ReturnType<typeof kur>) => void> = {
+    Kedi: q => { for (let i = 0; i < 4 * 60; i++) { const k = q.o.kediler[0]!; k.x = q.s.esya.x + 0.4; k.z = q.s.esya.z; k.y = 0; q.ilerle(DT) } },
+    Mobilya: q => { q.s.esya.donus('ordek'); q.s.esya.x = -0.5; q.s.esya.z = 0.3; q.s.esya.y = 0.44; q.o.nak.yerlestir(-0.5, 1, Math.PI); q.o.kaldir(q.s.esya); q.ilerle(1.5) },
+    Kapıya: q => { q.s.esya.x = 3.4; q.s.esya.z = -2; q.s.esya.y = 0; q.o.nak.yerlestir(3.2, -1, Math.PI); q.o.kaldir(q.s.esya); q.ilerle(1.5) },
+    Sallanınca: q => { karsi(q.o, q.s.esya); q.o.kaldir(q.s.esya); q.ilerle(1.6); q.o.salla(1); for (let i = 0; i < 60 && q.s.tepki != 'bekle'; i++) q.ilerle(DT); q.o.dengele(q.s, -1) },
+    Üç: q => { for (const k of ['top', 'radyo', 'kaktus']) { q.s.esya.donus(k); q.ilerle(0.2) } },
+  }
+  for (const [ad, f] of Object.entries(dene)) { const q = kur(8, 2); q.s.gorev = GOREVLER.findIndex(g => g.soz.startsWith(ad)); assert.ok(q.s.gorev >= 0, ad); f(q); assert.ok(q.s.gorevOldu, ad) }
+  for (const [bas, kod, sure] of [['İlk', 'ordek', 100], ['Son', 'ordek', 30], ['Büyük', 'klozet', 60], ['Küçük', 'ordek', 60]] as const) {
+    const { o, s, ilerle } = kur(8, 2); s.gorev = GOREVLER.findIndex(g => g.soz.startsWith(bas)); s.esya.donus(kod); o.liste[0]!.tur = kod; karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.6); o.sure = sure; o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(3, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); assert.equal(s.gorevCep, 1, bas)
   }
 })

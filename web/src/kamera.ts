@@ -102,6 +102,8 @@ export class Kamera {
   }
   /** Sonuç yazısı alttayken sahne yukarı kayar. */
   sonucta = false
+  /** Sonuç yazısının üst kenarı, ekran boyuna oranla: kısa telefonda yazı yukarı çıkar, sahne de onunla kayar. */
+  yaziUst = 0.4
   /** Suçüstü sahnesi nakliyecisiz: evde unutulan, arkasında açık kapıyla tek başına. */
   tek = false
   private kayX = 0
@@ -141,7 +143,7 @@ export class Kamera {
             if (q > en) { en = q; this.aciY = a }
           }
         }
-        P.set(x + Math.sin(this.aciY!) * uz, yk + e.y * (this.tek ? 1 : 0.5), z + Math.cos(this.aciY!) * uz); iceri(P); f = dik ? 62 : 54; if (this.sonucta) { if (dik) yY = 0.25; else yX = 0.2 }
+        P.set(x + Math.sin(this.aciY!) * uz, yk + e.y * (this.tek ? 1 : 0.5), z + Math.cos(this.aciY!) * uz); iceri(P); f = dik ? 62 : 54; if (this.sonucta) { if (dik) { const kisa = kelepce(0.4 - this.yaziUst, 0, 0.12); yY = 0.25 + kisa; f += kisa * 130 } else yX = 0.2 }
         hp = 3; hh = 4
         break
       }
@@ -149,7 +151,7 @@ export class Kamera {
         const u = yum(0.2, 2.6, son); P.set(0.55 - 0.35 * u, 2.25, 3.75 + 0.6 * u); // sonuç yazısı dik ekranda altta, yatık ekranda soldadır: sahne boş kalan yana kayar
         const uzun = kelepce((this.kacakBoy - 1.1) / 0.8, 0, 1.35) // portmanto, buzdolabı gibi uzunların başı kesilmesin
         P.z -= (dik ? 1.1 : 0.55) * uzun
-        H.set(this.sonucta && !dik ? 1.15 : -0.12, (this.sonucta ? (dik ? -0.5 : 1.25) : 1.55) + (dik ? 0.62 : 0.16) * uzun, 7.7); f = dik ? 80 : this.sonucta ? 60 : 52; hp = son < 0.05 ? 999 : 4; hh = 4
+        H.set(this.sonucta && !dik ? 1.15 : -0.12, (this.sonucta ? (dik ? -0.5 : 1.25) : 1.55) + (dik ? 0.62 : 0.16) * uzun, 7.7); f = dik ? 80 : this.sonucta ? 60 : 52; if (this.sonucta && dik) yY = kelepce(0.4 - this.yaziUst, 0, 0.2); hp = son < 0.05 ? 999 : 4; hh = 4
         break
       }
       case 'izle':
