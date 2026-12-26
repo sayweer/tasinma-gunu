@@ -3,9 +3,10 @@ import * as T from 'three'
 import type { El, Saklanan } from './cekirdek/el.ts'
 import { yalpaAci, type Esya } from './cekirdek/esya.ts'
 import { KAPI_X } from './cekirdek/oda.ts'
-import { aci, sonum, yum } from './cekirdek/sayi.ts'
+import { aci, sonum, uzaklik, yum } from './cekirdek/sayi.ts'
 import { gir } from './arayuz.ts'
 import type { EsyaGorunum } from './gorunum/esya-gorunum.ts'
+import type { KediGorunum } from './gorunum/kedi-gorunum.ts'
 import type { Solan } from './gorunum/solan.ts'
 import { K, R, disi, duvarOn } from './gorunum/dunya.js'
 
@@ -61,7 +62,7 @@ export class Kamera {
     return n
   }
   /** Kamera ile hedef arasında kalan eşyayı saydamlaştırır. */
-  solma(L: Iterable<EsyaGorunum>, sabit: readonly SabitGorunum[], haric: Esya | null, dt: number): void {
+  solma(L: Iterable<EsyaGorunum>, kediler: readonly KediGorunum[], sabit: readonly SabitGorunum[], haric: Esya | null, dt: number): void {
     const ac = this.bakis == 'nak' || this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || this.bakis == 'yakalandi', p = this.p, h = this.h, dx = h.x - p.x, dz = h.z - p.z, u = dx * dx + dz * dz || 1
     for (const g of L) {
       const e = g.e; let hedef = 1
@@ -70,6 +71,10 @@ export class Kamera {
         if (t < 0.8 && m < e.tur.yar + 0.16 && y < e.y + e.tur.h + 0.1 && y > e.y - 0.1) hedef = t < 0.3 ? 0.08 : 0.3
       }
       sol(g.solan, hedef, dt)
+    }
+    for (const g of kediler) {
+      const k = g.k, t = kelepce(((k.x - p.x) * dx + (k.z - p.z) * dz) / u, 0, 1), onde = ac && k !== this.kedi && t < 0.8 && Math.hypot(p.x + dx * t - k.x, p.z + dz * t - k.z) < 0.4 && p.y + (h.y - p.y) * t < k.y + 1
+      sol(g.solan, onde ? 0.12 : 1, dt)
     }
     const ty = haric && this.bakis == 'sak' ? haric.y + 0.1 : h.y // kendi eşyanın dibi görünsün
     for (const g of sabit) { // sabit mobilya kutuludur: bakış çizgisi üstünden geçiyorsa solmaz
@@ -96,12 +101,14 @@ export class Kamera {
   }
   /** Sonuç yazısı alttayken sahne yukarı kayar. */
   sonucta = false
+  private kayX = 0
+  private kayY = 0
   /** Kapanışta kamyondaki en uzun kaçağın boyu. */
   kacakBoy = 0
   adim(dt: number, el: El | null, ben: Saklanan | null, son: number): void {
     const o = innerWidth / innerHeight, dik = o < 1, n = el?.nak ?? null
     this.t += dt
-    let f = 50, hp = 6, hh = 9, rol = 0
+    let f = 50, hp = 6, hh = 9, rol = 0, yX = 0, yY = 0
     if (gir.bakDX || gir.bakDY) {
       if (this.bakis == 'sak' || this.bakis == 'izle' || this.bakis == 'kedi' || (this.bakis == 'nak' && !n?.yuk)) { this.yaw -= gir.bakDX * 0.0062; this.yuk = kelepce(this.yuk + gir.bakDY * 0.004, -0.3, 0.6); this.serbest = 1.6 }
       gir.bakDX = gir.bakDY = 0
@@ -119,14 +126,20 @@ export class Kamera {
         P.set(-0.1 + Math.sin(a) * 2.6 + (dik ? 0 : -0.75), 1.75, 5.35 - Math.cos(a) * (dik ? 2.05 : 1.75)); H.set(-0.1 + (dik ? 0 : -0.42), dik ? 1.32 : 1.42, 5.5); f = dik ? 62 : 52; hp = 5
         break
       }
-      case 'yakalandi': {
-        const e = (ben ?? el!.saklananlar.find(s => s.durum == 'yakalandi') ?? el!.saklananlar[0]!).esya, x = (e.x + n!.x) / 2, z = (e.z + n!.z) / 2
-        H.set(x, 0.7 + e.y * 0.5, z)
+      case 'yakalandi': { // önde yakalanan ve yüzü, arkasında sevinen nakliyeci
+        const e = (ben ?? el!.saklananlar.find(s => s.durum == 'yakalandi') ?? el!.saklananlar[0]!).esya, x = (e.x + n!.x) / 2, z = (e.z + n!.z) / 2, uz = dik ? 3.6 : 3.1
+        const yk = dik ? 0.85 : 1.65 // dik ekranda alçak kamera: yakındaki eşya da uzaktaki adam da yazının üstünde kalır
+        H.set(x, (dik ? 0.72 + Math.max(0, e.tur.h - 1.3) * 0.6 : 0.8) + e.y * 0.6, z)
         if (this.aciY == null) {
-          const b = Math.atan2(e.x - n!.x, e.z - n!.z); let en = -9
-          for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; P.set(x + Math.sin(a) * 3.2, 1.65, z + Math.cos(a) * 3.2); iceri(P); const u = Math.hypot(P.x - x, P.z - z), q = Math.min(u, 2.9) * 1.2 - this.kapali(el!, e) * 3 - Math.abs(Math.abs(aci(b, a)) - 0.95) * 1.1; if (q > en) { en = q; this.aciY = a } }
+          const b = Math.atan2(e.x - n!.x, e.z - n!.z), ayri = Math.asin(Math.min(0.85, (dik ? 0.55 : 1.5) / Math.max(0.6, uzaklik(e, n!)))); let en = -99 // ikisi yan yana ekrana sığsın
+          for (let i = 0; i < 24; i++) {
+            const a = (i / 24) * Math.PI * 2; P.set(x + Math.sin(a) * uz, yk, z + Math.cos(a) * uz); iceri(P)
+            const d = Math.abs(aci(b, a)), q = Math.min(Math.hypot(P.x - x, P.z - z), uz - 0.2) * 2 - this.kapali(el!, e) * 3 - Math.abs(Math.min(d, Math.PI - d) - ayri) * (dik ? 2.6 : 1.3) + (d < 1.57 ? 0.8 : 0)
+            if (q > en) { en = q; this.aciY = a }
+          }
         }
-        P.set(x + Math.sin(this.aciY!) * 3.1, 1.65 + e.y * 0.4, z + Math.cos(this.aciY!) * 3.1); iceri(P); if (this.sonucta) H.y -= 0.62; f = dik ? 62 : 54; hp = 3; hh = 4
+        P.set(x + Math.sin(this.aciY!) * uz, yk + e.y * 0.5, z + Math.cos(this.aciY!) * uz); iceri(P); f = dik ? 62 : 54; if (this.sonucta) { if (dik) yY = 0.25; else yX = 0.2 }
+        hp = 3; hh = 4
         break
       }
       case 'kapanis': {
@@ -172,6 +185,9 @@ export class Kamera {
     if (this.sars > 0) { this.sars = Math.max(0, this.sars - dt * 2.6); K.position.x += (Math.random() - 0.5) * 0.05 * this.sars; K.position.y += (Math.random() - 0.5) * 0.05 * this.sars }
     K.lookAt(this.h); if (rol) K.rotateZ(rol)
     if (Math.abs(K.fov - f) > 0.02) { K.fov += (f - K.fov) * k; K.updateProjectionMatrix() }
+    // sonuç yazısı ekranın bir yanını kaplar: görüntünün ortası boş yana kayar
+    this.kayX += (yX - this.kayX) * sonum(3, dt); this.kayY += (yY - this.kayY) * sonum(3, dt)
+    if (this.kayX > 0.002 || this.kayY > 0.002) K.setViewOffset(innerWidth, innerHeight, -this.kayX * innerWidth, this.kayY * innerHeight, innerWidth, innerHeight); else if (K.view?.enabled) K.clearViewOffset()
     const acik = this.bakis == 'acilis'
     duvarOn.visible = !acik; disi.visible = !acik
     // kapıdan dışarı çıkınca göz kamaşması

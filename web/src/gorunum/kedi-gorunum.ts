@@ -4,6 +4,7 @@ import type { Kedi } from '../cekirdek/kedi.ts'
 import { aci, sonum } from '../cekirdek/sayi.ts'
 import { S, esya as kalip, yan } from './dunya.js'
 import { Gozler } from './esya-gorunum.ts'
+import { Solan } from './solan.ts'
 
 const BACAK = [[0.048, 0.175, 0.095], [-0.048, 0.175, 0.095], [0.052, 0.175, -0.125], [-0.052, 0.175, -0.125]] as const
 /** Kenarı yumuşak yer gölgesi; bütün kediler paylaşır. */
@@ -17,6 +18,7 @@ const kopya = (ad: string): T.Group => { const g = (kalip as Record<string, T.Gr
 
 export class KediGorunum {
   kok = new T.Group()
+  solan = new Solan()
   private govde = new T.Group()
   private bacak: T.Group[] = []
   private kuyruk: T.Group
@@ -35,7 +37,7 @@ export class KediGorunum {
     if (renk) this.kok.traverse(o => { const m = o as T.Mesh; if (m.isMesh && (m.material as T.MeshStandardMaterial).map) { const a = m.material as T.MeshStandardMaterial, y = a.clone(); y.onBeforeCompile = a.onBeforeCompile; y.customProgramCacheKey = a.customProgramCacheKey; y.color.set(renk); m.material = y; this.boyali.push(y) } })
     this.kok.add(this.govde, this.golge); S.add(this.kok); yan.gizle.push(this.golge)
   }
-  sil(): void { S.remove(this.kok); for (const m of this.boyali) m.dispose(); const i = yan.gizle.indexOf(this.golge); if (i >= 0) yan.gizle.splice(i, 1); (this.golge.material as T.Material).dispose(); this.golge.geometry.dispose() }
+  sil(): void { this.solan.sil(); S.remove(this.kok); for (const m of this.boyali) m.dispose(); const i = yan.gizle.indexOf(this.golge); if (i >= 0) yan.gizle.splice(i, 1); (this.golge.material as T.Material).dispose(); this.golge.geometry.dispose() }
   ciz(dt: number, hedef: T.Vector3 | null): void {
     const k = this.k, f = k.faz, y = Math.min(1, k.hiz / 1.2), o = k.otur, hava = k.yerde ? 0 : 1
     this.t += dt; this.yon += aci(this.yon, k.yon) * sonum(22, dt)
@@ -49,5 +51,6 @@ export class KediGorunum {
     })
     this.kuyruk.rotation.set(-0.35 + 0.95 * o + 0.4 * y * (1 - o), Math.sin(this.t * 1.7) * 0.5 * (1 - 0.6 * y), Math.sin(this.t * 2.6) * 0.22)
     if (hedef) { this.kok.updateMatrixWorld(); const h = this.govde.worldToLocal(hedef.clone()); this.gozler.ciz(dt, 1, h) } else this.gozler.ciz(dt, 1, null)
+    this.gozler.kok.visible = this.solan.solma > 0.5; this.solan.ciz(this.kok)
   }
 }
