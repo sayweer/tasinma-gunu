@@ -21,11 +21,12 @@ export interface Huy {
   pusu: number
 }
 export const HUYLAR: Huy[] = [
-  { kod: 'aceleci', renk: '#f2621b', ses: 175, ad: 'Aceleci Cemal', soz: 'Hadi hadi, akşam oldu!', ipucu: 'Kapıya yakın olanı kapar, az sallar.', hiz: 1.14, salla: 0.42, tekrar: 0.08, dikkat: 0.75, kulak: 0.35, bellek: 0.1, esik: 1.05, kapi: 0.55, pusu: 0 },
-  { kod: 'evhamli', renk: '#d9b81c', ses: 225, ad: 'Evhamlı Nuri', soz: 'Bu koltuk bana mı baktı?', ipucu: 'Her şeyi defalarca sallar, çabuk çiviler.', hiz: 0.95, salla: 1, tekrar: 0.6, dikkat: 1.05, kulak: 0.9, bellek: 0.3, esik: 0.75, kapi: 0.05, pusu: 0.05 },
-  { kod: 'hafiz', renk: '#2f7fc4', ses: 130, ad: 'Hafız Recep', soz: 'Bu çaydanlık orada değildi.', ipucu: 'Eşyaların yerini aklında tutar.', hiz: 1, salla: 0.7, tekrar: 0.25, dikkat: 1, kulak: 0.6, bellek: 1, esik: 0.95, kapi: 0.1, pusu: 0 },
-  { kod: 'kurnaz', renk: '#8a4bb5', ses: 155, ad: 'Kurnaz Şaban', soz: 'Ben çıkıyorum… çıktım sayılır.', ipucu: 'Çıkar gibi yapıp birden döner.', hiz: 1.05, salla: 0.72, tekrar: 0.3, dikkat: 1.2, kulak: 0.7, bellek: 0.4, esik: 0.95, kapi: 0.15, pusu: 0.42 },
+  { kod: 'aceleci', renk: '#f2621b', ses: 175, ad: 'Aceleci Cemal', soz: 'Hadi hadi, akşam oldu!', ipucu: 'Kapıya yakın olanı kapar, az sallar.', hiz: 1.14, salla: 0.42, tekrar: 0.08, dikkat: 0.75, kulak: 0.35, bellek: 0.08, esik: 1.05, kapi: 0.55, pusu: 0 },
+  { kod: 'evhamli', renk: '#d9b81c', ses: 225, ad: 'Evhamlı Nuri', soz: 'Bu koltuk bana mı baktı?', ipucu: 'Her şeyi defalarca sallar, çabuk çiviler.', hiz: 0.95, salla: 0.92, tekrar: 0.42, dikkat: 1.05, kulak: 0.8, bellek: 0.12, esik: 0.85, kapi: 0.05, pusu: 0.05 },
+  { kod: 'hafiz', renk: '#2f7fc4', ses: 130, ad: 'Hafız Recep', soz: 'Bu çaydanlık orada değildi.', ipucu: 'Eşyaların yerini aklında tutar.', hiz: 1, salla: 0.7, tekrar: 0.25, dikkat: 1, kulak: 0.55, bellek: 0.45, esik: 0.95, kapi: 0.1, pusu: 0 },
+  { kod: 'kurnaz', renk: '#8a4bb5', ses: 155, ad: 'Kurnaz Şaban', soz: 'Ben çıkıyorum… çıktım sayılır.', ipucu: 'Çıkar gibi yapıp birden döner.', hiz: 1.05, salla: 0.78, tekrar: 0.34, dikkat: 1.2, kulak: 0.7, bellek: 0.36, esik: 0.95, kapi: 0.15, pusu: 0.42 },
 ]
+const gorurNokta = (n: { x: number; z: number; yon: number }, k: { x: number; z: number }): boolean => Math.abs(aci(n.yon, Math.atan2(k.x - n.x, k.z - n.z))) < 0.9
 type Hal = 'sec' | 'git' | 'kapi' | 'gerin' | 'tart' | 'avla' | 'don' | 'geri' | 'pusu' | 'bak'
 
 export class BotNakliyeci {
@@ -115,7 +116,7 @@ export class BotNakliyeci {
     if (this.hal != 'gerin') n.geril = 0
     this.sozT -= dt; if (o.sure < 18) this.soyle('acele', undefined, 0.01)
     if (n.yuk?.yalpa) this.sonYalpa = { A: n.yuk.yalpa.A, ek: n.yuk.yalpa.ek.length > 0 }
-    for (const [k, v] of this.sup) this.sup.set(k, v - v * 0.012 * dt)
+    for (const [k, v] of this.sup) this.sup.set(k, v - v * 0.03 * dt)
     // gözü hep açık: kıpırdayanı görür
     for (const e of o.L) {
       if (!e.serbest || e.kirik || e.donuk) continue
@@ -126,6 +127,7 @@ export class BotNakliyeci {
         if (v > 0.62 - 0.06 * o.zor) { this.sup.set(e.id, 2); this.avla(e) } else if (v > 0.16 && g <= 0.16) o.bildir({ t: 'unlem', im: '?' })
       } else if (g > 0) this.gorme.set(e.id, Math.max(0, g - dt * 0.3))
     }
+    for (const k of o.kediler) if (k.temas.size && uzaklik(k, n) < 3.5 && gorurNokta(n, k)) this.soyle('kedi', undefined, 0.02)
     if (n.mesgul) return
     if (this.bakT > 0 && !n.yuk && this.hal != 'avla') { this.bakT -= dt; const f = aci(n.yon, this.bakY); if (Math.abs(f) > 0.3) { n.gir.x = Math.sin(this.bakY) * 0.12; n.gir.z = Math.cos(this.bakY) * 0.12 } return }
     if (this.bek > 0) { this.bek -= dt; return }
@@ -193,7 +195,7 @@ export class BotNakliyeci {
         return
       case 'bak': { // girince odaya bir göz atar; yerinden oynayanı hatırlar
         if (this.t < 0.35) return
-        for (const e of o.L) { const y = this.yer.get(e.id); if (y && e.serbest && gorur(n, e, o.L) && Math.hypot(y.x - e.x, y.z - e.z) > 0.5) this.artir(e, 0.85); else if (!y && e.serbest && !this.gorulen.has(e.id) && Math.hypot(e.x - KAPI_X, e.z - 2.7) < 1.7 && o.yuklenen) this.artir(e, 0.45 + 0.3 * this.huy.bellek) }
+        for (const e of o.L) { const y = this.yer.get(e.id); if (y && e.serbest && gorur(n, e, o.L) && Math.hypot(y.x - e.x, y.z - e.z) > 0.5) this.artir(e, 0.75); else if (!y && e.serbest && !this.gorulen.has(e.id) && Math.hypot(e.x - KAPI_X, e.z - 2.7) < 1.7 && o.yuklenen) this.artir(e, 0.3 + 0.3 * this.huy.bellek) }
         this.gorulen.clear(); for (const e of o.L) if (e.serbest && Math.hypot(e.x - KAPI_X, e.z - 2.7) < 1.8) this.gorulen.add(e.id)
         this.yer.clear(); this.yazdi = false; this.hal = 'sec'
         return
