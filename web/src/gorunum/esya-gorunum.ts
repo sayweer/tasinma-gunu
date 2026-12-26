@@ -94,7 +94,7 @@ export class EsyaGorunum {
   constructor(e: Esya) {
     this.e = e; this.yon = e.yon; this.kok.add(this.govde); S.add(this.kok); this.tak(e.gor); this.ciz(0.016, null)
   }
-  sil(): void { S.remove(this.kok); this.golgeSil() }
+  sil(): void { this.solukSil(); S.remove(this.kok); this.golgeSil() }
   private golgeSil(): void {
     if (!this.golge) return
     S.remove(this.golge); const i = yan.gizle.indexOf(this.golge); if (i >= 0) yan.gizle.splice(i, 1)
@@ -104,9 +104,21 @@ export class EsyaGorunum {
     if (ad == this.gor) return
     this.gor = ad; this.model?.removeFromParent(); this.golgeSil()
     const m = modelKopya(ad); this.model = m.g; this.govde.add(m.g); this.golge = m.golge
-    m.g.traverse(o => { if ((o as T.Mesh).isMesh) o.onBeforeRender = (_r, _s, _k, _g, mal) => { const u = mal.userData.solma as { value: number } | undefined; if (u && u.value != this.solma) { u.value = this.solma; (mal as T.ShaderMaterial).uniformsNeedUpdate = true } } })
+this.solukSil()
     if (m.golge) { S.add(m.golge); yan.gizle.push(m.golge) }
     this.gozler?.yerlestir(ad)
+  }
+  private soluk: { m: T.Mesh; asil: T.Material; kopya: T.Material }[] = []
+  private solukSil(): void { for (const q of this.soluk) { q.m.material = q.asil; q.kopya.dispose() } this.soluk = [] }
+  /** Solan örnek, malzemenin kendi kopyasıyla çizilir; öbür eşler etkilenmez. */
+  private solukCiz(): void {
+    if (this.solma >= 1) { if (this.soluk.length) this.solukSil(); return }
+    if (!this.soluk.length) this.model.traverse(o => {
+      const m = o as T.Mesh, a = m.material as T.Material
+      if (!m.isMesh || !(a as T.MeshStandardMaterial).isMeshStandardMaterial) return
+      const k = a.clone(); k.userData.solma = { value: 1 }; k.onBeforeCompile = a.onBeforeCompile; k.customProgramCacheKey = a.customProgramCacheKey; m.material = k; this.soluk.push({ m, asil: a, kopya: k })
+    })
+    for (const q of this.soluk) (q.kopya.userData.solma as { value: number }).value = this.solma
   }
   private canliKur(): void {
     if (this.gozler) return
@@ -157,6 +169,7 @@ export class EsyaGorunum {
         a.rotation.x = -Math.cos(q) * 0.35 * this.ayakA
       })
     }
+    this.solukCiz()
     if (this.golge) {
       const y = e.serbest || e.kamyonda ? (e.yerde ? e.y : zemin(e.x, e.z, e.y, e.kucuk)) : 0, h = this.kok.position.y - y - kalk, b = this.golge.userData.yer ??= this.golge.position.clone()
       const cs = Math.cos(this.kok.rotation.y), sn = Math.sin(this.kok.rotation.y)

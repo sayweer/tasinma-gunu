@@ -16,6 +16,8 @@ function tuval(w: number, h: number, ciz: (x: CanvasRenderingContext2D) => void)
 const im = (t: string, z: string, y: string): T.Texture => tuval(128, 128, x => { x.fillStyle = z; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.fill(); x.fillStyle = y; x.font = '900 88px ui-rounded,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 64, 70) })
 const etiketDoku = (t: string, z: string): T.Texture => tuval(384, 96, x => { x.font = '800 50px ui-rounded,system-ui,sans-serif'; const w = Math.min(360, x.measureText(t).width + 56); x.fillStyle = z; x.beginPath(); x.roundRect(192 - w / 2, 8, w, 76, 38); x.fill(); x.fillStyle = '#3a1f0d'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 192, 48, 330) })
 
+const CIVI = new T.MeshStandardMaterial({ color: '#8f979c', metalness: 1, roughness: 0.35 }), CIVI_G = new T.CylinderGeometry(0.008, 0.008, 0.16, 8), CIVI_B = new T.CylinderGeometry(0.028, 0.028, 0.012, 14)
+
 export class Efekt {
   private i = 0
   private p: Zerre[] = Array.from({ length: N }, () => ({ o: 0, s: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, b: 0, c: TOZ, yc: 0, al: 1, zem: 0 }))
@@ -30,6 +32,8 @@ export class Efekt {
   private etiket: { s: T.Sprite; yer: () => T.Vector3 | null }[] = []
   private civiler: T.Mesh[] = []
   private nk: Nakliyeci | null = null
+  /** Konuşma balonu varken ünlem gizlenir. */
+  unlemGoster = true
   halka: Esya | null = null
   yonOk: { x: number; z: number } | null = null
   constructor() {
@@ -63,7 +67,7 @@ export class Efekt {
   isim(t: string, renk: string, yer: () => T.Vector3 | null): void { const s = new T.Sprite(new T.SpriteMaterial({ map: etiketDoku(t, renk), depthTest: false, transparent: true, toneMapped: false })); s.renderOrder = 21; s.scale.set(0.72, 0.18, 1); S.add(s); yan.gizle.push(s); this.etiket.push({ s, yer }) }
   /** Eşyaya saplanan çivi. */
   civi(kok: T.Object3D, y: number, z: number): void {
-    const m = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.16, 8), new T.MeshStandardMaterial({ color: '#8f979c', metalness: 1, roughness: 0.35 })), b = new T.Mesh(new T.CylinderGeometry(0.028, 0.028, 0.012, 14), m.material)
+    const m = new T.Mesh(CIVI_G, CIVI), b = new T.Mesh(CIVI_B, CIVI)
     b.position.y = 0.08; m.add(b); m.rotation.x = Math.PI / 2 - 0.25; m.position.set(0.02, y, z + 0.05); kok.add(m); this.civiler.push(m)
   }
   temizle(): void { for (const p of this.p) p.o = 0; this.halka = null; this.yonOk = null; for (const k in this.un) { this.un[k]!.t = 0; this.un[k]!.s.visible = false } for (const e of this.etiket) { S.remove(e.s); const i = yan.gizle.indexOf(e.s); if (i >= 0) yan.gizle.splice(i, 1); (e.s.material as T.SpriteMaterial).map?.dispose(); e.s.material.dispose() } this.etiket = []; for (const c of this.civiler) c.removeFromParent(); this.civiler = []; for (const d of this.dalga) { d.t = 0; d.m.visible = false } }
@@ -82,7 +86,7 @@ export class Efekt {
     if (h) { const s = h.tur.yar * 1.16 + 0.03 + 0.03 * Math.sin(this.t * 5); this.hal.position.set(h.x, h.y + 0.022, h.z); this.hal.scale.set(s, 1, s) }
     const n = this.yonOk; this.ok.visible = !!n
     if (n) { const x = -0.1 - n.x, z = (n.z < 2.4 ? 2.9 : 6.4) - n.z, u = Math.hypot(x, z) || 1, d = 1.45 + 0.1 * Math.sin(this.t * 6); this.ok.position.set(n.x + (x / u) * d, yukseklik(n.z + (z / u) * d) + 0.03, n.z + (z / u) * d); this.ok.rotation.y = Math.atan2(-x, -z) }
-    for (const k in this.un) { const u = this.un[k]!; u.s.visible = u.t > 0 && !!this.nk; if (u.t > 0 && this.nk) { u.t -= dt; u.t0 += dt; u.s.position.set(this.nk.x, this.nk.y + 2.08, this.nk.z); u.s.scale.setScalar(0.42 * (1 + 0.35 * Math.exp(-u.t0 * 9) * Math.cos(u.t0 * 22))) } }
+    for (const k in this.un) { const u = this.un[k]!; u.s.visible = u.t > 0 && !!this.nk && this.unlemGoster; if (u.t > 0 && this.nk) { u.t -= dt; u.t0 += dt; u.s.position.set(this.nk.x, this.nk.y + 2.08, this.nk.z); u.s.scale.setScalar(0.42 * (1 + 0.35 * Math.exp(-u.t0 * 9) * Math.cos(u.t0 * 22))) } }
     for (const d of this.dalga) { d.m.visible = d.t > 0; if (d.t > 0) { d.t -= dt * 1.3; const u = 1 - d.t, s = 0.25 + 1.5 * (1 - (1 - u) ** 2); d.m.scale.set(s, 1, s); (d.m.material as T.MeshBasicMaterial).opacity = Math.max(0, d.t) * 0.9 } }
     for (const e of this.etiket) { const y = e.yer(); e.s.visible = !!y; if (y) e.s.position.copy(y) }
     this.izT -= dt; this.iz.visible = this.izT > 0

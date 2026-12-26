@@ -1,9 +1,10 @@
 // Bütün sesler kodla üretilir; dosya inmez. İlk dokunuşta açılır. Yer verilen ses uzaklığa ve yöne göre duyulur.
 import type { SesAdi } from './cekirdek/katalog.ts'
 import { kis } from './cekirdek/sayi.ts'
+import { oku, yazD } from './depo.ts'
 
 let c: AudioContext | null = null, ana: GainNode | null = null, gur: AudioBuffer | null = null, muzikK: GainNode | null = null
-export let acik = localStorage.getItem('tg:ses') != '0'
+export let acik = oku('tg:ses') != '0'
 const kulak = { x: 0, z: 0, yon: 0, icerde: true }
 export interface Yer { x: number; z: number }
 
@@ -19,7 +20,7 @@ export function sesAc(): void {
   if (c.state != 'running') c.resume().catch(() => {})
 }
 document.addEventListener('visibilitychange', () => { if (!c) return; if (document.hidden) c.suspend().catch(() => {}); else c.resume().catch(() => {}) })
-export function sesDegis(): boolean { acik = !acik; localStorage.setItem('tg:ses', acik ? '1' : '0'); if (ana) ana.gain.value = acik ? 0.55 : 0; return acik }
+export function sesDegis(): boolean { acik = !acik; yazD('tg:ses', acik ? '1' : '0'); if (ana) ana.gain.value = acik ? 0.55 : 0; return acik }
 export function dinle(x: number, z: number, yon: number): void { kulak.x = x; kulak.z = z; kulak.yon = yon; kulak.icerde = z < 3.4 }
 
 /** Sesin gideceği düğüm: yer verilirse uzaklık, yön ve duvar boğukluğu eklenir. */
@@ -83,6 +84,11 @@ export const ses = {
   civi: (yer: Yer | null): void => { const k = cikis(yer); hisir(2600, 0.7, 0.1, 0.6, { c: k }); ton(240, 55, 0.16, 0.5, { c: k, tip: 'square' }); ton(1900, 1500, 0.05, 0.12, { c: k, tip: 'triangle', ge: 0.03 }) },
   kir: (yer: Yer | null): void => { const k = cikis(yer); for (let i = 0; i < 6; i++) hisir(rs(700, 2900), 2.5, 0.1, 0.3, { c: k, ge: 0.02 + i * 0.035 }); ton(170, 55, 0.25, 0.3, { c: k }) },
   puf: (yer: Yer | null): void => { const k = cikis(yer); hisir(700, 0.7, 0.3, 0.34, { c: k, f1: 2600 }); ton(340, 760, 0.16, 0.1, { c: k, tip: 'triangle', ge: 0.04 }) },
+  /** Nakliyecinin mırıltısı: anlaşılmaz ama tonu bellidir. */
+  miril: (yer: Yer | null, hece: number, tiz: number, soru: boolean): void => {
+    const k = cikis(yer, 1.15)
+    for (let i = 0; i < hece; i++) { const f = tiz * rs(0.88, 1.12) * (soru && i > hece - 3 ? 1.12 + 0.14 * (i - hece + 3) : 1), ge = i * 0.105 + rs(0, 0.018); ton(f, f * rs(0.86, 1.05), 0.095, 0.17, { c: k, tip: 'sawtooth', ge, a: 0.012 }); hisir(rs(500, 1100), 5, 0.08, 0.16, { c: k, ge }) }
+  },
   slot: (i: number): void => ton(520 + i * 34, 500 + i * 34, 0.05, 0.11, { tip: 'square' }),
   oturdu: (): void => { ton(660, 660, 0.14, 0.16, { tip: 'triangle' }); ton(990, 990, 0.26, 0.16, { tip: 'triangle', ge: 0.09 }) },
   teslim: (): void => { ton(523, 523, 0.12, 0.14, { tip: 'triangle' }); ton(784, 784, 0.18, 0.14, { tip: 'triangle', ge: 0.09 }) },

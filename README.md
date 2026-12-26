@@ -20,7 +20,7 @@ Telefon açamıyorsa macOS güvenlik duvarı Node'a izin istiyordur: çıkan pen
 - **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Gerçek eşyalar da arada ses çıkarır.
 - **Kucakta:** Nakliyeci seni sallarsa ok yönünde karşılık ver; gecikirsen fazladan yalpalarsın.
 - **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 8 saniye götürür.
-- **Puan:** Kamyona binen saklanan +5, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan puan almaz.
+- **Puan:** Kamyona binen saklanan +5, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
 
 Tek başına dört nakliyeciye karşı oynanır (Aceleci Cemal, Evhamlı Nuri, Hafız Recep, Kurnaz Şaban). Arkadaşlarla 2-6 cihaz: herkes sırayla nakliyeci olur, boş yerleri botlar doldurur.
 
