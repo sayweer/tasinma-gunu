@@ -1,0 +1,43 @@
+// node test/ag.mjs [kişi=3] : gerçek sunucu ve ayrı tarayıcılarla tam maç; botlar oyuncuların yerine oynar. FOTO=on-ek ile görüntü alır.
+import { spawn } from 'node:child_process'
+import path from 'node:path'
+import { tarayici, uyu } from './tarayici.mjs'
+
+const K = +(process.argv[2] ?? 3), PORT = 5230 + Math.floor(Math.random() * 40), KOK = path.join(import.meta.dirname, '..')
+const sunucu = spawn('node', ['sunucu.mjs', String(PORT)], { cwd: KOK, stdio: 'ignore' }), url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk`
+const T = await Promise.all(Array.from({ length: K }, () => tarayici({ en: 520, boy: 320 })))
+const kontrol = []; const say = (ad, ok, ek = '') => { kontrol.push(ok); console.log(ok ? '  geçti ' : '  KALDI ', ad, ek) }
+const PILOT = `(()=>{ const o=__o; let son=null; setInterval(()=>{ const e=o.el; if(!e||e===son||o.mod!='el') return; son=e; window.__azami=0; if(e.k.nakKim&&!e.sessiz&&o.hakem){ new o.BotNakliyeci(e,o.HUYLAR[1]) } else if(o.ben){ new o.BotSaklanan(e,o.ben,.8) } },30) })()`
+try {
+  await uyu(400); await T[0].ac(url); await T[0].de('__o.lobi()'); await T[0].bekle('__o.bag.kisiler.length==1')
+  const kod = await T[0].de('__o.bag.kod')
+  await Promise.all(T.slice(1).map(t => t.ac(url + '&oda=' + kod))); await T[0].bekle(`__o.bag.kisiler.length==${K}`)
+  say('herkes odada', true, kod); await Promise.all(T.map(t => t.de(PILOT))); if (process.env.FOTO) await T[0].foto(process.env.FOTO + '-lobi.jpg')
+  for (let el = 0; el < Math.min(K, +(process.env.EL ?? 1)); el++) {
+    await T[0].de(el ? '__o.sonrakiEl()' : '__o.macBasla()'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'&&__o.el?.evre=='saklan'`)))
+    const tur = await Promise.all(T.map(t => t.de('__o.el.L.map(e=>e.gor).join()'))); say(`el ${el + 1}: aynı oda kuruldu`, new Set(tur).size == 1)
+    await T[el].bekle(`__o.hakem!=null`); await T[el].de('__o.el.hazirlik=2'); let sapma = 0, n = 0, foto = 0
+    const b = Date.now()
+    while (Date.now() - b < 45000 && (await T[el].de('__o.mod')) == 'el') {
+      const D = await Promise.all(T.map(t => t.de(`JSON.stringify({m:__o.mod,v:__o.el.evre,n:[__o.el.nak.x,__o.el.nak.z],S:__o.el.saklananlar.map(s=>[s.esya.x,s.esya.z,s.durum,s.esya.tur.kod])})`).then(JSON.parse)))
+      if (D.every(d => d.m == 'el' && d.v == 'tasi')) { n++; for (const d of D.slice(1)) { sapma = Math.max(sapma, Math.hypot(d.n[0] - D[0].n[0], d.n[1] - D[0].n[1])); d.S.forEach((s, i) => { if (s[2] == 'serbest' && D[0].S[i][2] == 'serbest') sapma = Math.max(sapma, Math.hypot(s[0] - D[0].S[i][0], s[1] - D[0].S[i][1])) }) } }
+      if (process.env.FOTO && foto < 3 && Date.now() - b > 5000 * (foto + 1)) { await Promise.all(T.map((t, i) => t.foto(`${process.env.FOTO}-${el}-${foto}-${i}.jpg`))); foto++ }
+      await uyu(140)
+    }
+    say('yerler birbirini tutuyor', n > 10 && sapma < 1.1, `${n} örnek, en çok ${sapma.toFixed(2)} m`)
+    if ((await T[el].de('__o.mod')) == 'el') await T[el].de(`__o.el.sure=0.05`)
+    await Promise.all(T.map(t => t.bekle(`__o.mod=='sonuc'`, 12000)))
+    const P = await Promise.all(T.map(t => t.de(`JSON.stringify([__o.puan,__o.el.saklananlar.map(s=>s.durum),__o.el.sonuc])`))); say('sonuç ve puan herkeste aynı', new Set(P).size == 1, P[0].slice(0, 230)); if (new Set(P).size > 1) console.log(P.join('\n'))
+    if (process.env.FOTO) await Promise.all(T.map((t, i) => t.foto(`${process.env.FOTO}-${el}-son-${i}.jpg`)))
+  }
+  if (process.env.KOPMA) { // saklanan kopar, bot devralır, dönünce sürer; sonra yeni el
+    const m = await T[0].de('__o.sonrakiEl(); __o.el?1:0'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 2 % K : 1
+    await T[h].de('__o.el.hazirlik=1'); await uyu(2500); await T[k].de('__o.bag.w.close()'); await T[h].bekle(`__o.bag.kisiler.some(k=>!k.bagli)`, 6000).catch(() => {}); await T[k].bekle(`__o.bag.w.readyState==1`, 8000); await uyu(900)
+    const z = await Promise.all([T[h], T[k]].map(t => t.de('__o.el.sure'))); say('kopan oyuncu eline döndü', Math.abs(z[0] - z[1]) < 1.2 && (await T[k].de(`__o.mod`)) == 'el', z.map(x => x.toFixed(1)).join(' / ')); void m
+    // sayfayı yenileyen aynı yere döner
+    const ben = await T[k].de('__o.ben?.no'); await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.ben!=null`, 9000); say('sayfayı yenileyen aynı eşyaya döndü', (await T[k].de('__o.ben.no')) == ben)
+  }
+  const H = T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)); say('konsol temiz', !H.length, H.slice(0, 3).join('\n'))
+} catch (e) { say('beklenmeyen', false, e.message); console.log(T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)).slice(0, 4).join('\n')) }
+for (const t of T) t.kapat()
+sunucu.kill(); process.exit(kontrol.every(Boolean) ? 0 : 1)

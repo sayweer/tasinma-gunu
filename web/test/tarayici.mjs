@@ -1,0 +1,36 @@
+// Başsız Chrome ile sınama araçları: aç, çalıştır, bekle, dokun.
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+
+export const uyu = t => new Promise(r => setTimeout(r, t))
+export async function tarayici({ en = 700, boy = 400, dokunur = false, dpr = 1 } = {}) {
+  const port = 9300 + Math.floor(Math.random() * 6000), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-'))
+  const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--no-first-run', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' })
+  let ws
+  for (let i = 0; i < 80 && !ws; i++) { try { ws = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type == 'page')?.webSocketDebuggerUrl } catch { await uyu(120) } }
+  const s = new WebSocket(ws), bek = new Map(), hatalar = []
+  await new Promise(r => { s.onopen = r })
+  let n = 0
+  const y = (method, params = {}) => new Promise(r => { bek.set(++n, r); s.send(JSON.stringify({ id: n, method, params })) })
+  s.onmessage = e => {
+    const d = JSON.parse(e.data)
+    if (d.id) { bek.get(d.id)?.(d.result ?? d.error); bek.delete(d.id) } else if (d.method == 'Runtime.exceptionThrown') hatalar.push((d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text).slice(0, 400)); else if (d.method == 'Runtime.consoleAPICalled' && d.params.type == 'error') hatalar.push(d.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 300))
+  }
+  await y('Runtime.enable'); await y('Page.enable'); await y('Network.enable'); await y('Emulation.setDeviceMetricsOverride', { width: en, height: boy, deviceScaleFactor: dpr, mobile: dokunur })
+  if (dokunur) await y('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+  const de = async x => { const r = await y('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(x.slice(0, 80) + ' -> ' + r.exceptionDetails.exception?.description); return r.result?.value }
+  const t = {
+    y, de, hatalar,
+    async ac(url) { await y('Page.navigate', { url }); await t.bekle('window.__hazir===1', 25000) },
+    async bekle(kosul, ms = 10000) { const b = Date.now(); while (Date.now() - b < ms) { try { if (await de(kosul)) return true } catch { /* sayfa yükleniyor */ } await uyu(60) } throw new Error('beklenen olmadı: ' + kosul) },
+    async tus(code, sn = 0.06) { const k = { code, key: code.replace('Key', '').toLowerCase(), windowsVirtualKeyCode: code == 'Space' ? 32 : code.charCodeAt(3) }; await y('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...k }); await uyu(sn * 1000); await y('Input.dispatchKeyEvent', { type: 'keyUp', ...k }) },
+    async dokun(x, yy) { await y('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: yy }] }); await uyu(50); await y('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) },
+    async sur(x0, y0, x1, y1, sn) { await y('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] }); for (let i = 1; i <= 10; i++) { await y('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * Math.min(1, i / 5), y: y0 + (y1 - y0) * Math.min(1, i / 5) }] }); await uyu(sn * 100) } await y('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) },
+    async foto(dosya) { const r = await y('Page.captureScreenshot', { format: 'jpeg', quality: 85 }); fs.writeFileSync(dosya, Buffer.from(r.data, 'base64')) },
+    kopar: v => y('Network.emulateNetworkConditions', { offline: v, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }),
+    kapat() { s.close(); c.kill() },
+  }
+  return t
+}
