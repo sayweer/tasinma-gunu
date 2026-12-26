@@ -7,8 +7,8 @@ export const yum=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2
 export const sonum=(k,dt)=>1-Math.exp(-k*dt)
 function cerceve(yon,kutup,c){const x=_a.copy(yon).normalize(),z=_b.copy(kutup).addScaledVector(x,-kutup.dot(x)).normalize(),y=_c.crossVectors(z,x);return c.setFromRotationMatrix(_m.makeBasis(x,y,z))}
 export class Govde{
-  constructor(kok){ this.kok=kok; this.k={}; kok.updateMatrixWorld(true); const ters=kok.matrixWorld.clone().invert()
-    kok.traverse(o=>{ if(o.isBone){ const m=ters.clone().multiply(o.matrixWorld),p=v(),q=Q(); m.decompose(p,q,v()); this.k[o.name]={b:o,p0:p,q0:q,p:p.clone(),D:Q(),ust:o.parent&&o.parent.isBone?o.parent.name:null,pq:Q()} } })
+  constructor(kok){ this.kok=kok; this.k={}; this.yuz={}; kok.updateMatrixWorld(true); const ters=kok.matrixWorld.clone().invert()
+    kok.traverse(o=>{ if(o.isBone){ const m=ters.clone().multiply(o.matrixWorld),p=v(),q=Q(); m.decompose(p,q,v()); if(/^(goz|kas)[pn]$/.test(o.name)){ const t=q.clone().invert(); this.yuz[o.name]={b:o,p:o.position.clone(),q:o.quaternion.clone(),on:V(0,0,1).applyQuaternion(t),pt:o.parent.getWorldQuaternion(Q()).invert()}; return } this.k[o.name]={b:o,p0:p,q0:q,p:p.clone(),D:Q(),ust:o.parent&&o.parent.isBone?o.parent.name:null,pq:Q()} } })
     const ust=this.k.kalca.b.parent, m=ters.clone().multiply(ust.matrixWorld); this.ustQ=Q(); this.ustP=v(); m.decompose(this.ustP,this.ustQ,v()); this.ustQi=this.ustQ.clone().invert()
     this.lim={}; for(const s of['p','n']) for(const [a,b,c,kr] of[['ustkol','onkol','el',V(0,0,-1)],['uyluk','baldir','ayak',V(0,0,1)]]){ const A=this.k[a+s],B=this.k[b+s],C=this.k[c+s]; this.lim[a+s]={A,B,C,l1:A.p0.distanceTo(B.p0),l2:B.p0.distanceTo(C.p0),f1:cerceve(v().subVectors(B.p0,A.p0),kr,Q()).invert(),f2:cerceve(v().subVectors(C.p0,B.p0),kr,Q()).invert()} }
     this.pel={x:0,y:0,z:0,egim:0,yat:0,don:0}; this.bel={egim:0,yat:0,don:0}; this.gog={egim:0,yat:0,don:0}; this.bas={egim:0,yat:0,don:0}; this.el={p:{h:v(),kutup:V(.6,-.7,-.3),d:Q()},n:{h:v(),kutup:V(-.6,-.7,-.3),d:Q()}}; this.ay={p:{h:v(),d:Q()},n:{h:v(),d:Q()}} }
@@ -24,6 +24,8 @@ export class Govde{
   elYon(s,yon,bas,c){ const k=s=='p'?1:-1; return cerceve(yon,bas,c).multiply(cerceve(_v1.set(.06*k,-.09,.025),_v2.set(0,0,1),_q2).invert()) }
   yaz(){ for(const n in this.k){ const o=this.k[n]; o.pq.copy(o.D).multiply(o.q0) }
     for(const n in this.k){ const o=this.k[n]; if(o.ust){ const u=this.k[o.ust]; o.b.quaternion.copy(_q.copy(u.pq).invert()).multiply(o.pq); o.b.position.subVectors(o.p,u.p).applyQuaternion(_q) } else { o.b.quaternion.copy(this.ustQi).multiply(o.pq); o.b.position.copy(o.p).sub(this.ustP).applyQuaternion(this.ustQi) } } }
+  // y: {ac: göz açıklığı, bx/by: bakış, k: kaş yüksekliği, e: kaş eğimi, f: tek kaş farkı}
+  yuzCoz(y){ for(const s of['p','n']){ const i=s=='p'?1:-1,g=this.yuz['goz'+s],k=this.yuz['kas'+s]; if(!g||!k) return; g.b.scale.set(1+.10*(1-y.ac),Math.max(.07,y.ac),1); g.b.position.copy(g.p).add(_a.set(y.bx*.010,y.by*.008,-Math.abs(y.bx)*.002).applyQuaternion(g.pt)); k.b.position.copy(k.p).add(_a.set(0,(y.k+y.f*i)*.013,0).applyQuaternion(k.pt)); k.b.quaternion.copy(k.q).multiply(_q.setFromAxisAngle(k.on,i*y.e*.42)) } }
   coz(){ this.govdeCoz(); for(const s of['p','n']){ const e=this.el[s],a=this.ay[s]; this.uzuv('ustkol',s,e.h,e.kutup,e.d); this.uzuv('uyluk',s,a.h,_v2.set(s=='p'?.18:-.18,.05,1),a.d) } this.yaz() }
 }
 const _e0=new T.Euler(),_v1=v(),_v2=v()
