@@ -1,5 +1,6 @@
 // Nakliyecinin iskeleti: her kare sıfırdan, model uzayında hesaplanır (Y yukarı, önü +Z). Ayaklar yere çakılı, eller koltuğa kilitli.
 import * as T from 'three'
+import { yukseklik } from './tanim.js'
 const v=()=>new T.Vector3(), V=(x,y,z)=>new T.Vector3(x,y,z), Q=()=>new T.Quaternion()
 const _a=v(),_b=v(),_c=v(),_m=new T.Matrix4(),_q=Q(),_q2=Q()
 export const yum=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
@@ -36,6 +37,6 @@ export class Yuruyus{
     if(ap.t>=1&&an.t>=1){ let s=null; if(yur) s=this.sira=='p'?'n':'p'; else { const u1=uz('p'),u2=uz('n'); if(Math.max(u1,u2)>.05) s=u1>u2?'p':'n' } if(s){ this.sira=s; const a=this.a[s]; a.t=0; a.bas.copy(a.p); a.yb=a.y } }
     for(const s of['p','n']){ const a=this.a[s]; if(a.t<1){ a.t=Math.min(1,a.t+dt*tempo*1.72); const kal=(1-a.t)/(tempo*1.72); this.yonT=this.yon; const y=this.yon; this.yon+=this.donHiz*(kal+.15); this.ayakYeri(s,h*kal+h*.27/Math.max(.8,tempo),a.hed); a.yh=this.yon; this.yon=y; const u=a.t*a.t*(3-2*a.t); a.p.lerpVectors(a.bas,a.hed,u); let d=((a.yh-a.yb+Math.PI*3)%(Math.PI*2))-Math.PI; a.y=a.yb+d*u; a.kalk=Math.sin(Math.PI*a.t)*(yur?.075+.03*this.agir:.04) } else a.kalk=0 } }
   yerlestir(crouch){ // dünya -> model uzayı
-    const sn=Math.sin(this.yon),cs=Math.cos(this.yon); let ort=0; for(const s of['p','n']){ const a=this.a[s],m=this.g.ay[s],dx=a.p.x-this.yer.x,dz=a.p.z-this.yer.z; const x=dx*cs-dz*sn,z=dx*sn+dz*cs; const top=Math.max(0,-z-.05)*.55; m.h.set(x,.105+a.kalk+top*.55,z+top*.25); const pit=a.t<1?(.55*Math.sin(Math.PI*Math.min(1,a.t*1.6))*(a.t<.62?1:0)-.28*yum(.6,.85,a.t)*(1-yum(.93,1,a.t))):top*1.7; m.d.setFromEuler(_e0.set(pit,a.y-this.yon,0,'YXZ')); ort+=x*(a.t<1?.15:1) }
+    const sn=Math.sin(this.yon),cs=Math.cos(this.yon); let ort=0; for(const s of['p','n']){ const a=this.a[s],m=this.g.ay[s],dx=a.p.x-this.yer.x,dz=a.p.z-this.yer.z; const x=dx*cs-dz*sn,z=dx*sn+dz*cs; const top=Math.max(0,-z-.05)*.55; const yk=yukseklik(a.p.z)-this.yer.y; m.h.set(x,.105+a.kalk+top*.55+yk,z+top*.25); const pit=a.t<1?(.55*Math.sin(Math.PI*Math.min(1,a.t*1.6))*(a.t<.62?1:0)-.28*yum(.6,.85,a.t)*(1-yum(.93,1,a.t))):top*1.7; m.d.setFromEuler(_e0.set(pit,a.y-this.yon,0,'YXZ')); ort+=x*(a.t<1?.15:1) }
     this.sag+=(ort-this.sag)*.16; return ort }
 }

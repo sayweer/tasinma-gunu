@@ -8,6 +8,6 @@ export class Yansima{
   ciz(R,S,K){ if(!this.acik){ this.u.yanG.value=0; return } this.u.yanG.value=1; const k=this.k, a=Math.max(.45,Math.min(2.2,K.aspect)), w=Math.round(this.en*Math.min(1,a)), h=Math.round(w/a); if(this.h.width!=w||this.h.height!=h) this.h.setSize(w,h)
     const p=K.position, d=_d.set(0,0,-1).applyQuaternion(K.quaternion); k.position.set(p.x,-p.y,p.z); _u.set(0,1,0).applyQuaternion(K.quaternion); k.up.set(-_u.x,_u.y,-_u.z); k.lookAt(p.x+d.x,-(p.y+d.y),p.z+d.z); k.updateMatrixWorld(true); k.projectionMatrix.copy(K.projectionMatrix); k.projectionMatrixInverse.copy(K.projectionMatrixInverse)
     this.m.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse)
-    for(const o of this.gizle) o.visible=false; const t=R.getRenderTarget(), s=R.shadowMap.autoUpdate; R.shadowMap.autoUpdate=false; R.setRenderTarget(this.h); R.clear(); R.render(S,k); R.setRenderTarget(t); R.shadowMap.autoUpdate=s; for(const o of this.gizle) o.visible=true }
+    const g=this.gizle.map(o=>o.visible); for(const o of this.gizle) o.visible=false; const t=R.getRenderTarget(), s=R.shadowMap.autoUpdate; R.shadowMap.autoUpdate=false; R.setRenderTarget(this.h); R.clear(); R.render(S,k); R.setRenderTarget(t); R.shadowMap.autoUpdate=s; this.gizle.forEach((o,i)=>{ o.visible=g[i] }) }
 }
 const _d=new T.Vector3(),_u=new T.Vector3()
