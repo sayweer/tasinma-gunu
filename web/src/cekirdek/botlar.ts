@@ -222,6 +222,9 @@ export class BotSaklanan {
   private t = 0
   private tepki: { g: number; yon: number } | null = null
   private rota = new Rota(0.2)
+  /** İnsan nakliyecinin ekranındayken yapacağı kısa hamleye ve hamlenin bitmesine kalan süre. */
+  private hamleT = 5
+  private hamle = 0
   /** usta: 0 acemi, 1 usta. */
   private o: El
   private s: Saklanan
@@ -259,7 +262,12 @@ export class BotSaklanan {
     const uzak = o.evre == 'saklan' || (disarida(n.z) && n.z > 4.4), gor = o.evre == 'tasi' && (gorur(n, e, o.L, 1.12) || (s.ekranda && this.cekingen())), yakin = uzaklik(n, e) < 1.9
     // buharlı ve parlak eşya, bakılırken hünerini kullanıp kurtulmaya çalışır
     if (gor && s.durum == 'serbest' && (e.tur.huner == 'buhar' || e.tur.huner == 'isik') && uzaklik(n, e) < 3.4 && r() < dt * 0.6 * this.usta) o.sesCikar(s)
-    if (!tren && (gor || (yakin && !uzak)) && r() < 0.985 + 0.015 * this.usta) { this.bek = Math.max(this.bek, 0.3); return }
+    // karşısında insan varsa arada bir sabredemez: uzaktan, ekranda görülecek kısa bir hamle yapar. Göz ucuyla yakalamak nakliyecinin tadıdır
+    if (!o.nakBot && s.ekranda && s.durum == 'serbest' && o.evre == 'tasi') {
+      if ((this.hamleT -= dt) <= 0 && uzaklik(n, e) > 1.9) { this.hamleT = 6 + r() * 6 + this.usta * 12; this.hamle = 0.9 - 0.45 * this.usta; this.bek = 0; if (!this.h) this.yerSec() }
+    }
+    this.hamle -= dt
+    if (this.hamle <= 0 && !tren && (gor || (yakin && !uzak)) && r() < 0.985 + 0.015 * this.usta) { this.bek = Math.max(this.bek, 0.3); return }
     // ses vermeyi nakliyeci dışarıdayken aradan çıkarır
     if (o.evre == 'tasi' && s.sesT < 9 && (uzak || (s.sesT < 4 && !gor)) && r() < dt * 0.9 * this.usta) o.sesCikar(s)
     this.bek -= dt

@@ -362,9 +362,10 @@ test('hazırlıkta yalnız ilk zar puandır; nakliyeci evdeyken atılanlar sayı
 test('nakliyecinin seçtiği sipariş ilk acele yük olur', () => {
   const O: Olay[] = [], o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: [{ ad: 'a', kim: 'a' }], tohum: 4 }, e => O.push(e)); assert.equal(new Set(o.siparisler).size, 2); o.siparisSec(1); while (o.evre == 'saklan') o.adim(DT); assert.equal(o.acele!.tur, o.siparisler[1]); assert.ok(O.some(q => q.t == 'acele' && q.nasil == 'istek')); o.siparisSec(0); assert.equal(o.siparis, o.siparisler[1])
 })
-test('usta bot, insan nakliyecinin ekranındayken yürümez; acemi yürür', () => {
-  const yol = (usta: number, ekranda: boolean): number => { const { o, ilerle } = kur(9, 2), s = o.saklananlar[1]!; o.kediler.length = 0; new BotSaklanan(o, s, usta); o.nak.yerlestir(3.6, 2.4, 0); let m = 0, x = s.esya.x, z = s.esya.z; ilerle(20, () => { s.ekranda = ekranda; m += Math.hypot(s.esya.x - x, s.esya.z - z); x = s.esya.x; z = s.esya.z }); return m }
-  assert.ok(yol(1, false) > 0.5); assert.ok(yol(1, true) < 0.05); assert.ok(yol(0, true) > 0.5)
+test('usta bot, insan nakliyecinin ekranındayken az yürür; acemi çok', () => {
+  const yol = (usta: number, ekranda: boolean, tohum: number): number => { const { o, ilerle } = kur(tohum, 2), s = o.saklananlar[1]!; o.kediler.length = 0; new BotSaklanan(o, s, usta); o.nak.yerlestir(3.6, 2.4, 0); let m = 0, x = s.esya.x, z = s.esya.z; ilerle(20, () => { s.ekranda = ekranda; m += Math.hypot(s.esya.x - x, s.esya.z - z); x = s.esya.x; z = s.esya.z }); return m }
+  const T = [9, 10, 11, 12], top = (usta: number, ekranda: boolean): number => T.reduce((a, t) => a + yol(usta, ekranda, t), 0)
+  assert.ok(top(1, false) > 2 * top(1, true), 'usta çekinir'); assert.ok(top(0, true) > 2 * top(1, true), 'acemi umursamaz'); assert.ok(top(1, true) > 0, 'ama arada bir kısa bir hamle yapar')
 })
 test('yazılar: haber dersi silemez, uyarı her şeyin önüne geçer, okunmayan ders sayılmaz', () => {
   const geri: string[] = [], y = new Yazilar(d => geri.push(d)), gec = (sn: number, mesgul = false): void => { for (let i = 0; i < sn * 60; i++) y.adim(1 / 60, mesgul) }
