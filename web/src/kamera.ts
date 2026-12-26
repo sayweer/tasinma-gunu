@@ -80,7 +80,7 @@ export class Kamera {
       const e = g.e; let hedef = 1
       if (ac && e !== haric && e.serbest && e.tur.h > 0.25) {
         const t = kelepce(((e.x - p.x) * dx + (e.z - p.z) * dz) / u, 0, 1), m = Math.hypot(p.x + dx * t - e.x, p.z + dz * t - e.z), y = p.y + (h.y - p.y) * t
-        if (t < son && m < e.tur.yar + 0.16 && y < e.y + e.tur.h + 0.1 && y > e.y - 0.1) hedef = t < 0.3 ? 0.08 : 0.3
+        if (t < son && m < e.tur.yar + 0.16 && y < e.y + e.tur.h + 0.1 + 0.3 * (1 - t) && y > e.y - 0.1) hedef = t < 0.4 || this.bakis == 'yakalandi' ? 0 : 0.3 // kameranın dibindeki noktalı perde sahneyi kirletir: büsbütün kalkar
       }
       if (gizle && e.kurum > 0.15) hedef = 0 // nakliyeci, buharın içindekini gerçekten göremez
       sol(g.solan, hedef, dt)
@@ -94,7 +94,7 @@ export class Kamera {
       let hedef = 1
       if (ac) for (let i = 0; i < 11; i++) {
         const t = i * 0.088, x = p.x + dx * t - g.x, z = p.z + dz * t - g.z, c = Math.cos(g.yon), s = Math.sin(g.yon)
-        if (Math.abs(x * c - z * s) < g.hx + 0.07 && Math.abs(x * s + z * c) < g.hz + 0.07 && p.y + (ty - p.y) * t < g.ust + 0.02) { hedef = 0.24; break }
+        if (Math.abs(x * c - z * s) < g.hx + 0.07 && Math.abs(x * s + z * c) < g.hz + 0.07 && p.y + (ty - p.y) * t < g.ust + 0.02) { hedef = this.bakis == 'yakalandi' ? 0 : 0.24; break }
       }
       sol(g.solan, hedef, dt); g.solan.ciz(g.kok)
     }
