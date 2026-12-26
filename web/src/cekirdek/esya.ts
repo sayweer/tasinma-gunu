@@ -25,6 +25,8 @@ export class Esya {
   tasYon = 0
   kamyonda = false
   kirik = false
+  /** Yakalanan saklanan: çivili kalır, bir daha kaldırılamaz ve hedef olmaz. */
+  donuk = false
   git: Yol | null = null
   /** Saklananın sırası; gerçek eşyada -1. */
   kacak = -1

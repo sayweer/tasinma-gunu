@@ -55,6 +55,9 @@ test('çivi: saklananı yakalar; gerçek eşyayı kırar ve 8 saniye götürür'
   const a = kur(13); karsi(a.o, a.s.esya, 1.4); a.o.civile(a.s.esya); a.ilerle(1.2); assert.equal(a.s.durum, 'yakalandi'); assert.equal(a.o.civi, KURAL.civi - 1)
   const b = kur(13), e = b.o.L.find(e => e.kacak < 0)!; karsi(b.o, e, 1.4); const s0 = b.o.sure; b.o.civile(e); b.ilerle(1.2); assert.ok(e.kirik); assert.ok(b.o.sure < s0 - 8.5); assert.equal(b.o.kirilan, 1)
 })
+test('yakalanan saklanan bir daha kaldırılamaz ve hedef olmaz', () => {
+  const { o, s, ilerle } = kur(13, 2); karsi(o, s.esya, 0.5); o.civile(s.esya); ilerle(1.2); assert.equal(s.durum, 'yakalandi'); assert.notEqual(o.yakin(), s.esya); assert.notEqual(o.nisanli(), s.esya); o.kaldir(s.esya); ilerle(1); assert.equal(o.nak.yuk, null)
+})
 test('kaçak yüklenince liste ilerler ama puan saklanana yazılır', () => {
   const { o, s, ilerle } = kur(21); karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.2); o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(5, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 })
   assert.equal(o.yuklu, 1); assert.equal(o.evre, 'bitti', 'evde saklanan kalmadı'); assert.deepEqual([o.sonuc!.kacak, o.sonuc!.gercek, o.sonuc!.puan[0]], [1, 0, 5])

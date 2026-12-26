@@ -1,5 +1,5 @@
 // Botlar yalnız bir insanın görüp duyabileceğini bilir: gizli kimliğe bakmazlar (bkz. gorur, sup).
-import type { El, Saklanan } from './el.ts'
+import type { El, Saklanan, SozAni } from './el.ts'
 import type { Esya } from './esya.ts'
 import { gorur } from './gorus.ts'
 import { DUZLUKLER, KAPI_X, SINIR, disarida, mobilyadanCik, esyaDuvari } from './oda.ts'
@@ -9,6 +9,8 @@ import { Rota } from './yol.ts'
 export interface Huy {
   kod: string; ad: string; soz: string; ipucu: string
   hiz: number
+  /** Yelek rengi ve ses perdesi (Hz). */
+  renk: string; ses: number
   /** Sallama olasılığı ve aynı eşyayı yeniden sallama olasılığı. */
   salla: number; tekrar: number
   /** Kıpırdayanı fark etme, sesi değerlendirme, eşya yerlerini hatırlama. */
@@ -19,10 +21,10 @@ export interface Huy {
   pusu: number
 }
 export const HUYLAR: Huy[] = [
-  { kod: 'aceleci', ad: 'Aceleci Cemal', soz: 'Hadi hadi, akşam oldu!', ipucu: 'Kapıya yakın olanı kapar, az sallar.', hiz: 1.14, salla: 0.42, tekrar: 0.08, dikkat: 0.75, kulak: 0.35, bellek: 0.1, esik: 1.05, kapi: 0.55, pusu: 0 },
-  { kod: 'evhamli', ad: 'Evhamlı Nuri', soz: 'Bu koltuk bana mı baktı?', ipucu: 'Her şeyi defalarca sallar, çabuk çiviler.', hiz: 0.95, salla: 1, tekrar: 0.6, dikkat: 1.05, kulak: 0.9, bellek: 0.3, esik: 0.75, kapi: 0.05, pusu: 0.05 },
-  { kod: 'hafiz', ad: 'Hafız Recep', soz: 'Bu çaydanlık orada değildi.', ipucu: 'Eşyaların yerini aklında tutar.', hiz: 1, salla: 0.7, tekrar: 0.25, dikkat: 1, kulak: 0.6, bellek: 1, esik: 0.95, kapi: 0.1, pusu: 0 },
-  { kod: 'kurnaz', ad: 'Kurnaz Şaban', soz: 'Ben çıkıyorum… çıktım sayılır.', ipucu: 'Çıkar gibi yapıp birden döner.', hiz: 1.05, salla: 0.72, tekrar: 0.3, dikkat: 1.2, kulak: 0.7, bellek: 0.4, esik: 0.95, kapi: 0.15, pusu: 0.42 },
+  { kod: 'aceleci', renk: '#f2621b', ses: 175, ad: 'Aceleci Cemal', soz: 'Hadi hadi, akşam oldu!', ipucu: 'Kapıya yakın olanı kapar, az sallar.', hiz: 1.14, salla: 0.42, tekrar: 0.08, dikkat: 0.75, kulak: 0.35, bellek: 0.1, esik: 1.05, kapi: 0.55, pusu: 0 },
+  { kod: 'evhamli', renk: '#d9b81c', ses: 225, ad: 'Evhamlı Nuri', soz: 'Bu koltuk bana mı baktı?', ipucu: 'Her şeyi defalarca sallar, çabuk çiviler.', hiz: 0.95, salla: 1, tekrar: 0.6, dikkat: 1.05, kulak: 0.9, bellek: 0.3, esik: 0.75, kapi: 0.05, pusu: 0.05 },
+  { kod: 'hafiz', renk: '#2f7fc4', ses: 130, ad: 'Hafız Recep', soz: 'Bu çaydanlık orada değildi.', ipucu: 'Eşyaların yerini aklında tutar.', hiz: 1, salla: 0.7, tekrar: 0.25, dikkat: 1, kulak: 0.6, bellek: 1, esik: 0.95, kapi: 0.1, pusu: 0 },
+  { kod: 'kurnaz', renk: '#8a4bb5', ses: 155, ad: 'Kurnaz Şaban', soz: 'Ben çıkıyorum… çıktım sayılır.', ipucu: 'Çıkar gibi yapıp birden döner.', hiz: 1.05, salla: 0.72, tekrar: 0.3, dikkat: 1.2, kulak: 0.7, bellek: 0.4, esik: 0.95, kapi: 0.15, pusu: 0.42 },
 ]
 type Hal = 'sec' | 'git' | 'kapi' | 'gerin' | 'tart' | 'avla' | 'don' | 'geri' | 'pusu' | 'bak'
 
@@ -55,6 +57,9 @@ export class BotNakliyeci {
   private o: El
   huy: Huy
   constructor(o: El, huy: Huy) { this.o = o; this.huy = huy; o.nakBot = this }
+  private sozT = 0
+  /** Arada bir söylenir; üst üste konuşmaz. */
+  private soyle(an: SozAni, e?: Esya, olas = 1): void { if (this.sozT > 0 || this.o.r() > olas) return; this.sozT = 3.4; this.o.bildir(e ? { t: 'soz', an, e } : { t: 'soz', an }) }
   private artir(e: Esya, m: number): void { this.sup.set(e.id, Math.min(2, (this.sup.get(e.id) ?? 0) + m)) }
   private suphe(e: Esya): number { return this.sup.get(e.id) ?? 0 }
   /** Bir ses: türü anlaşılır, yeri kabaca. Gerçek eşyalar da ses çıkardığı için tek başına kanıt değildir. */
@@ -63,20 +68,20 @@ export class BotNakliyeci {
     if (u > 7 || this.o.r() > this.huy.kulak) return
     const a = this.o.L.filter(q => q.serbest && q.tur.kod == e.tur.kod && uzaklik(q, e) < 0.5 + u * 0.18)
     for (const q of a) this.artir(q, 0.42 / a.length)
-    if (!n.mesgul && !n.yuk && this.hal != 'avla') { this.bakT = 0.5; this.bakY = Math.atan2(e.x - n.x, e.z - n.z); this.o.bildir({ t: 'unlem', im: '?' }) }
+    if (!n.mesgul && !n.yuk && this.hal != 'avla') { this.bakT = 0.5; this.bakY = Math.atan2(e.x - n.x, e.z - n.z); this.o.bildir({ t: 'unlem', im: '?' }); this.soyle('ses', e, 0.5) }
   }
   pufladi(e: Esya): void {
     if (gorur(this.o.nak, e, this.o.L)) { this.artir(e, 1.6); this.avla(e) } else if (this.o.nak.z < 3.8 && uzaklik(this.o.nak, e) < 5) this.artir(e, 0.25)
   }
   yuklendi(): void { this.hal = 'don'; this.t = 0 }
   private avla(e: Esya): void {
-    if (this.o.civi < 1 || this.hal == 'avla') return
-    this.hal = 'avla'; this.av = e; this.t = 0; this.o.bildir({ t: 'unlem', im: '!' })
+    if (this.o.civi < 1 || this.hal == 'avla' || e.donuk) return
+    this.hal = 'avla'; this.av = e; this.t = 0; this.o.bildir({ t: 'unlem', im: '!' }); this.sozT = Math.min(this.sozT, 0.4); this.soyle('gordu', e)
   }
   private sec(): Esya | null {
     const o = this.o, k = o.kalanTurler(); let b: Esya | null = null, p = Infinity
     for (const e of o.L) {
-      if (!e.serbest || e.kirik || !k.includes(e.tur.kod)) continue
+      if (!e.serbest || e.kirik || e.donuk || !k.includes(e.tur.kod)) continue
       const v = uzaklik(o.nak, e) + this.huy.kapi * Math.hypot(e.x - KAPI_X, e.z - 3) + o.r() * 2.6 + this.suphe(e) * 2.2
       if (v < p) { p = v; b = e }
     }
@@ -108,11 +113,12 @@ export class BotNakliyeci {
     const o = this.o, n = o.nak, r = o.r
     this.t += dt; n.gir.x = n.gir.z = 0; n.carpan = this.huy.hiz * (1 + 0.03 * o.zor) * (o.sure < 18 ? 1.12 : 1)
     if (this.hal != 'gerin') n.geril = 0
+    this.sozT -= dt; if (o.sure < 18) this.soyle('acele', undefined, 0.01)
     if (n.yuk?.yalpa) this.sonYalpa = { A: n.yuk.yalpa.A, ek: n.yuk.yalpa.ek.length > 0 }
     for (const [k, v] of this.sup) this.sup.set(k, v - v * 0.012 * dt)
     // gözü hep açık: kıpırdayanı görür
     for (const e of o.L) {
-      if (!e.serbest || e.kirik) continue
+      if (!e.serbest || e.kirik || e.donuk) continue
       const kip = e.hiz > 0.35 || (e.kacak >= 0 && !e.yerde), g = this.gorme.get(e.id) ?? 0
       if (kip && gorur(n, e, o.L)) {
         const v = g + dt * (uzaklik(n, e) < 3 ? 2.4 : 1.35) * this.huy.dikkat * (e.kucuk ? 0.8 : 1.1)
@@ -127,14 +133,14 @@ export class BotNakliyeci {
       case 'avla': {
         const e = this.av!
         if (n.yuk) { o.indir(); return }
-        if (!e.serbest || o.civi < 1 || this.t > 5) { this.sup.set(e.id, 0.3); this.hal = 'sec'; return }
+        if (!e.serbest || e.donuk || o.civi < 1 || this.t > 5) { this.sup.set(e.id, 0.3); this.hal = 'sec'; return }
         const u = uzaklik(n, e)
         if (u < 2.6 && gorur(n, e, o.L) && Math.abs(aci(n.yon, Math.atan2(e.x - n.x, e.z - n.z))) < 0.7) { o.civile(e); this.sup.delete(e.id); this.hal = 'sec'; this.bek = 0.4 } else if (!this.git(e, dt, 1.1, 1)) { /* yaklaşıyor */ } else { n.gir.x = (e.x - n.x) * 0.2; n.gir.z = (e.z - n.z) * 0.2 }
         return
       }
       case 'sec': {
         if (o.civi > 0) for (const e of o.L) if (e.serbest && !e.kirik && this.suphe(e) > this.huy.esik * 1.25 && uzaklik(n, e) < 6) { this.avla(e); return }
-        if (r() < this.huy.pusu * 0.5 && o.yuklenen && !this.yazdi) { this.hal = 'pusu'; this.t = 0; this.yazdi = true; return }
+        if (r() < this.huy.pusu * 0.5 && o.yuklenen && !this.yazdi) { this.hal = 'pusu'; this.t = 0; this.yazdi = true; this.soyle('dolap'); return }
         this.h = this.sec()
         if (!this.h) { this.bek = 0.5; return }
         this.hal = 'git'; this.t = 0
@@ -149,7 +155,7 @@ export class BotNakliyeci {
         const h = this.h!
         if (!h.serbest || h.kirik || this.t > 13 || !o.kalanTurler().includes(h.tur.kod)) { this.hal = 'sec'; return }
         this.git(h, dt)
-        if (uzaklik(n, h) - h.tur.yar < (h.y > 0.2 ? 0.95 : 0.6) && Math.abs(aci(n.yon, Math.atan2(h.x - n.x, h.z - n.z))) < 1) { this.hal = 'kapi'; this.t = 0; this.sallaK = null; this.kez = 0; o.kaldir(h) }
+        if (uzaklik(n, h) - h.tur.yar < (h.y > 0.2 ? 0.95 : 0.6) && Math.abs(aci(n.yon, Math.atan2(h.x - n.x, h.z - n.z))) < 1) { this.hal = 'kapi'; this.t = 0; this.sallaK = null; this.kez = 0; o.kaldir(h); this.soyle(h.tur.boy == 'buyuk' ? 'agir' : 'kaldir', h, h.tur.boy == 'buyuk' ? 0.7 : 0.35) }
         return
       }
       case 'geri': {
@@ -178,12 +184,12 @@ export class BotNakliyeci {
         const e = n.yuk
         if (!e) { this.hal = 'sec'; return }
         const y = this.sonYalpa, s = this.suphe(e), p = e.kirik ? 0 : y && y.ek ? 0.85 : y && y.A > 0.2 ? 0.24 : 0.03
-        if (r() < p + (s > 0.3 ? 0.55 * s : 0) && o.civi > 0) { this.artir(e, 1.2); this.av = e; this.hal = 'avla'; this.t = 0; o.bildir({ t: 'unlem', im: '?' }); o.indir(); this.bek = 0.1 }
-        else { if (this.kez < 3 && r() < (p > 0.2 ? 0.55 : this.huy.tekrar + 0.05 * o.zor)) this.sallaK = true; this.sup.set(e.id, s * 0.5); this.hal = 'kapi'; this.t = 0.4 }
+        if (r() < p + (s > 0.3 ? 0.55 * s : 0) && o.civi > 0) { this.artir(e, 1.2); this.av = e; this.hal = 'avla'; this.t = 0; o.bildir({ t: 'unlem', im: '?' }); this.sozT = 0; this.soyle('supheli', e); o.indir(); this.bek = 0.1 }
+        else { if (this.kez < 3 && r() < (p > 0.2 ? 0.55 : this.huy.tekrar + 0.05 * o.zor)) this.sallaK = true; this.sup.set(e.id, s * 0.5); this.hal = 'kapi'; this.t = 0.4; this.soyle('temiz', e, 0.45) }
         return
       }
       case 'don':
-        if (this.git({ x: KAPI_X, z: 2.35 }, dt, 0.4) || n.z < 2.55) { this.hal = 'bak'; this.t = 0 }
+        if (this.git({ x: KAPI_X, z: 2.35 }, dt, 0.4) || n.z < 2.55) { this.hal = 'bak'; this.t = 0; this.soyle('giris', undefined, 0.4) }
         return
       case 'bak': { // girince odaya bir göz atar; yerinden oynayanı hatırlar
         if (this.t < 0.35) return

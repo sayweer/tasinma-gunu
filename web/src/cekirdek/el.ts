@@ -39,6 +39,8 @@ export interface Saklanan {
 export interface Kayit { tur: string; tamam: boolean; kacak: number }
 export interface Sonuc { neden: 'sure' | 'liste' | 'bosaldi' | 'oyuncu'; gercek: number; kacak: number; yakalanan: number; kirilan: number; puanNak: number; puan: number[] }
 
+/** Nakliyecinin söylendiği anlar; sözleri görünüm seçer. */
+export type SozAni = 'giris' | 'kaldir' | 'agir' | 'supheli' | 'temiz' | 'gordu' | 'yakaladi' | 'kirdi' | 'dolap' | 'ses' | 'acele'
 export type Olay =
   | { t: 'kalkiyor' | 'kalkti' | 'indi'; e: Esya }
   | { t: 'niyet' | 'salla'; e: Esya; yon: number }
@@ -51,6 +53,7 @@ export type Olay =
   | { t: 'zipladi'; e: Esya }
   | { t: 'uyari'; yazi: string; s?: Saklanan }
   | { t: 'unlem'; im: '?' | '!' }
+  | { t: 'soz'; an: SozAni; e?: Esya }
   | { t: 'evre'; evre: Evre }
   | { t: 'tik'; kalan: number }
   | { t: 'son'; sonuc: Sonuc }
@@ -114,7 +117,7 @@ export class El {
   private aday(menzil: (e: Esya) => number, genislik: number, agirlik: number): Esya | null {
     const n = this.nak; let b: Esya | null = null, s = Infinity
     for (const e of this.L) {
-      if (!e.serbest || e.kirik) continue
+      if (!e.serbest || e.kirik || e.donuk) continue
       const u = uzaklik(n, e) - e.tur.yar, f = Math.abs(aci(n.yon, Math.atan2(e.x - n.x, e.z - n.z)))
       if (u > menzil(e) || f > genislik + (u < 0.3 ? 0.6 : 0)) continue
       const p = u * agirlik + f
@@ -133,6 +136,7 @@ export class El {
     } else { const e = this.yakin(); if (e) this.kaldir(e) }
   }
   kaldir(e: Esya): void {
+    if (e.donuk || !e.serbest) return
     this.ol({ t: 'kalkiyor', e }); const s = this.sahip(e)
     this.nak.yap(this.nak.kaldir(e, () => { if (s) { s.durum = 'kucakta'; s.istek = { x: 0, z: 0 } } this.ol({ t: 'kalkti', e }) }))
     if (s) s.yakinT = 0
@@ -156,7 +160,7 @@ export class El {
     n.yap(n.civile(e, () => {
       this.civi--; const s = this.sahip(e)
       if (s && s.durum == 'serbest' && gorur(n, e, this.L, 1.35)) {
-        s.durum = 'yakalandi'; s.istek = { x: 0, z: 0 }; e.hiz = 0
+        s.durum = 'yakalandi'; s.istek = { x: 0, z: 0 }; e.hiz = 0; e.donuk = true
         this.ol({ t: 'civi', e, isabet: true, kalan: this.civi })
       } else if (!s && e.serbest) {
         e.kirik = true; this.kirilan++; this.sure = Math.max(1, this.sure - KURAL.kirCeza)
