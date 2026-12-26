@@ -1,0 +1,320 @@
+// Bir elin kuralları. Çizim, ses ve giriş bilmez; olanları dinleyiciye bildirir.
+import { Esya, carpis } from './esya.ts'
+import { BOY, TUR, TURLER } from './katalog.ts'
+import { diz } from './dizilis.ts'
+import { gorur } from './gorus.ts'
+import { KAPI_X, KASA, duvardanCik, mobilyadanCik } from './oda.ts'
+import { Nakliyeci } from './nakliyeci.ts'
+import { aci, karistir, kis, sec, tohumla, uzaklik, type Rasgele } from './sayi.ts'
+import type { BotNakliyeci, BotSaklanan } from './botlar.ts'
+
+export const KURAL = { hazirlik: 13, sure: 120, liste: 8, civi: 3, zar: 14, ses: 24, sesMenzil: 3.6, kirCeza: 8, menzil: 4.8 } as const
+export type Durum = 'serbest' | 'kucakta' | 'kamyonda' | 'yakalandi' | 'evde'
+export type Evre = 'saklan' | 'tasi' | 'bitti'
+
+export interface Saklanan {
+  no: number
+  ad: string
+  /** Cihaz kimliği; bot ise null. */
+  kim: string | null
+  esya: Esya
+  durum: Durum
+  istek: { x: number; z: number }
+  /** Yeniden dönüşmeye ve istemsiz sese kalan süre. */
+  zarT: number
+  sesT: number
+  cesaret: boolean
+  tepki: 'yok' | 'bekle' | 'verdi'
+  erken: number
+  yakinT: number
+  metre: number
+  bakildi: number
+  kacinci: number
+  /** Uzaktaki oyuncunun karşılığı ağdan geç gelir: bu kadar beklenir. */
+  tepkiPay: number
+  /** Uzaktan yürütülüyorsa hareketi bu uygular. */
+  uzak: ((dt: number) => void) | null
+  bot: BotSaklanan | null
+}
+export interface Kayit { tur: string; tamam: boolean; kacak: number }
+export interface Sonuc { neden: 'sure' | 'liste' | 'bosaldi' | 'oyuncu'; gercek: number; kacak: number; yakalanan: number; kirilan: number; puanNak: number; puan: number[] }
+
+export type Olay =
+  | { t: 'kalkiyor' | 'kalkti' | 'indi'; e: Esya }
+  | { t: 'niyet' | 'salla'; e: Esya; yon: number }
+  | { t: 'denge'; s: Saklanan; nasil: 'iyi' | 'gec' | 'ters' }
+  | { t: 'civi'; e: Esya; isabet: boolean; kalan: number }
+  | { t: 'yuklendi'; e: Esya; sira: number }
+  | { t: 'donustu'; s: Saklanan; neden: 'ilk' | 'zar' | 'bitti' }
+  | { t: 'ses'; e: Esya; istemsiz: boolean; cesaret: boolean }
+  | { t: 'dustu'; e: Esya; hiz: number }
+  | { t: 'zipladi'; e: Esya }
+  | { t: 'uyari'; yazi: string; s?: Saklanan }
+  | { t: 'unlem'; im: '?' | '!' }
+  | { t: 'evre'; evre: Evre }
+  | { t: 'tik'; kalan: number }
+  | { t: 'son'; sonuc: Sonuc }
+
+export interface Kurulum { nakAd: string; nakKim: string | null; saklananlar: { ad: string; kim: string | null }[]; tohum: number; zor?: number; liste?: number; sure?: number; hazirlik?: number }
+
+export class El {
+  r: Rasgele
+  nak = new Nakliyeci()
+  nakBot: BotNakliyeci | null = null
+  L: Esya[] = []
+  saklananlar: Saklanan[] = []
+  liste: Kayit[]
+  evre: Evre = 'saklan'
+  sure: number
+  hazirlik: number
+  civi: number = KURAL.civi
+  zor: number
+  yuklenen = 0
+  kirilan = 0
+  zaman = 0
+  sonuc: Sonuc | null = null
+  /** Tek kişilik elde yalnız bu saklananın sonu beklenir. */
+  tekOyuncu = -1
+  private sonT = 0
+  private gercekSes = 6
+  private retT = 0
+  k: Kurulum
+  private ol: (o: Olay) => void
+  constructor(k: Kurulum, ol: (o: Olay) => void) {
+    this.k = k; this.ol = ol
+    this.r = tohumla(k.tohum); this.zor = k.zor ?? 0; this.sure = k.sure ?? KURAL.sure; this.hazirlik = k.hazirlik ?? KURAL.hazirlik
+    const n = k.liste ?? KURAL.liste, tur = karistir(TURLER, this.r), listeTur: string[] = []
+    // Listede 5-6 tür: bazısı iki kez; her listelenen türden evde fazladan bir gerçek eşya vardır.
+    const cesit = tur.slice(0, Math.max(4, Math.round(n * 0.7)))
+    for (let i = 0; i < n; i++) listeTur.push(cesit[i % cesit.length]!)
+    this.liste = karistir(listeTur, this.r).map(t => ({ tur: t, tamam: false, kacak: -1 }))
+    const evde: string[] = [...listeTur, ...cesit.filter((_, i) => i % 2 == 0)]
+    for (const t of tur.slice(cesit.length)) { if (evde.length >= 27) break; evde.push(t); if (this.r() < 0.18) evde.push(t) }
+    const kacakTur = k.saklananlar.map(() => sec(cesit, this.r))
+    const yer = diz([...evde, ...kacakTur], this.r)
+    yer.forEach((y, i) => {
+      const e = new Esya(i, y.tur, sec(TUR[y.tur]!.gor, this.r), y.x, y.z, y.yon)
+      e.y = y.y; e.A *= BOY[e.tur.boy].yalpa
+      if (this.r() < 0.25) { e.A *= 1.6; e.k = 2.3 } // gevşek eşya: gerçek ama şüpheli sallanır
+      if (i >= evde.length) e.kacak = i - evde.length
+      this.L.push(e)
+    })
+    k.saklananlar.forEach((s, i) => this.saklananlar.push({
+      no: i, ad: s.ad, kim: s.kim, esya: this.L[evde.length + i]!, durum: 'serbest', istek: { x: 0, z: 0 }, zarT: 4, sesT: KURAL.hazirlik + 8 + this.r() * 12,
+      cesaret: false, tepki: 'yok', erken: 0, yakinT: 0, metre: 0, bakildi: 0, kacinci: 0, tepkiPay: 0, uzak: null, bot: null,
+    }))
+    this.nak.yerlestir(KAPI_X, 5.35, 0)
+  }
+  bildir(o: Olay): void { this.ol(o) }
+  sahip(e: Esya): Saklanan | null { return e.kacak >= 0 ? this.saklananlar[e.kacak]! : null }
+  kalanTurler(): string[] { return [...new Set(this.liste.filter(l => !l.tamam).map(l => l.tur))] }
+  get yuklu(): number { return this.liste.filter(l => l.tamam).length }
+
+  // ---------- nakliyeci ----------
+  private aday(menzil: (e: Esya) => number, genislik: number, agirlik: number): Esya | null {
+    const n = this.nak; let b: Esya | null = null, s = Infinity
+    for (const e of this.L) {
+      if (!e.serbest || e.kirik) continue
+      const u = uzaklik(n, e) - e.tur.yar, f = Math.abs(aci(n.yon, Math.atan2(e.x - n.x, e.z - n.z)))
+      if (u > menzil(e) || f > genislik + (u < 0.3 ? 0.6 : 0)) continue
+      const p = u * agirlik + f
+      if (p < s) { s = p; b = e }
+    }
+    return b
+  }
+  yakin(): Esya | null { return this.aday(e => (e.y > 0.2 ? 1.05 : 0.85), 1.15, 1.6) }
+  nisanli(): Esya | null { return this.aday(() => KURAL.menzil, 0.6, 0.14) }
+  ana(): void {
+    const n = this.nak
+    if (this.evre != 'tasi' || n.mesgul) return
+    if (n.yuk) {
+      if (n.z > 3.1) { this.ol({ t: 'uyari', yazi: 'Burada bırakamazsın' }); return }
+      n.yap(n.indir(e => this.indi(e)))
+    } else { const e = this.yakin(); if (e) this.kaldir(e) }
+  }
+  kaldir(e: Esya): void {
+    this.ol({ t: 'kalkiyor', e }); const s = this.sahip(e)
+    this.nak.yap(this.nak.kaldir(e, () => { if (s) { s.durum = 'kucakta'; s.istek = { x: 0, z: 0 } } this.ol({ t: 'kalkti', e }) }))
+    if (s) s.yakinT = 0
+  }
+  private indi(e: Esya): void { const s = this.sahip(e); if (s) { s.durum = 'serbest'; s.tepki = 'yok'; s.erken = 0 } e.yerde = false; this.ol({ t: 'indi', e }) }
+  indir(): void { this.nak.yap(this.nak.indir(e => this.indi(e))) }
+  salla(yon: number): void {
+    const n = this.nak, e = n.yuk
+    if (this.evre != 'tasi' || n.mesgul || !e || n.kaldirma < 0.9) return
+    n.yap(n.salla(yon, () => {
+      const s = this.sahip(e); if (s) s.tepki = 'bekle'
+      this.ol({ t: 'salla', e, yon }); s?.bot?.sallandi(yon)
+    }))
+  }
+  civile(h?: Esya): void {
+    const n = this.nak
+    if (this.evre != 'tasi' || n.mesgul || n.yuk) return
+    if (this.civi < 1) { this.ol({ t: 'uyari', yazi: 'Çivi kalmadı' }); return }
+    const e = h ?? this.nisanli()
+    if (!e) { this.ol({ t: 'uyari', yazi: 'Önünde eşya yok' }); return }
+    n.yap(n.civile(e, () => {
+      this.civi--; const s = this.sahip(e)
+      if (s && s.durum == 'serbest' && gorur(n, e, this.L, 1.35)) {
+        s.durum = 'yakalandi'; s.istek = { x: 0, z: 0 }; e.hiz = 0
+        this.ol({ t: 'civi', e, isabet: true, kalan: this.civi })
+      } else if (!s && e.serbest) {
+        e.kirik = true; this.kirilan++; this.sure = Math.max(1, this.sure - KURAL.kirCeza)
+        this.ol({ t: 'civi', e, isabet: false, kalan: this.civi })
+      } else this.ol({ t: 'uyari', yazi: 'Iskaladın' })
+    }))
+  }
+  private *yukle(e: Esya): Generator<undefined, void, void> {
+    const n = this.nak
+    yield* n.indir(() => {
+      const [x, z] = KASA[this.yuklenen % KASA.length]!, l = this.liste.find(l => !l.tamam && l.tur == e.tur.kod)
+      e.kamyonda = true; e.git = { x0: e.x, y0: e.y, z0: e.z, a0: e.yon, x, z, a: Math.round(e.yon / (Math.PI / 2)) * (Math.PI / 2), t: 0, s: 0.55 }
+      this.yuklenen++
+      const s = this.sahip(e)
+      if (l) { l.tamam = true; l.kacak = s ? s.no : -1 }
+      if (s) { s.durum = 'kamyonda'; s.kacinci = this.yuklenen; s.tepki = 'yok' }
+      if (this.yuklenen % 2 == 0) this.civi = Math.min(KURAL.civi, this.civi + 1) // içeriğe bakmaz: kaçak taşıdığını ele vermez
+      this.ol({ t: 'yuklendi', e, sira: this.yuklenen }); this.nakBot?.yuklendi()
+      this.turBitti(e.tur.kod)
+    })
+    if (this.liste.every(l => l.tamam)) { yield* n.bekle(0.4); this.bitir('liste') }
+  }
+  /** Bir türün son yükü gidince o kılıktaki saklananlar açıkta kalır: kendiliğinden dönüşürler. */
+  private turBitti(tur: string): void {
+    const k = this.kalanTurler()
+    if (k.includes(tur) || !k.length) return
+    for (const s of this.saklananlar) if (s.durum == 'serbest' && s.esya.tur.kod == tur) this.donustur(s, 'bitti')
+  }
+
+  // ---------- saklananlar ----------
+  /** Kör zar: listede kalan türlerden rastgele biri; sonuç geri alınmaz. */
+  zar(s: Saklanan): void {
+    if (this.evre == 'bitti' || s.durum != 'serbest' || s.zarT > 0 || !s.esya.serbest) return
+    this.donustur(s, 'zar')
+  }
+  private donustur(s: Saklanan, neden: 'zar' | 'bitti'): void {
+    const k = this.kalanTurler(), o = k.filter(t => t != s.esya.tur.kod)
+    if (!k.length) return
+    s.zarT = KURAL.zar; this.kilik(s, sec(o.length ? o : k, this.r), neden)
+  }
+  kilik(s: Saklanan, tur: string, neden: 'zar' | 'bitti'): void {
+    const e = s.esya
+    e.donus(tur, sec(TUR[tur]!.gor, this.r)); e.A = 8 * Math.PI / 180 * BOY[e.tur.boy].yalpa; e.k = 3.5
+    this.ol({ t: 'donustu', s, neden }); if (this.evre == 'tasi') this.nakBot?.pufladi(e)
+  }
+  zipla(s: Saklanan): void { if (this.evre != 'bitti' && s.durum == 'serbest' && s.esya.zipla()) this.ol({ t: 'zipladi', e: s.esya }) }
+  /** Eşya sesi. Nakliyecinin dibinde kendi isteğiyle çıkaran, elde bir kez cesaret puanı alır. */
+  sesCikar(s: Saklanan, istemsiz = false): void {
+    if (this.evre != 'tasi' || s.durum != 'serbest' || (!istemsiz && s.sesT > KURAL.ses - 2)) return
+    const cesaret = !istemsiz && !s.cesaret && uzaklik(this.nak, s.esya) < KURAL.sesMenzil && this.nak.z < 3.4
+    if (cesaret) s.cesaret = true
+    s.sesT = KURAL.ses; this.ol({ t: 'ses', e: s.esya, istemsiz, cesaret }); if (this.nak.z < 3.8) this.nakBot?.duydu(s.esya)
+  }
+  /** Sallanınca ters yöne kaydırma. */
+  dengele(s: Saklanan, yon: number): void {
+    const y = s.esya.yalpa
+    if (s.durum == 'kucakta' && s.tepki == 'yok' && this.nak.geril) { s.erken = yon; return }
+    if (!y || s.tepki != 'bekle') return
+    s.tepki = 'verdi'
+    const sn = BOY[s.esya.tur.boy].sure - 0.02 * this.zor
+    if (yon != -y.yon) { y.ek.push({ t: y.t + 0.02, s: 0.6, A: 0.19, yon: y.yon }); this.ol({ t: 'denge', s, nasil: 'ters' }) }
+    else if (y.t <= sn) this.ol({ t: 'denge', s, nasil: 'iyi' })
+    else { y.ek.push({ t: Math.max(0.42, y.t), s: 0.55, A: 0.096, yon: y.yon }); this.ol({ t: 'denge', s, nasil: 'gec' }) }
+  }
+
+  // ---------- akış ----------
+  adim(dt: number): void {
+    this.zaman += dt
+    const n = this.nak
+    if (this.evre == 'saklan') {
+      const o = this.hazirlik; this.hazirlik = Math.max(0, this.hazirlik - dt)
+      if (this.hazirlik < 5 && Math.ceil(o) != Math.ceil(this.hazirlik)) this.ol({ t: 'tik', kalan: Math.ceil(this.hazirlik) })
+      if (this.hazirlik <= 0) { this.evre = 'tasi'; n.yerlestir(KAPI_X, 4.4, Math.PI); this.ol({ t: 'evre', evre: 'tasi' }) }
+    } else if (this.evre == 'tasi') {
+      const o = this.sure; this.sure = Math.max(0, this.sure - dt)
+      if (this.sure < 10 && Math.ceil(o) != Math.ceil(this.sure)) this.ol({ t: 'tik', kalan: Math.ceil(this.sure) })
+      if (this.sure <= 0) this.bitir('sure')
+      this.nakBot?.adim(dt)
+    }
+    if (this.evre != 'tasi') { n.gir.x = n.gir.z = 0 }
+    for (const s of this.saklananlar) this.saklananAdim(s, dt)
+    if (this.evre != 'bitti') { this.nakAdim(dt); this.gercekSesler(dt) } else n.guncelle(dt, false)
+    for (const e of this.L) {
+      e.adim(dt)
+      if (e.bekle > 0) e.bekle -= dt
+      if (e.serbest && !(e.kacak >= 0 && this.saklananlar[e.kacak]!.uzak && this.saklananlar[e.kacak]!.durum == 'serbest')) { const v = e.fizik(dt, this.L); if (v > 1.4) this.ol({ t: 'dustu', e, hiz: v }) }
+    }
+    this.bittiMi(dt)
+  }
+  private nakAdim(dt: number): void {
+    const n = this.nak
+    n.guncelle(dt, this.evre == 'tasi')
+    if (!n.mesgul || !n.tut) {
+      if (n.z < 3.3) carpis(n, 0.27, 1.5, this.L, dt, n.yuk, true)
+      const p = { x: n.x, y: 0, z: n.z }; mobilyadanCik(p, 0.26, false); duvardanCik(p, 0.27, true); n.x = p.x; n.z = p.z
+    }
+    this.retT = Math.max(0, this.retT - dt)
+    if (n.yuk && n.z > 6.45 && !n.mesgul && this.evre == 'tasi') {
+      if (this.kalanTurler().includes(n.yuk.tur.kod)) n.yap(this.yukle(n.yuk))
+      else { n.z = 6.45; if (this.retT <= 0) { this.retT = 2.5; this.ol({ t: 'uyari', yazi: `${n.yuk.tur.ad} listede yok` }) } }
+    }
+    if (!n.yuk && n.z > 6.9 && !n.mesgul) n.z = 6.9
+    n.yukuTasi()
+    if (n.yuk) { const s = this.sahip(n.yuk); if (s) s.metre += Math.abs(n.hiz) * dt }
+  }
+  private saklananAdim(s: Saklanan, dt: number): void {
+    const e = s.esya
+    s.zarT = Math.max(0, s.zarT - dt)
+    if (this.evre == 'bitti' || (s.durum != 'serbest' && s.durum != 'kucakta')) return
+    if (s.durum == 'serbest' && e.serbest) {
+      if (s.uzak) s.uzak(dt)
+      else { s.bot?.adim(dt); e.yuru(s.istek.x, s.istek.z, dt); this.esyayaCarp(e, dt) }
+      if (this.evre == 'tasi') {
+        s.sesT -= dt; if (s.sesT <= 0) this.sesCikar(s, true)
+        if (gorur(this.nak, e, this.L)) s.bakildi += dt
+      }
+    } else if (s.bot) s.bot.adim(dt)
+    // sallanıp karşılık vermeyen fazladan yalpalar
+    const y = e.yalpa, sn = BOY[e.tur.boy].sure
+    if (s.erken && y && s.tepki == 'bekle') { const yon = s.erken; s.erken = 0; this.dengele(s, yon) }
+    if (y && s.tepki == 'bekle' && y.t > sn + 0.16 + s.tepkiPay) { s.tepki = 'verdi'; y.ek.push({ t: y.t, s: 0.55, A: 0.122, yon: y.yon }); this.ol({ t: 'denge', s, nasil: 'gec' }) }
+    if (!y && s.tepki == 'verdi') s.tepki = 'yok'
+  }
+  /** Saklanan öteki eşyalara ve nakliyeciye çarpar; gerçek eşyayı itebilir. */
+  esyayaCarp(e: Esya, dt: number, iter = e.tur.boy != 'kucuk'): void {
+    const k = kaydirici(e)
+    carpis(k, e.tur.yar * 0.9, e.tur.h, this.L, dt, e, iter)
+    e.x = k.x; e.z = k.z
+    const n = this.nak, u = uzaklik(e, n), m = 0.25 + e.tur.yar * 0.9
+    if (u < m && !n.mesgul && e.y < 1.2) { e.x = n.x + ((e.x - n.x) / (u || 1)) * m; e.z = n.z + ((e.z - n.z) / (u || 1)) * m }
+  }
+  /** Gerçek eşyalar da arada ses çıkarır: ses tek başına kanıt değildir. */
+  private gercekSesler(dt: number): void {
+    if (this.evre != 'tasi' || (this.gercekSes -= dt) > 0) return
+    this.gercekSes = 7 + this.r() * 8
+    const a = this.L.filter(e => e.kacak < 0 && e.serbest && !e.kirik)
+    if (a.length) { const e = sec(a, this.r); this.ol({ t: 'ses', e, istemsiz: true, cesaret: false }); if (this.nak.z < 3.8) this.nakBot?.duydu(e) }
+  }
+  private bittiMi(dt: number): void {
+    if (this.evre != 'tasi') return
+    const acik = this.saklananlar.some(s => s.durum == 'serbest' || s.durum == 'kucakta'), o = this.tekOyuncu >= 0 ? this.saklananlar[this.tekOyuncu]! : null
+    if (o ? o.durum == 'yakalandi' || o.durum == 'kamyonda' : !acik) this.sonT += dt; else this.sonT = 0
+    if (this.sonT > (o?.durum == 'kamyonda' ? 2.6 : 1.6)) this.bitir(o ? 'oyuncu' : 'bosaldi')
+  }
+  bitir(neden: Sonuc['neden']): void {
+    if (this.evre == 'bitti') return
+    this.evre = 'bitti'
+    for (const s of this.saklananlar) if (s.durum == 'serbest' || s.durum == 'kucakta') s.durum = 'evde'
+    const say = (d: Durum) => this.saklananlar.filter(s => s.durum == d).length, gercek = this.liste.filter(l => l.tamam && l.kacak < 0).length
+    const yakalanan = say('yakalandi'), kacak = say('kamyonda')
+    this.sonuc = { neden, gercek, kacak, yakalanan, kirilan: this.kirilan, puanNak: Math.max(0, gercek + yakalanan * 3 - this.kirilan + (this.liste.every(l => l.tamam) && !kacak ? 3 : 0)), puan: this.saklananlar.map(s => (s.durum == 'kamyonda' ? 5 : 0) + (s.cesaret ? 1 : 0)) }
+    this.ol({ t: 'evre', evre: 'bitti' }); this.ol({ t: 'son', sonuc: this.sonuc })
+  }
+}
+const TEMAS = new WeakMap<Esya, Map<number, number>>()
+function kaydirici(e: Esya) {
+  let t = TEMAS.get(e)
+  if (!t) TEMAS.set(e, (t = new Map()))
+  return { x: e.x, y: e.y, z: e.z, temas: t }
+}
+export { kis }

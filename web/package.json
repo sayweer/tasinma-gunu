@@ -1,5 +1,5 @@
 {
-  "name": "tasinma-gunu-gorsel",
+  "name": "tasinma-gunu",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +7,9 @@
     "build": "vite build",
     "varlik": "node varlik.mjs",
     "oyna": "vite build && node sunucu.mjs",
-    "sina": "node sina.mjs"
+    "sina": "node test/sina.mjs",
+    "tip": "tsc --noEmit -p .",
+    "lig": "node test/lig.ts 60"
   },
   "dependencies": {
     "three": "^0.188.0",
@@ -17,7 +19,10 @@
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
     "meshoptimizer": "^1.3.0",
+    "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }
 }
