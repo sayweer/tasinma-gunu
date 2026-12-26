@@ -2,6 +2,7 @@
 
 Evin bütün eşyası salona yığılmış, kamyon kapıda. Bazı eşyalar canlı: rastgele bir şeye dönüşüyorlar (çaydanlık, klozet, davul fırın…) ve nakliyeciye kendilerini **kucakta kamyona taşıtmaya** çalışıyorlar. Tarayıcıda oynanır; telefon, tablet, bilgisayar.
 
+![48 eşya](web/ekran/esyalar.jpg)
 ![Salon](web/ekran/acilis.jpg)
 ![Kapanış](web/ekran/kapanis.jpg)
 ![Yakalandın](web/ekran/yakalandi.jpg)

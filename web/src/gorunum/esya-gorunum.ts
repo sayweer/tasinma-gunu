@@ -9,6 +9,8 @@ import { aci, kis, sonum, yum } from '../cekirdek/sayi.ts'
 import { ayakkabi } from './ayakkabi-gorunum.ts'
 import { S, esya as kalip, yan } from './dunya.js'
 
+/** Kendi ayağı olanlar ayakkabıyı onların üstüne giyer: yarı aralık, öne kayma, büyüklük. */
+const AYAKLI: Record<string, [number, number, number]> = { ayi: [0.105, 0.21, 1.15], cuce: [0.05, 0.085, 0.95] }
 /** Yarı aralık, yükseklik, öne uzaklık, yarıçap ve varsa yana kayma. */
 type GozYeri = [number, number, number, number, number?]
 const GOZ = olculer as unknown as Record<string, { goz: GozYeri }>
@@ -159,9 +161,9 @@ export class EsyaGorunum {
       this.ayaklar.forEach((a, i) => {
         a.visible = this.ayakA > 0.03
         if (!a.visible) return
-        const k = i ? 1 : -1, q = f + (i ? Math.PI : 0), g = boyut * Math.min(1, 0.4 + this.ayakA * 0.6)
+        const k = i ? 1 : -1, q = f + (i ? Math.PI : 0), [ax, az, ao] = AYAKLI[e.tur.kod] ?? [Math.min(e.tur.en * 0.24, 0.2), 0, 1], g = boyut * ao * Math.min(1, 0.4 + this.ayakA * 0.6)
         a.scale.set(g, g * Math.max(0.2, this.ayakA), g)
-        a.position.set(k * Math.min(e.tur.en * 0.24, 0.2), -kalk - Math.abs(Math.cos(f)) * 0.035 * boyut * this.ayakA + Math.max(0, Math.sin(q)) * 0.085 * boyut * this.ayakA, Math.cos(q) * 0.11 * boyut * this.ayakA)
+        a.position.set(k * ax, -kalk - Math.abs(Math.cos(f)) * 0.035 * boyut * this.ayakA + Math.max(0, Math.sin(q)) * (az ? 0.02 : 0.085) * boyut * this.ayakA, az + Math.cos(q) * 0.11 * boyut * this.ayakA)
         a.rotation.x = -Math.cos(q) * 0.35 * this.ayakA
       })
     }
