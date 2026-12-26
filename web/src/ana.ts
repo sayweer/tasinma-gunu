@@ -240,7 +240,7 @@ function kapanisTemizle(): void { kac = []; kapT = 0; kapBitti = false; kapYakal
 function kapanisBasla(): void {
   sayildi = false; koptuT = 0; kopuk = false; goster('kopuk', false)
   mod = 'kapanis'; document.body.dataset.mod = mod; goster('hud', false); yaziSil(); kapT = 0; kapBitti = false; sonT = 0
-  karart(false)
+  karart(false); ef.yonOk = null
   const o = el!, n = o.nak, k = o.saklananlar.filter(s => s.durum == 'kamyonda')
   kapYakalama = !bag && rol == 'sak' && ben?.durum == 'yakalandi'
   if (kapYakalama) { nakG.poz = 'sevinc'; kam.gec('yakalandi'); return }
@@ -286,7 +286,7 @@ function sonucGoster(): void {
   } else {
     const tamam = o.liste.every(l => l.tamam); iyi = s.kacak == 0 && (tamam || s.yakalanan == o.saklananlar.length)
     b = iyi ? 'Temiz iş!' : s.kacak ? 'Kandırıldın!' : 'Süre doldu'; a = s.kacak ? `Kamyonda ${s.kacak} kaçak vardı. ${s.yakalanan ? `${s.yakalanan} tanesini yakaladın.` : ''}` : `${s.gercek} eşya taşıdın, ${s.yakalanan} kaçak yakaladın.`
-    y.push(['Kaçak taşımadın', s.kacak == 0], ['En az 2 kaçak yakaladın', s.yakalanan >= 2], ['Hiçbir şey kırmadın', s.kirilan == 0])
+    y.push(['Kaçaksız 3 yük taşıdın', s.kacak == 0 && s.gercek >= 3], ['En az 2 kaçak yakaladın', s.yakalanan >= 2], ['Hiçbir şey kırmadın', s.kirilan == 0 && s.gercek + s.yakalanan > 0])
   }
   yaz('sonB', b); yaz('sonY', a); $('#yildizlar').innerHTML = y.map(([t, v]) => `<div class="${v ? 'var' : ''}">${yildizSvg}<span>${t}</span></div>`).join('')
   document.querySelectorAll<HTMLElement>('#yildizlar .var svg').forEach((e, i) => { e.style.animationDelay = `${0.25 + i * 0.22}s`; setTimeout(() => mod == 'sonuc' && ses.yildiz(i), 250 + i * 220) })
@@ -437,7 +437,7 @@ function dongu(s: number): void {
 // ---------- denetim araçları (yalnız ?kare ve ?denetim) ----------
 function denetim(): void {
   const w = window as any, ilerle = (s: number): void => { for (let i = 0; i < Math.round(s * 60); i++) { dt = 1 / 60; adim() } }
-  w.__o = { resimCek, ses, muzik, lobi, macBasla, sonrakiEl, get bag() { return bag }, get hakem() { return hakem }, get puan() { return puan }, basla, acilis, ilerle, elKur, T, K, S, R, kam, gorunum, nakG, ef, kayit, TUR, HUYLAR, gorur, BotNakliyeci, BotSaklanan, get el() { return el }, get ben() { return ben }, get mod() { return mod }, set hiz(v: number) { hizlan = v }, get hiz() { return hizlan } }
+  w.__o = { get kediNo() { return kediNo }, resimCek, ses, muzik, lobi, macBasla, sonrakiEl, get bag() { return bag }, get hakem() { return hakem }, get puan() { return puan }, basla, acilis, ilerle, elKur, T, K, S, R, kam, gorunum, nakG, ef, kayit, TUR, HUYLAR, gorur, BotNakliyeci, BotSaklanan, get el() { return el }, get ben() { return ben }, get mod() { return mod }, set hiz(v: number) { hizlan = v }, get hiz() { return hizlan } }
   w.__serit = (bas: number, ara: number, n: number, ko: number, ww: number, h: number, f?: (i: number) => void): string => {
     const c = document.createElement('canvas'); c.width = ko * ww; c.height = Math.ceil(n / ko) * h; const x = c.getContext('2d')!
     R.setPixelRatio(1); Object.defineProperty(window, 'innerWidth', { value: ww, configurable: true }); Object.defineProperty(window, 'innerHeight', { value: h, configurable: true }); boyut(); f?.(-1); ilerle(bas)
