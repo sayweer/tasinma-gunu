@@ -537,7 +537,7 @@ function ekran(): void {
     }
   }
   const yakin = ben && ben.durum == 'serbest' && o.evre == 'tasi' ? Math.max(0, 1 - Math.hypot(n.x - ben.esya.x, n.z - ben.esya.z) / 3.5) : 0
-  muzik(o.evre == 'saklan' ? 0.42 : 0.3, o.sure < 20 ? 0.8 : ben?.durum == 'kucakta' ? 0.5 : yakin)
+  muzik(o.evre == 'saklan' ? 0.34 : 0.23, o.sure < 20 ? 0.8 : ben?.durum == 'kucakta' ? 0.5 : yakin)
 }
 function boyut(): void { R.setSize(innerWidth, innerHeight, false); K.aspect = innerWidth / innerHeight; K.updateProjectionMatrix(); kam.ilk = true }
 addEventListener('resize', boyut); boyut()

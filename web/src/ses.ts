@@ -69,35 +69,36 @@ const rs = (a: number, b: number): number => a + Math.random() * (b - a)
 const ESYA: Record<SesAdi, (c: AudioNode) => void> = {
   islik: c => { ton(1500, 2350, 0.85, 0.16, { c, a: 0.18, tit: [28, 60] }); hisir(3200, 2, 0.85, 0.10, { c, a: 0.12 }) },
   vak: c => { for (const g of [0, 0.19]) { ton(430, 250, 0.15, 0.30, { c, tip: 'sawtooth', ge: g, tit: [60, 50] }); hisir(1200, 4, 0.13, 0.25, { c, ge: g }) } },
-  zil: c => { for (let i = 0; i < 14; i++) { ton(i % 2 ? 1480 : 1860, i % 2 ? 1470 : 1850, 0.05, 0.13, { c, tip: 'triangle', ge: (i > 6 ? 0.16 : 0) + i * 0.043 }) } },
-  can: c => { for (const [f, p] of [[392, 0.3], [784, 0.14], [1080, 0.08], [1570, 0.05]] as const) ton(f, f * 0.995, 1.5, p, { c }) },
+  zil: c => { for (let i = 0; i < 14; i++) { ton(i % 2 ? 1480 : 1860, i % 2 ? 1470 : 1850, 0.05, 0.25, { c, tip: 'triangle', ge: (i > 6 ? 0.16 : 0) + i * 0.043 }) } },
+  can: c => { for (const [f, p] of [[392, 0.19], [784, 0.09], [1080, 0.05], [1570, 0.035]] as const) ton(f, f * 0.995, 1.5, p, { c }) },
   tel: c => { [196, 247, 294, 392, 494, 588].forEach((f, i) => ton(f, f * 0.997, 0.9, 0.12, { c, tip: 'triangle', ge: i * 0.028 })) },
   metal: c => { for (const f of [rs(700, 900), 1730, 2590, 3380]) ton(f, f * 0.99, rs(0.2, 0.45), 0.11, { c, tip: 'triangle' }); hisir(4000, 2, 0.05, 0.2, { c }) },
-  ahsap: c => { for (const g of [0, 0.15]) { ton(260, 150, 0.09, 0.32, { c, ge: g }); hisir(900, 3, 0.05, 0.2, { c, ge: g }) } ton(310, 420, 0.24, 0.05, { c, tip: 'sawtooth', ge: 0.3, tit: [31, 60] }) },
+  ahsap: c => { for (const g of [0, 0.15]) { ton(260, 150, 0.09, 0.25, { c, ge: g }); hisir(900, 3, 0.05, 0.2, { c, ge: g }) } ton(310, 420, 0.24, 0.05, { c, tip: 'sawtooth', ge: 0.3, tit: [31, 60] }) },
   cam: c => { for (const f of [2093, 3136, 4400]) ton(f, f * 0.998, 0.6, 0.09, { c }); ton(2500, 2490, 0.4, 0.07, { c, ge: 0.13 }) },
   plastik: c => { ton(210, 640, 0.13, 0.26, { c, tip: 'triangle' }); ton(520, 180, 0.17, 0.18, { c, tip: 'triangle', ge: 0.13 }) },
-  kumas: c => { hisir(420, 0.8, 0.32, 0.36, { c, a: 0.05, f1: 240 }); ton(720, 1150, 0.13, 0.06, { c, ge: 0.1 }) },
+  kumas: c => { hisir(420, 0.8, 0.32, 1, { c, a: 0.05, f1: 240 }); ton(720, 1150, 0.13, 0.17, { c, ge: 0.1 }) },
   motor: c => { ton(72, 128, 0.9, 0.22, { c, tip: 'sawtooth', a: 0.2 }); hisir(1500, 0.7, 0.9, 0.13, { c, a: 0.2, f1: 2600 }) },
   radyo: c => { hisir(1800, 1.2, 0.8, 0.07, { c, a: 0.05 }); [523, 659, 587, 784].forEach((f, i) => ton(f, f, 0.15, 0.10, { c, tip: 'square', ge: 0.06 + i * 0.16 })) },
   su: c => { for (let i = 0; i < 5; i++) { const f = rs(280, 620); ton(f, f * 1.9, 0.09, 0.20, { c, ge: i * 0.12 + rs(0, 0.05) }) } hisir(700, 1, 0.6, 0.08, { c, f1: 380 }) },
   domuz: c => { for (const g of [0, 0.2]) { hisir(650, 5, 0.14, 0.5, { c, ge: g, f1: 420 }); ton(190, 130, 0.14, 0.16, { c, tip: 'sawtooth', ge: g, tit: [44, 40] }) } },
   kisne: c => { ton(1250, 480, 0.75, 0.16, { c, tip: 'sawtooth', a: 0.05, tit: [13, 130] }); hisir(1700, 1.5, 0.6, 0.10, { c, f1: 700 }) },
-  top: c => { [0, 0.2, 0.34, 0.43].forEach((g, i) => { ton(190 + i * 16, 95, 0.12, 0.34 * (1 - i * 0.2), { c, ge: g }); hisir(1100, 3, 0.03, 0.12, { c, ge: g }) }) },
+  top: c => { [0, 0.2, 0.34, 0.43].forEach((g, i) => { ton(190 + i * 16, 95, 0.12, 0.27 * (1 - i * 0.2), { c, ge: g }); hisir(1100, 3, 0.03, 0.12, { c, ge: g }) }) },
   fis: c => { hisir(5200, 0.8, 0.5, 0.22, { c, a: 0.02 }); ton(150, 420, 0.1, 0.24, { c, ge: 0.46 }) },
 }
+/** Düzeyler ölçülerek ayarlandı: eşya sesleri birbirine yakın (yaklaşık −17 dB), elde müzik onların en az 6 dB altında. */
 export const ses = {
   esya: (ad: SesAdi, yer: Yer | null, guc = 1): void => { if (c && acik) ESYA[ad](cikis(yer, guc)) },
   adim: (agir: number, yer: Yer | null): void => { const k = cikis(yer), p = agir > 0.5 ? 0.17 : 0.1; ton(agir > 0.5 ? 105 : 140, 60, 0.09, p, { c: k }); hisir(rs(900, 1400), 1.2, 0.05, p * 0.6, { c: k }) },
   pat: (yer: Yer | null, guc = 1): void => { const k = cikis(yer, guc); ton(rs(330, 460), 210, 0.045, 0.09, { c: k, tip: 'triangle' }); hisir(rs(1500, 2200), 3, 0.03, 0.08, { c: k }) },
   zipla: (yer: Yer | null): void => { const k = cikis(yer); ton(240, 560, 0.14, 0.14, { c: k, tip: 'triangle' }) },
   dustu: (yer: Yer | null, hiz: number): void => { const k = cikis(yer), p = Math.min(0.34, hiz * 0.06); ton(150, 60, 0.12, p, { c: k }); hisir(600, 1, 0.08, p * 0.6, { c: k }) },
-  kaldir: (yer: Yer | null): void => { const k = cikis(yer); ton(150, 215, 0.22, 0.1, { c: k, tip: 'sawtooth' }); hisir(500, 1, 0.25, 0.1, { c: k, ge: 0.05, f1: 900 }) },
+  kaldir: (yer: Yer | null): void => { const k = cikis(yer); ton(150, 215, 0.22, 0.18, { c: k, tip: 'sawtooth' }); hisir(500, 1, 0.25, 0.2, { c: k, ge: 0.05, f1: 900 }) },
   indir: (yer: Yer | null): void => { const k = cikis(yer); ton(120, 48, 0.2, 0.34, { c: k }); hisir(420, 0.8, 0.14, 0.22, { c: k }) },
   salla: (yer: Yer | null): void => { const k = cikis(yer); for (let i = 0; i < 5; i++) { ton(330 + i * 22, 250, 0.07, 0.19 * (1 - i * 0.15), { c: k, tip: 'triangle', ge: i * 0.105 }); hisir(1500, 4, 0.05, 0.12 * (1 - i * 0.15), { c: k, ge: i * 0.105 }) } },
   yalpa: (yer: Yer | null): void => { const k = cikis(yer); ton(260, 190, 0.13, 0.12, { c: k, tip: 'triangle', ge: 0.02 }); hisir(1200, 3, 0.07, 0.1, { c: k, ge: 0.03 }) },
   civi: (yer: Yer | null): void => { const k = cikis(yer); hisir(2600, 0.7, 0.1, 0.6, { c: k }); ton(240, 55, 0.16, 0.5, { c: k, tip: 'square' }); ton(1900, 1500, 0.05, 0.12, { c: k, tip: 'triangle', ge: 0.03 }) },
   kir: (yer: Yer | null): void => { const k = cikis(yer); for (let i = 0; i < 6; i++) hisir(rs(700, 2900), 2.5, 0.1, 0.3, { c: k, ge: 0.02 + i * 0.035 }); ton(170, 55, 0.25, 0.3, { c: k }) },
-  puf: (yer: Yer | null): void => { const k = cikis(yer); hisir(700, 0.7, 0.3, 0.34, { c: k, f1: 2600 }); ton(340, 760, 0.16, 0.1, { c: k, tip: 'triangle', ge: 0.04 }) },
+  puf: (yer: Yer | null): void => { const k = cikis(yer); hisir(700, 0.7, 0.3, 0.8, { c: k, f1: 2600 }); ton(340, 760, 0.16, 0.22, { c: k, tip: 'triangle', ge: 0.04 }) },
   /** Nakliyecinin mırıltısı: anlaşılmaz ama tonu bellidir. */
   miril: (yer: Yer | null, hece: number, tiz: number, soru: boolean): void => {
     const k = cikis(yer, 1.15)
@@ -114,7 +115,7 @@ export const ses = {
   oturdu: (): void => { ton(660, 660, 0.14, 0.16, { tip: 'triangle' }); ton(990, 990, 0.26, 0.16, { tip: 'triangle', ge: 0.09 }) },
   teslim: (): void => { ton(523, 523, 0.12, 0.14, { tip: 'triangle' }); ton(784, 784, 0.18, 0.14, { tip: 'triangle', ge: 0.09 }) },
   /** Müşterinin zili: iki kısa çalış. */
-  zil: (): void => { for (let i = 0; i < 8; i++) ton(i % 2 ? 1560 : 1240, i % 2 ? 1560 : 1240, 0.05, 0.05, { tip: 'triangle', ge: i * 0.045 + (i > 3 ? 0.16 : 0) }) },
+  zil: (): void => { for (let i = 0; i < 8; i++) ton(i % 2 ? 1560 : 1240, i % 2 ? 1560 : 1240, 0.05, 0.19, { tip: 'triangle', ge: i * 0.045 + (i > 3 ? 0.16 : 0) }) },
   cesaret: (): void => { [784, 988, 1175].forEach((f, i) => ton(f, f, 0.12, 0.13, { tip: 'triangle', ge: i * 0.07 })) },
   ret: (): void => ton(200, 150, 0.2, 0.16, { tip: 'square' }),
   fark: (): void => { ton(880, 1240, 0.12, 0.2, { tip: 'square' }); ton(1240, 1240, 0.16, 0.16, { tip: 'square', ge: 0.1 }) },
@@ -122,7 +123,7 @@ export const ses = {
     if (g == 'gece') { ton(180, 42, 0.9, 0.3, { tip: 'sawtooth' }); hisir(240, 2, 0.7, 0.2, { ge: 0.05 }); ton(1900, 60, 0.12, 0.12, { tip: 'square' }) } // şalter atar
     else for (let i = 0; i < 7; i++) ton(330 * 1.122 ** i, 340 * 1.122 ** i, 0.09, 0.13, { tip: 'triangle', ge: i * 0.06 })
   },
-  tik: (): void => ton(1100, 1000, 0.04, 0.07, { tip: 'square' }),
+  tik: (): void => ton(1100, 1000, 0.04, 0.13, { tip: 'square' }),
   dugme: (): void => ton(620, 760, 0.05, 0.08, { tip: 'triangle' }),
   yakala: (): void => [392, 523, 659, 784].forEach((f, i) => ton(f, f, 0.2, 0.16, { tip: 'triangle', ge: i * 0.08 })),
   kazan: (): void => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => ton(f, f, 0.24, 0.16, { tip: 'triangle', ge: i * 0.12 })),
