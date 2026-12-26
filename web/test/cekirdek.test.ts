@@ -294,7 +294,7 @@ test('sesle karşılık verenlerin arasında canlılar da vardır; vantrilok ken
 test('yanlış çivi listedeki tek eşyayı da kırsa liste bitirilebilir kalır', () => {
   for (let k = 1; k < 40; k++) {
     const { o, ilerle } = kur(k, 3)
-    for (let i = 0; i < 2; i++) { const l = o.kalanTurler(), e = o.L.find(e => e.kacak < 0 && e.serbest && !e.kirik && l.includes(e.tur.kod))!; o.civi = 3; karsi(o, e, 1.4); o.civile(e); ilerle(1.2); assert.equal(o.kirilan, i + 1); assert.ok(yeter(o), `el ${k}, çivi ${i + 1}`) }
+    for (let i = 0; i < 2; i++) { const l = o.kalanTurler(), e = o.L.find(e => e.kacak < 0 && e.serbest && !e.kirik && l.includes(e.tur.kod))!; o.civi = 3; karsi(o, e, 1.4); o.nak.kor = 0; for (const q of o.L) q.kurum = 0; o.civile(e); ilerle(1.2); assert.equal(o.kirilan, i + 1); assert.ok(yeter(o), `el ${k}, çivi ${i + 1}`) }
   }
 })
 test('listede tek tür kaldıysa zar dalgası o türün gerçeğini de canlısını da yerinde bırakır', () => {
@@ -313,4 +313,8 @@ test('eşyaya değip duran nakliyeci onu itmez, birlikte kaymaz', () => {
 })
 test('maymun: rastgele oynanan ellerde hiçbir şey sıçramaz, duvardan geçmez, mobilyaya gömülmez, iç içe kalmaz', () => {
   const hata = [...maymun('nak', 14), ...maymun('sak', 14)]; assert.ok(hata.length <= 2, hata.slice(0, 6).join('\n')) // ender köşe sıkışmasına küçük pay
+})
+test('oyuncuların olduğu elde arkadaş yakalamak bottan değerlidir; tek kişilikte hepsi eşit', () => {
+  const puan = (kim: (string | null)[], kacinci: number): number => { const o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: kim.map((k, i) => ({ ad: 's' + i, kim: k })), tohum: 3, hazirlik: 0, gorevsiz: true }, () => {}); o.saklananlar[kacinci]!.durum = 'yakalandi'; o.bitir('sure'); return o.sonuc!.puanNak }
+  assert.deepEqual([puan(['a', null, null], 0), puan(['a', null, null], 1), puan([null, null, null], 1)], [KURAL.yakalaOyuncu, KURAL.yakalaBot, KURAL.yakala])
 })

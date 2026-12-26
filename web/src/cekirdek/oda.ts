@@ -35,7 +35,7 @@ export const DUZLUKLER: Duzluk[] = [
 ]
 /** Yerdeki cisim için kanepe tek gövdedir: minder, sırt ve kollar ayrı ayrı iterse ortasına düşen eşya aralarında kalır. */
 const KANEPE: Duzluk = { ad: 'kanepe', x: -0.45, z: -1.485, hx: 1.025, hz: 0.445, ust: 0.53 }
-const YERDEKI = [KANEPE, ...DUZLUKLER.slice(4)]
+const YERDEKI = [KANEPE, ...DUZLUKLER.filter(d => !['minder', 'sirt', 'kol1', 'kol2'].includes(d.ad))]
 export const KAPI_X = -0.1
 export const SINIR = { x0: -3.98, x1: 4.06, z0: -3.2, z1: 3.24 }
 // nakliyecinin giremediği köşeler: şömine, kitaplık

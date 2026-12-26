@@ -1,7 +1,7 @@
 // Bir eşyanın oyundaki hâli. Saklanan da bir eşyadır; farkı yürüyebilmesi ve dönüşebilmesidir.
 import { BOY, TUR, type Tur } from './katalog.ts'
-import { DUZLUKLER, esyaDuvari, mobilyadanCik, odayaBak, TERS_PAYI, YON_SAPMA, yukseklik, zemin } from './oda.ts'
-import { aci, kesir, kis, sonum, uzaklik, yum } from './sayi.ts'
+import { esyaDuvari, mobilyadanCik, odayaBak, TERS_PAYI, YON_SAPMA, yukseklik, zemin } from './oda.ts'
+import { aci, kesir, sonum, uzaklik, yum } from './sayi.ts'
 
 export const YER_CEKIMI = 11.5
 const D = Math.PI / 180
@@ -9,7 +9,10 @@ export interface EkYalpa { t: number; s: number; A: number; yon: number }
 export interface Yalpa { t: number; yon: number; A: number; k: number; ek: EkYalpa[] }
 interface Yol { x0: number; y0: number; z0: number; a0: number; x: number; z: number; a: number; t: number; s: number }
 
-const YERLESME = 0.32, OTURMA = 0.3
+const YERLESME = 0.32
+/** Yerinden oynamayan eşyaya bu kadar (sn) dayanan, sıyrılıp geçer. */
+const SIKISMA = 1.8
+export const OTURMA = 0.3
 /** Tavan kirişlerinin altı. */
 const TAVAN = 3
 export class Esya {
@@ -29,6 +32,8 @@ export class Esya {
   atladi = false
   /** Konduktan ya da dönüştükten sonra komşularının içinden sıyrılma süresi; gerçek eşyada da işler. */
   oturma = 0
+  /** Sıkışan komşuların birbirine yer açma sayısı; sonsuza dek itişmesinler. */
+  oturSay = 0
   /** Gerçek de olsa şüpheli sallanan eşya; dönüşünce de gevşek kalır. */
   gevsek = false
   A = 8 * D
@@ -62,12 +67,12 @@ export class Esya {
   donus(kod: string, gor?: string): void {
     this.tur = TUR[kod]!
     this.gor = gor ?? this.tur.gor[0]!
-    this.yalpaKur(); this.yerde = false; this.oturma = OTURMA
+    this.yalpaKur(); this.yerde = false; this.oturma = OTURMA; this.oturSay = 0
   }
   yalpaKur(): void { this.A = 8 * D * BOY[this.tur.boy].yalpa * (this.gevsek ? 1.6 : 1); this.k = this.gevsek ? 2.3 : 3.5 }
   /** Nakliyeci kavradı: yarım kalan hareketi bırakır, yere konunca sürdürmez. */
   tutuldu(): void { this.tasiniyor = true; this.hiz = 0; this.yuruyor = 0; this.vy = 0; this.yerles = 0; this.atladi = false }
-  kondu(): void { this.yerde = false; this.oturma = OTURMA }
+  kondu(): void { this.yerde = false; this.oturma = OTURMA; this.oturSay = 0 }
   /** Yürüyüş isteği (dünya yönünde, boyu 0..1). */
   yuru(ix: number, iz: number, dt: number): void {
     const b = Math.min(1, Math.hypot(ix, iz)), h = b < 0.06 ? 0 : b * BOY[this.tur.boy].hiz * (this.tur.huner == 'hizli' ? 1.5 : 1) * (this.yerde ? 1 : 0.74) // havada yavaşlar: masayı aşıp geçmesin
@@ -101,7 +106,7 @@ export class Esya {
     if (this.y > h + 1e-3 || this.vy > 0) {
       this.yerde = false; this.vy -= YER_CEKIMI * dt; this.y += this.vy * dt
       if (this.z < 3.3 && this.y + this.tur.h > TAVAN) { this.y = TAVAN - this.tur.h; this.vy = Math.min(0, this.vy) }
-      if (this.y <= h) { const v = -this.vy; this.y = h; this.vy = 0; this.yerde = true; this.atladi = false; this.oturma = OTURMA; return v }
+      if (this.y <= h) { const v = -this.vy; this.y = h; this.vy = 0; this.yerde = true; this.atladi = false; this.oturma = OTURMA; this.oturSay = 0; return v }
       return 0
     }
     this.y = h; this.vy = 0; this.yerde = true; this.atladi = false
@@ -135,16 +140,15 @@ export function carpis(kim: { x: number; y: number; z: number; hiz: number; tema
     if (u >= m) continue
     const nx = dx / u, nz = dz / u, t = (kim.temas.get(e.id) ?? 0) + dt * 2
     kim.temas.set(e.id, t)
+    if (ustte && kim.hiz > 0.05 && t > SIKISMA) continue // itemediği eşyayla duvar arasında kalan, zorlarsa sıyrılıp geçer
     let it = 0
     if (iter && kim.hiz > 0.05 && t > (e.kucuk ? 0.18 : 0.6) && (e.y < 0.1 || (ustte && e.kucuk))) {
       const v = (e.tur.boy == 'buyuk' ? 0.45 : e.kucuk ? 1.5 : 0.75) * dt, p = { x: e.x + nx * v, y: e.y, z: e.z + nz * v }
       mobilyadanCik(p, e.tur.yar * 0.86, ustte && e.kucuk); esyaDuvari(p, e.tur.yar * 0.86)
       const bos = L.every(o => o === e || o === haric || !o.serbest || Math.abs(o.y - e.y) > 0.3 || uzaklik(o, p) >= (o.tur.yar + e.tur.yar) * 0.86 || uzaklik(o, p) >= uzaklik(o, e))
-      if (bos) { it = v; e.x = p.x; e.z = p.z; e.bekle = 0.3 }
+      if (bos && uzaklik(p, e) > v * 0.5) { it = v; e.x = p.x; e.z = p.z; e.bekle = 0.3; kim.temas.set(e.id, Math.min(t, 1)) }
     }
     kim.x += -nx * (m - u) + nx * it; kim.z += -nz * (m - u) + nz * it
   }
   for (const [k, t] of kim.temas) if (t - dt <= 0) kim.temas.delete(k); else kim.temas.set(k, t - dt)
 }
-export const duzlukBul = (ad: string) => DUZLUKLER.find(d => d.ad == ad)!
-export { kis }

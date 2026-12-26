@@ -43,7 +43,7 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 - **Kamyonda karar anı:** Puanın cebinde. Kapağı kapatıp bitir ya da 7 saniye içinde **bacadan geri sız**: yeni bir eşya olursun, kamyona yeniden binersen +4. Yakalanırsan bütün puanın yanar; evde kalırsan önceki seferlerin durur. Çok oyunculuda kamyondan zar atıp salondaki gerçek bir eşyayı da dönüştürebilirsin.
 - **Kaçış fotoğrafı:** Kaçınca sonuç ekranındaki makineyle sahnenin polaroidini paylaş ya da indir. ([örnek](web/ekran/polaroid.jpg))
 - **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
-- **Puan:** Kamyona binen saklanan +5 (ve zarları), her ek sefer +4, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
+- **Puan:** Kamyona binen saklanan +5 (ve zarları), her ek sefer +4, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3 (çok oyunculuda arkadaşın +4, bot +1), kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
 
 ## Taşınma haftası
 Tek başına oyun yedi gündür: her günün kendi nakliyecisi, havası ve hâli var. Kaçınca ertesi gün açılır; geçtiğin güne dönüp yıldızını artırabilirsin. İlk hafta her gün yeni bir şey tanıtır, sonraki haftalarda düzen değişir ve nakliyeci keskinleşir.

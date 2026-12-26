@@ -6,7 +6,7 @@ import { carpis, YER_CEKIMI, type EkYalpa } from './cekirdek/esya.ts'
 import { KEDI_R, type Kedi } from './cekirdek/kedi.ts'
 import { oku, yazD } from './depo.ts'
 import { TUR, TURLER } from './cekirdek/katalog.ts'
-import { aci, sonum, uzaklik } from './cekirdek/sayi.ts'
+import { aci, sonum } from './cekirdek/sayi.ts'
 
 export interface Kisi { kim: string; ad: string; cift: number; bagli: boolean }
 export type Mesaj =
@@ -132,8 +132,12 @@ export class Hakem {
   adim(dt: number): void {
     this.t += dt; this.saat += dt
     if (this.t < 0.05) return
-    for (const [no, q] of this.itis) if (q.gidecek[0] || q.gidecek[1]) { const d: [number, number] = [y3(q.gidecek[0]), y3(q.gidecek[1])]; this.bag.yolla({ t: 'itis', no, n: ++q.sira, d }); q.yolda.push({ n: q.sira, x: d[0], z: d[1], t: this.saat }); q.gidecek = [0, 0] }
+    this.itisYolla()
     this.t = 0; this.tam = (this.tam + 1) % 30; this.gonder(this.tam == 0)
+  }
+  /** Bekleyen itişler numaralanıp gider; her görüntüden önce, çünkü görüntüdeki yer onları zaten içerir. */
+  private itisYolla(): void {
+    for (const [no, q] of this.itis) if (q.gidecek[0] || q.gidecek[1]) { const d: [number, number] = [y3(q.gidecek[0]), y3(q.gidecek[1])]; this.bag.yolla({ t: 'itis', no, n: ++q.sira, d }); q.yolda.push({ n: q.sira, x: d[0], z: d[1], t: this.saat }); q.gidecek = [0, 0] }
   }
   gonder(tam: boolean): void {
     const o = this.el, n = o.nak, E: number[][] = []
@@ -155,7 +159,7 @@ export class Hakem {
     for (const s of this.el.saklananlar) {
       if (!s.kim || s.kim == KIM) continue
       const var_ = this.bag.bagli(s.kim)
-      if (!var_ && !s.bot) { s.uzak = null; new BotSaklanan(this.el, s, 0.5) } else if (var_ && s.bot) { s.bot = null; s.istek = { x: 0, z: 0 }; s.uzak = dt => this.yurut(s, dt) }
+      if (!var_ && !s.bot) { s.uzak = null; this.hedef.delete(s.no); this.tepe.delete(s.no); new BotSaklanan(this.el, s, 0.5) } else if (var_ && s.bot) { s.bot = null; s.istek = { x: 0, z: 0 }; s.uzak = dt => this.yurut(s, dt) }
     }
     this.el.kediler.forEach((k, i) => {
       const s = this.el.saklananlar[k.sahip]
@@ -163,7 +167,7 @@ export class Hakem {
       const bagli = this.bag.bagli(s.kim)
       if (!bagli && k.uzak) { this.kediP.delete(i); k.bosta() } else if (bagli && !k.uzak) this.kediBagla(i)
     })
-    this.son.clear(); this.gonder(true) // önce hâl: kopukken biten eli kaçıran, kamyonda olduğunu bilsin
+    this.itisYolla(); this.son.clear(); this.gonder(true) // önce hâl: kopukken biten eli kaçıran, kamyonda olduğunu bilsin
     if (this.el.sonuc) this.bag.yolla({ t: 'olay', o: { t: 'son', sonuc: this.el.sonuc } })
   }
 }
@@ -301,4 +305,3 @@ export class UzakEl extends El {
     if (e.yalpa && ben.tepki == 'bekle' && e.yalpa.t > (e.tur.huner == 'agir' ? 0.71 : 0.66)) { ben.tepki = 'verdi'; const ek = { t: e.yalpa.t, s: 0.55, A: 0.122 * yalpaPayi(e), yon: e.yalpa.yon }; e.yalpa.ek.push(ek); this.dinle({ t: 'denge', s: ben, nasil: 'gec' }); this.bag.yolla({ t: 'denge', no: ben.no, nasil: 'gec', ek }) }
   }
 }
-export { carpis, uzaklik }

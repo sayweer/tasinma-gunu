@@ -182,6 +182,7 @@ function agEl(m: Extract<Mesaj, { t: 'el' }>): void {
   if (sonKur?.tohum == m.kur.tohum) return
   sonKur = m.kur; yapan = [...m.yapan]; macNo = m.mac; puan = { ...m.puan }; mod = 'el'
   elKur(m.kur, 0); const b = el!.saklananlar.find(s => s.kim == KIM) ?? null
+  if (b || m.kur.nakKim == KIM) { kayit.el++; sakla() } // dersler ve açılış, arkadaşlarla oynanan elleri de sayar
   sahneAc(m.kur.nakKim == KIM ? 'nak' : b ? 'sak' : 'izle', b)
 }
 function bagMesaj(m: Parameters<ConstructorParameters<typeof Bag>[3]>[0]): void {
@@ -212,7 +213,7 @@ function dinleyici(o: Olay): void {
     case 'kalkiyor': if (!demo) ses.kaldir(n); break
     case 'kalkti':
       if (demo) break
-      if (benMi(o.e)) { yaziSil(); titret([30, 40, 30]); ipucu(dokunmatik ? 'Kucağındasın! Ok çıkınca o yöne KAYDIR.' : 'Kucağındasın! Ok çıkınca o yöne bas (A / D).', 3) } else if (rol == 'nak') { titret(18); if (ders('salla')) ipucu(dokunmatik ? 'Sağda hızla kaydır: SALLA' : 'Q ya da E ile SALLA', 3.5) }
+      if (benMi(o.e)) { yaziSil(); titret([30, 40, 30]); ipucu(dokunmatik ? 'Kucağındasın! Ok çıkınca o yöne KAYDIR.' : 'Kucağındasın! Ok çıkınca o yöne bas (A / D).', 3) } else if (rol == 'nak') { titret(18); if (!el.kalanTurler().includes(o.e.tur.kod)) { ses.ret(); ipucu(`${o.e.tur.ad} listede yok, geri bırak`, 2.4) } else if (ders('salla')) ipucu(dokunmatik ? 'Sağda hızla kaydır: SALLA' : 'Q ya da E ile SALLA', 3.5) }
       break
     case 'indi': if (!demo) ses.indir(n); ef.toz(o.e, o.e.tur.yar, 8); if (benMi(o.e)) $('#ok').dataset.yon = ''; break
     case 'niyet': if (benMi(o.e)) $('#ok').dataset.yon = String(o.yon); break
@@ -500,7 +501,7 @@ function adim(): void {
       const s = el.saklananlar[e.kacak]!, son = mod == 'kapanis' || mod == 'sonuc'
       if (son) c = q.canli || s.durum == 'yakalandi' || (s === ben && s.durum == 'evde') ? 1 : 0
       else if (s.durum == 'yakalandi') c = 1
-      else if (s.durum == 'kucakta') c = s === ben ? 0 : 0
+      else if (s.durum == 'kucakta') c = 0
       else if (s.durum == 'kamyonda') c = s === ben ? 1 : 0
       else if (gozleyen && e.kurum > 0) c = 0
       else if (gozleyen) c = (e.yuruyor > 0.15 && (e.tur.huner != 'sinsi' || q.yolT > 0.9)) || e.atladi || (gece[0]! > 0 && el.evre == 'tasi' && Math.sin(el.zaman * 0.8 + e.kacak * 2.3) > 0.62 && !gorur(n, e, el.L)) ? 1 : 0 // karanlıkta lambanın dışındaki gözler arada parlar
@@ -526,11 +527,12 @@ let adimT = 0
 function ekran(): void {
   const o = el!, n = o.nak
   dersT += dt; yaz('sure', sureYaz(o.evre == 'saklan' ? o.hazirlik : o.sure)); yaz('sureY', o.evre == 'saklan' ? 'Saklan' : ''); $('#sureK').classList.toggle('az', o.evre == 'tasi' && o.sure < 15)
-  liste(o.liste, ben && ben.durum == 'serbest' ? ben.esya.tur.kod : null, mod == 'el' && o.acele ? { ...o.acele, tam: KURAL.acele } : null)
+  const eldeki = rol == 'nak' && !(o instanceof UzakEl) && o.evre == 'tasi' ? (n.yuk ?? o.yakin()) : null, listede = !eldeki || o.kalanTurler().includes(eldeki.tur.kod)
+  liste(o.liste, eldeki ? eldeki.tur.kod : ben && ben.durum == 'serbest' ? ben.esya.tur.kod : null, mod == 'el' && o.acele ? { ...o.acele, tam: KURAL.acele } : null)
   if (rol == 'nak' && !(o instanceof UzakEl)) {
     goster('nakTus', o.evre == 'tasi')
     const y = !!n.yuk, e = y || o.evre != 'tasi' ? null : o.yakin()
-    ef.halka = n.mesgul ? null : e; yaz('bAna', y ? 'İndir' : 'Kaldır'); etkin('bAna', (y && n.z < 3.1) || !!e); goster('bCivi', !y); etkin('bCivi', !y && o.civi > 0 && o.evre == 'tasi' && !!o.nisanli()); goster('bSallaG', y)
+    ef.halka = n.mesgul ? null : e; yaz('bAna', y ? 'İndir' : listede ? 'Kaldır' : 'Listede yok'); etkin('bAna', (y && n.z < 3.1) || !!e); goster('bCivi', !y); etkin('bCivi', !y && o.civi > 0 && o.evre == 'tasi' && !!o.nisanli()); goster('bSallaG', y)
     ef.yonOk = y && n.z < 5 && o.yuklu < 2 ? n : null
     if (n.kaldirma == 0 && o.yuklu > 0 && !y && dersT > 14 && ders('civi')) ipucu(dokunmatik ? 'Şüphelendiğine karşıdan bak ve ÇİVİLE.' : 'Şüphelendiğine bak, F ile çivile.', 3.6)
     sesYonT -= dt; const s = $('#sesYon'); s.classList.toggle('gor', sesYonT > 0); if (sesYonT > 0) { const a = (aci(kam.yon(), Math.atan2(sesYonK.x - n.x, sesYonK.z - n.z)) * -180) / Math.PI - 90; s.style.transform = `rotate(${a}deg)`; (s.firstElementChild as HTMLElement).style.transform = `rotate(${-a}deg)` }
@@ -541,7 +543,7 @@ function ekran(): void {
     if (serbest) {
       if (dersT > 3.6 && ders('yuru')) ipucu(dokunmatik ? 'Solda sürükle: yürü. Sağda sürükle: çevrene bak.' : 'WASD ile yürü, fareyle sürükleyip çevrene bak.', 3.6)
       if (o.evre == 'saklan' && o.hazirlik < 3.4 && ders('don')) ipucu('Sana bakarken KIPIRDAMA. Seni gerçek sanıp taşıyacak.', 4.5)
-      if (kayit.el > 1 && s.zarT <= 0 && o.evre == 'tasi' && o.sure < KURAL.sure - 5 && n.z > 4.6 && !g && ders('zar')) ipucu('Dışarıdayken zar at: başka eşya olursun. Kaçarsan her zar +1!', 4)
+      if ((kayit.el > 1 || bag) && s.zarT <= 0 && o.evre == 'tasi' && o.sure < KURAL.sure - 5 && n.z > 4.6 && !g && ders('zar')) { ipucu('Dışarıdayken zar at: başka eşya olursun. Kaçarsan her zar +1!', 4); $('#bZar').classList.add('parla'); sonra(4, () => $('#bZar').classList.remove('parla')) }
       if (s.sesT < 7 && o.evre == 'tasi' && ders('sesTut')) ipucu('Halka bitince istemsiz ses çıkarırsın. Uzaktayken kendin çıkar!', 3.8)
       if (e.yuruyor > 0.5 && (adimT += dt) > 0.17) { adimT = 0; ses.pat(null, e.tur.boy == 'buyuk' ? 1.5 : 0.8) }
     }
