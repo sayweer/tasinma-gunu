@@ -1,7 +1,7 @@
 // Cihazlar arası bağ. Nakliyecinin cihazı elin hakemidir: kuralları ve botları o yürütür, durumu yayar.
 // Her saklananın cihazı yalnız kendi hareketini ve dengesini hesaplar; gerisini hakemden gelene göre çizer.
 import { BotSaklanan } from './cekirdek/botlar.ts'
-import { El, type Durum, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
+import { El, KURAL, type Durum, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
 import { carpis, type EkYalpa } from './cekirdek/esya.ts'
 import type { Kedi } from './cekirdek/kedi.ts'
 import { oku, yazD } from './depo.ts'
@@ -60,6 +60,8 @@ const EVRE = ['saklan', 'tasi', 'bitti'] as const
 interface Goruntu { v: number; h: number; z: number; c: number; y: number; l: number[]; n: number[]; E: number[][]; S: number[][]; K: number[][] }
 type OlayM = { t: Olay['t']; e?: number; s?: number; p?: number[]; g?: [number, number]; [k: string]: unknown }
 
+const turNo = (e: Saklanan['esya']): [number, number] => [TURLER.indexOf(e.tur.kod), e.tur.gor.indexOf(e.gor)]
+
 // ---------- hakem ----------
 export class Hakem {
   private son = new Map<number, string>()
@@ -78,8 +80,8 @@ export class Hakem {
   olay(o: Olay): void {
     const { t } = o, m: OlayM = { t }
     for (const [k, v] of Object.entries(o)) if (k != 'e' && k != 's' && k != 't') m[k] = v
-    if ('e' in o && o.e) { m.e = o.e.id; m.p = [y3(o.e.x), y3(o.e.y), y3(o.e.z), y3(o.e.yon)] }
-    if ('s' in o && o.s) { m.s = o.s.no; if (t == 'donustu') m.g = [TURLER.indexOf(o.s.esya.tur.kod), o.s.esya.tur.gor.indexOf(o.s.esya.gor)]; if (t == 'denge') m.ek = o.s.esya.yalpa?.ek.at(-1) ?? null }
+    if ('e' in o && o.e) { m.e = o.e.id; m.p = [y3(o.e.x), y3(o.e.y), y3(o.e.z), y3(o.e.yon)]; if (t == 'degisti') m.g = turNo(o.e) }
+    if ('s' in o && o.s) { m.s = o.s.no; if (t == 'donustu') m.g = turNo(o.s.esya); if (t == 'denge') m.ek = o.s.esya.yalpa?.ek.at(-1) ?? null }
     if (t == 'indi') { const s = this.el.sahip((o as { e: Saklanan['esya'] }).e); if (s?.uzak) { this.hedef.delete(s.no); this.sus.set(s.no, 0.35) } }
     if (o.t == 'kedi' && o.s.kim != KIM) this.kediBagla(o.kedi)
     if (t == 'dustu' || t == 'uyari' || t == 'zipladi') return
@@ -118,7 +120,7 @@ export class Hakem {
   gonder(tam: boolean): void {
     const o = this.el, n = o.nak, E: number[][] = []
     for (const e of o.L) {
-      const a = [e.id, y3(e.x), y3(e.y), y3(e.z), y3(e.yon), (e.tasiniyor ? 1 : 0) | (e.kamyonda ? 2 : 0) | (e.kirik ? 4 : 0) | (e.yerde ? 8 : 0), y3(e.hiz), y3(e.yuruyor), y3(e.tutus), y3(e.tasYon)], k = a.join()
+      const a = [e.id, y3(e.x), y3(e.y), y3(e.z), y3(e.yon), (e.tasiniyor ? 1 : 0) | (e.kamyonda ? 2 : 0) | (e.kirik ? 4 : 0) | (e.yerde ? 8 : 0), y3(e.hiz), y3(e.yuruyor), y3(e.tutus), y3(e.tasYon), ...turNo(e)], k = a.join()
       if (tam || this.son.get(e.id) != k) { this.son.set(e.id, k); E.push(a) }
     }
     this.bag.yolla({ t: 'durum', d: {
@@ -189,6 +191,7 @@ export class UzakEl extends El {
     const yuk = g.n[11]!, n = this.nak
     for (const a of g.E) {
       const e = this.L[a[0]!]!, f = a[5]!, s = this.sahip(e); e.tasiniyor = !!(f & 1); e.kamyonda = !!(f & 2); e.kirik = !!(f & 4); e.tutus = a[8]!; e.tasYon = a[9]!
+      if (!s) { const t = TURLER[a[10]!]!, gor = TUR[t]!.gor[a[11]!]!; if (e.gor != gor) e.donus(t, gor) }
       if (s && s.kim == KIM && s.durum == 'serbest') { if (this.esitle) { e.x = a[1]!; e.y = a[2]!; e.z = a[3]!; e.yon = a[4]! } continue }
       this.hed.set(e.id, [a[1]!, a[2]!, a[3]!, a[4]!, a[6]!, a[7]!, f & 8 ? 1 : 0])
     }
@@ -205,6 +208,8 @@ export class UzakEl extends El {
     if (m.t == 'salla' && e) { e.yalpa = { t: 0, yon: m.yon as number, A: e.A, k: e.k, ek: [] }; const q = this.sahip(e); if (q) { q.tepki = 'bekle'; q.bot?.sallandi(m.yon as number) } }
     if (m.t == 'niyet') this.nak.geril = 0.01
     if (m.t == 'denge' && s) { if (s.kim == KIM) return; const ek = m.ek as EkYalpa | null; if (ek && s.esya.yalpa) s.esya.yalpa.ek.push({ ...ek, t: s.esya.yalpa.t }) }
+    if (m.t == 'dalga') this.dalgaT = (m.kalan as number) || KURAL.dalga
+    if (m.t == 'degisti' && e && m.g) { const t = TURLER[m.g[0]]!; e.donus(t, TUR[t]!.gor[m.g[1]]) }
     if (m.t == 'donustu' && s && m.g) { const t = TURLER[m.g[0]]!; s.esya.donus(t, TUR[t]!.gor[m.g[1]]) }
     if (e && m.t == 'indi') { const q = this.sahip(e); e.tasiniyor = false; e.yalpa = null; if (this.nak.yuk === e) this.nak.yuk = null; if (q) { q.durum = 'serbest'; q.tepki = 'yok' } if (m.p) { e.x = m.p[0]!; e.y = m.p[1]!; e.z = m.p[2]!; this.hed.delete(e.id) } }
     if (e && m.t == 'kalkti') { const q = this.sahip(e); if (q) q.durum = 'kucakta' }
@@ -223,7 +228,7 @@ export class UzakEl extends El {
     if (once == 'bekle' && s.tepki == 'verdi' && y) this.bag.yolla({ t: 'denge', no: s.no, nasil: y.ek.length > n ? (yon == y.yon ? 'ters' : 'gec') : 'iyi', ek: y.ek.length > n ? y.ek.at(-1)! : null })
   }
   override adim(dt: number): void {
-    this.zaman += dt; this.sessiz += dt
+    this.zaman += dt; this.sessiz += dt; if (this.evre == 'tasi') this.dalgaT = Math.max(0, this.dalgaT - dt)
     const n = this.nak, g = this.g, k = sonum(15, dt)
     if (this.evre == 'saklan') this.hazirlik = Math.max(0, this.hazirlik - dt); else if (this.evre == 'tasi') this.sure = Math.max(0, this.sure - dt)
     if (g && this.evre != 'bitti') {

@@ -1,7 +1,7 @@
 // node --test test/ : kuralların kendisi, tarayıcısız.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { El, KURAL, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
+import { El, KURAL, type GunHali, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
 import { Esya } from '../src/cekirdek/esya.ts'
 import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
@@ -93,4 +93,27 @@ test('kedi eşyayı iter, odadan çıkmaz, zıplayınca yere iner', () => {
 test('yakalanan oyuncu çok oyunculuda kediye geçer', () => {
   const { o, s, ilerle } = kur(13, 2); karsi(o, s.esya, 0.5); o.civile(s.esya); ilerle(1.2)
   const i = o.kediOl(s); assert.equal(o.kediler[i]!.sahip, s.no); assert.notEqual(o.kediOl(o.saklananlar[1]!), i)
+})
+
+const gunlu = (gun: GunHali, tohum: number): El => new El({ nakAd: 'N', nakKim: 'n', saklananlar: [{ ad: 'A', kim: 'a' }, { ad: 'B', kim: 'b' }], tohum, gun }, () => {})
+test('istila: oda tek türle dolar ve liste taşınabilir', () => {
+  for (let t = 1; t < 12; t++) {
+    const o = gunlu('istila', t), x = o.saklananlar[0]!.esya.tur.kod
+    assert.ok(o.L.filter(e => e.tur.kod == x).length >= 12); assert.ok(o.liste.filter(l => l.tur == x).length == 5)
+    for (const l of new Set(o.liste.map(l => l.tur))) assert.ok(o.L.filter(e => e.kacak < 0 && e.tur.kod == l).length >= o.liste.filter(q => q.tur == l).length, l)
+  }
+})
+test('zar çıldırdı: herkes dönüşür ama liste taşınabilir kalır', () => {
+  for (let t = 1; t < 8; t++) {
+    const o = gunlu('zar', t); o.hazirlik = 0.01; o.adim(DT); const once = o.L.map(e => e.tur.kod)
+    for (let i = 0; i < 17 / DT; i++) o.adim(DT)
+    for (const s of o.saklananlar) { assert.notEqual(s.esya.tur.kod, once[s.esya.id]); assert.ok(o.kalanTurler().includes(s.esya.tur.kod)) }
+    assert.ok(o.L.filter((e, i) => e.kacak < 0 && e.tur.kod != once[i]).length >= 5)
+    for (const l of new Set(o.liste.map(l => l.tur))) assert.ok(o.L.filter(e => e.kacak < 0 && e.tur.kod == l).length >= o.liste.filter(q => q.tur == l).length, l)
+  }
+})
+test('gece nakliyeci yanındakini görmez, önündekini görür', () => {
+  const o = gunlu('gece', 5), g = kur(5).o, e = o.L[0]!, d = g.L[0]!
+  for (const [m, q] of [[o, e], [g, d]] as const) { for (const a of m.L) if (a !== q) { a.x = 3.9; a.z = 3 } q.x = -2; q.z = 0; q.y = 0; m.nak.yerlestir(0, 0, -Math.PI / 2) }
+  assert.ok(gorur(o.nak, e, o.L)); o.nak.yon = g.nak.yon = -Math.PI / 2 + 0.85; assert.ok(!gorur(o.nak, e, o.L)); assert.ok(gorur(g.nak, d, g.L))
 })

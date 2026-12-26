@@ -3,7 +3,7 @@ import type { Esya } from './esya.ts'
 import { KAPI_X, PERDE } from './oda.ts'
 import { aci, uzaklik } from './sayi.ts'
 
-interface Goz { x: number; z: number; y: number; yon: number; yuk: Esya | null }
+interface Goz { x: number; z: number; y: number; yon: number; yuk: Esya | null; dar?: number }
 const GOZ_Y = 1.6
 
 /** genis: bakış açısı çarpanı. */
@@ -14,7 +14,7 @@ export function gorur(n: Goz, e: Esya, L: readonly Esya[], genis = 1): boolean {
     const t = (n.z - 3.3) / (n.z - e.z || 1), kx = n.x + (e.x - n.x) * t // kapı boşluğundan geçiyor mu
     if (Math.abs(kx - KAPI_X) > 0.5) return false
   }
-  if (Math.abs(aci(n.yon, Math.atan2(e.x - n.x, e.z - n.z))) > (n.yuk ? 0.92 : 1.05) * genis) return false
+  if (Math.abs(aci(n.yon, Math.atan2(e.x - n.x, e.z - n.z))) > (n.yuk ? 0.92 : 1.05) * genis * (n.dar ?? 1)) return false
   const hy = e.y + Math.min(e.tur.h, 1.5) * 0.7, y0 = n.y + GOZ_Y
   for (const [x, z, hx, hz, h] of PERDE) if (kutuKeser(n, e, x, z, hx, hz, h, y0, hy)) return false
   for (const o of L) {

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { tarayici, uyu } from './tarayici.mjs'
 
 const K = +(process.argv[2] ?? 3), PORT = 5230 + Math.floor(Math.random() * 40), KOK = path.join(import.meta.dirname, '..')
-const sunucu = spawn('node', ['sunucu.mjs', String(PORT)], { cwd: KOK, stdio: 'ignore' }), url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk`
+const sunucu = spawn('node', ['sunucu.mjs', String(PORT)], { cwd: KOK, stdio: 'ignore' }), url = `http://127.0.0.1:${PORT}/?denetim&sabit&k=dusuk${process.env.GUN ? "&gun=" + process.env.GUN : ""}`
 const T = await Promise.all(Array.from({ length: K }, () => tarayici({ en: 520, boy: 320 })))
 const kontrol = []; const say = (ad, ok, ek = '') => { kontrol.push(ok); console.log(ok ? '  geçti ' : '  KALDI ', ad, ek) }
 const PILOT = `(()=>{ const o=__o; let son=null; setInterval(()=>{ const e=o.el; if(!e||e===son||o.mod!='el') return; son=e; window.__azami=0; if(e.k.nakKim&&!e.sessiz&&o.hakem){ new o.BotNakliyeci(e,o.HUYLAR[1]) } else if(o.ben){ new o.BotSaklanan(e,o.ben,.8) } },30) })()`
@@ -24,6 +24,7 @@ try {
       if (process.env.FOTO && foto < 3 && Date.now() - b > 5000 * (foto + 1)) { await Promise.all(T.map((t, i) => t.foto(`${process.env.FOTO}-${el}-${foto}-${i}.jpg`))); foto++ }
       await uyu(140)
     }
+    const son = await Promise.all(T.map(t => t.de('__o.el.L.map(e=>e.gor).join()'))); if ((await T[el].de('__o.mod')) == 'el') say('eşya türleri herkeste aynı', new Set(son).size == 1, son[0] == tur[0] ? 'hiç dönüşen olmadı' : '')
     say('yerler birbirini tutuyor', n > 10 && sapma < 1.1, `${n} örnek, en çok ${sapma.toFixed(2)} m`)
     if ((await T[el].de('__o.mod')) == 'el') await T[el].de(`__o.el.sure=0.05`)
     await Promise.all(T.map(t => t.bekle(`__o.mod=='sonuc'`, 12000))).catch(async h => { console.log((await Promise.all(T.map(t => t.de(`JSON.stringify({mod:__o.mod,evre:__o.el?.evre,sure:__o.el?.sure,sonuc:!!__o.el?.sonuc,sessiz:__o.el?.sessiz,hakem:!!__o.hakem,yuk:__o.el?.nak.yuk?.tur.kod,mesgul:__o.el?.nak.mesgul,S:__o.el?.saklananlar.map(s=>s.durum),kopuk:!document.querySelector('#kopuk').classList.contains('yok')})`)))).join('\n')); throw h })

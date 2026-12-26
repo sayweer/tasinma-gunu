@@ -10,6 +10,8 @@ export class Nakliyeci {
   /** Sallama yönü (-1, 0, 1), sallamadan önceki gerilme, nişan alma. */
   itme = 0; geril = 0; nisan = 0
   yuk: Esya | null = null
+  /** Görüş açısı çarpanı: karanlıkta yalnız lambanın vurduğu yeri görür. */
+  dar = 1
   hedef: Esya | null = null
   is: Is | null = null
   gir = { x: 0, z: 0 }
