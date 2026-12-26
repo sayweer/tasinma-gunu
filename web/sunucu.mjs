@@ -36,7 +36,7 @@ w.on('connection', (c, q) => {
   if (!/^[A-Z0-9]{4}$/.test(kod) || !/^[a-z0-9]{8,16}$/.test(kim)) { c.close(4000, 'kod'); return }
   const oda = odalar.get(kod) ?? new Map(), eski = oda.get(kim), ad = tekAd(oda, kim, istenen), cift = Math.min(99, Math.max(0, parseInt(u.get('cift') || '0', 10) || 0))
   if (!eski && oda.size >= EN_COK) { yolla(c, { t: 'dolu' }); c.close(4001, 'dolu'); return }
-  if (eski) { clearTimeout(eski.sil); const o = eski.ws; eski.ws = c; eski.ad = ad; eski.cift = cift; if (o && o !== c) o.terminate() } else oda.set(kim, { ad, cift, ws: c, sil: 0 })
+  if (eski) { clearTimeout(eski.sil); const o = eski.ws; eski.ws = c; eski.ad = ad; eski.cift = cift; if (o && o !== c) { o.close(4003, 'baska sekme'); setTimeout(() => o.terminate(), 2000).unref() } } else oda.set(kim, { ad, cift, ws: c, sil: 0 })
   odalar.set(kod, oda); c.canli = true; c.on('pong', () => { c.canli = true }); c.on('error', () => {}); duyur(oda)
   c.on('message', m => { const k = oda.get(kim); if (k?.ws !== c) return; const d = `{"k":"${kim}","m":${m.toString()}}`; for (const [b, o] of oda) if (b != kim && o.ws?.readyState == 1) o.ws.send(d) })
   c.on('close', kapanis => {

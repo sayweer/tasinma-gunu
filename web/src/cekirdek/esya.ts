@@ -45,6 +45,8 @@ export class Esya {
   donuk = false
   /** Bir oyuncunun (no) ittiği ya da dönüştürdüğü gerçek eşya: nakliyeci o ana (t) kadar kuşkulanırsa puanı onundur. */
   tuzak: { no: number; t: number } | null = null
+  /** Bu eşya elde bir kez tuzak puanı verdi: aynı eşyayla puan biriktirilmez. */
+  tuzakBitti = false
   /** Bacadan düşenin çevresindeki kurum bulutunun kalan süresi; dağılana kadar kimse göremez. */
   kurum = 0
   git: Yol | null = null
@@ -132,8 +134,9 @@ export function yalpaAci(y: Yalpa | null): number {
   return a
 }
 
-/** Yürüyen cisim ile duran eşyalar: önce durdurur, yürümeyi sürdürürse eşya kayar. Değip duran itmez. */
-export function carpis(kim: { x: number; y: number; z: number; hiz: number; temas: Map<number, number> }, r: number, h: number, L: readonly Esya[], dt: number, haric: Esya | null, iter: boolean, ustte = false): void {
+/** Yürüyen cisim ile duran eşyalar: önce durdurur, yürümeyi sürdürürse eşya kayar. Değip duran itmez. İtilen eşyaları döner. */
+export function carpis(kim: { x: number; y: number; z: number; hiz: number; temas: Map<number, number> }, r: number, h: number, L: readonly Esya[], dt: number, haric: Esya | null, iter: boolean, ustte = false): Esya[] {
+  const itilen: Esya[] = []
   for (const e of L) {
     if (e === haric || !e.serbest || e.y > kim.y + h || kim.y > e.y + e.tur.h - 0.04 || (e.tur.ustu && kim.y > e.y + e.tur.ustu - 0.09)) continue
     const dx = e.x - kim.x, dz = e.z - kim.z, u = Math.hypot(dx, dz) || 1e-3, m = r + e.tur.yar * 0.92
@@ -145,9 +148,10 @@ export function carpis(kim: { x: number; y: number; z: number; hiz: number; tema
       const v = (e.tur.boy == 'buyuk' ? 0.45 : e.kucuk ? 1.5 : 0.75) * dt, p = { x: e.x + nx * v, y: e.y, z: e.z + nz * v }
       mobilyadanCik(p, e.tur.yar * 0.86, ustte && e.kucuk); esyaDuvari(p, e.tur.yar * 0.86)
       const bos = L.every(o => o === e || o === haric || !o.serbest || Math.abs(o.y - e.y) > 0.3 || uzaklik(o, p) >= (o.tur.yar + e.tur.yar) * 0.86 || uzaklik(o, p) >= uzaklik(o, e))
-      if (bos && uzaklik(p, e) > v * 0.5) { it = v; e.x = p.x; e.z = p.z; e.bekle = 0.3 }
+      if (bos && uzaklik(p, e) > v * 0.5) { it = v; e.x = p.x; e.z = p.z; e.bekle = 0.3; itilen.push(e) }
     }
     kim.x += -nx * (m - u) + nx * it; kim.z += -nz * (m - u) + nz * it
   }
   for (const [k, t] of kim.temas) if (t - dt <= 0) kim.temas.delete(k); else kim.temas.set(k, t - dt)
+  return itilen
 }

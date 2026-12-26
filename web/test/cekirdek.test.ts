@@ -10,6 +10,7 @@ import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
 import { DUZLUKLER, SINIR, odayaBak } from '../src/cekirdek/oda.ts'
 import { aci, uzaklik } from '../src/cekirdek/sayi.ts'
+import { Kedi } from '../src/cekirdek/kedi.ts'
 import { gunlukEl, gunlukIsle, tarihYaz } from '../src/gunluk.ts'
 import { acikGun, gunBitti, gunu, zorluk, type Yol } from '../src/hafta.ts'
 import { lig } from './lig.ts'
@@ -328,7 +329,7 @@ test('günün eli: aynı gün hep aynı, günler birbirinden farklı; seri üst 
   assert.deepEqual(gunlukEl(20261226), gunlukEl(20261226)); const G = Array.from({ length: 28 }, (_, i) => gunlukEl(20270201 + i))
   assert.equal(new Set(G.map(g => g.tohum)).size, 28); assert.equal(new Set(G.map(g => g.huy)).size, 4); assert.ok(new Set(G.map(g => g.hal)).size > 3 && new Set(G.map(g => g.hava)).size > 2)
   const g = { gun: 0, puan: 0, seri: 0 }; assert.ok(gunlukIsle(g, 20261231, 5)); assert.ok(!gunlukIsle(g, 20261231, 3)); assert.deepEqual(g, { gun: 20261231, puan: 5, seri: 1 })
-  assert.ok(gunlukIsle(g, 20270101, 0)); assert.deepEqual(g, { gun: 20270101, puan: 0, seri: 2 }); gunlukIsle(g, 20270103, 9); assert.equal(g.seri, 1); assert.equal(tarihYaz(20270103), '3 Ocak')
+  assert.ok(gunlukIsle(g, 20270101, 0)); assert.deepEqual(g, { gun: 20270101, puan: 0, seri: 2 }); gunlukIsle(g, 20270103, 9); assert.equal(g.seri, 1); assert.equal(tarihYaz(20270103), '3 Ocak'); const o = { ...g }; assert.ok(!gunlukIsle(g, 20270102, 99)); assert.deepEqual(g, o, 'gece yarısını geçen eski el yeni günü bozmaz')
 })
 test('tuzak: kedinin ittiği eşya sallanınca puan kedinindir; süresi geçen ya da canlı olan saymaz, tavanı vardır', () => {
   const dene = (bek: number, canli = false): number => {
@@ -337,6 +338,21 @@ test('tuzak: kedinin ittiği eşya sallanınca puan kedinindir; süresi geçen y
   }
   assert.deepEqual([dene(0), dene(KURAL.tuzakSure), dene(0, true)], [1, 0, 0])
   const { o, s } = kur(5, 2); s.durum = 'kamyonda'; for (let i = 0; i < 6; i++) { const e = o.L.find(q => q.kacak < 0 && !q.kirik)!; e.tuzak = { no: 0, t: 1e9 }; (o as unknown as { tuzakIsle(e: Esya): void }).tuzakIsle(e) } assert.equal(s.tuzakP, KURAL.tuzakTavan)
+})
+test('tuzak iten kedinindir, eşya başına bir kez verir; kuran yakalanınca bozulur', () => {
+  const { o, s, ilerle } = kur(5, 3), e = o.L.find(q => q.kacak < 0)!, b = o.saklananlar[1]!, [k, m] = [0, 1].map(i => (o.kediler[i] ??= new Kedi(-3, 2, 0, () => 0.5))) as [Kedi, Kedi]; karsi(o, e, 3); e.donus('ordek')
+  for (const q of [s, b]) q.durum = 'yakalandi'
+  k.yonet(s.no); m.yonet(b.no); k.x = e.x + 0.45; k.z = e.z; m.x = e.x; m.z = e.z - 0.6; k.y = m.y = 0
+  ilerle(0.7, () => { m.istek = { x: 0, z: 1 } }); assert.equal(e.tuzak?.no, b.no, 'yanda duran kedi değil, iten')
+  const isle = (): void => (o as unknown as { tuzakIsle(e: Esya): void }).tuzakIsle(e), it = (): void => { m.x = e.x; m.z = e.z - 0.5; ilerle(0.7, () => { m.istek = { x: 0, z: 1 } }) }
+  isle(); assert.deepEqual([s.tuzakP, b.tuzakP], [0, 1]); it(); isle(); assert.equal(b.tuzakP, 1, 'aynı eşya ikinci kez vermez')
+  const c = o.saklananlar[2]!, g = o.L.find(q => q.kacak < 0 && q !== e)!; g.tuzak = { no: c.no, t: 1e9 }; karsi(o, c.esya); o.nak.yuk = null; o.civile(c.esya); ilerle(1); assert.equal(c.durum, 'yakalandi'); assert.equal(g.tuzak, null)
+})
+test('tek tür kaldıysa zar puan vermez', () => {
+  const { o, s } = kur(4, 2); for (const l of o.liste) { l.tur = 'semaver'; l.tamam = false } s.esya.donus('semaver'); s.zarT = 0; o.zar(s); assert.deepEqual([s.esya.tur.kod, s.zarP], ['semaver', 0])
+})
+test('eşyaya değmeden duvara yürüyen sıyrılma kazanmaz', () => {
+  const { o, ilerle } = kur(5); for (const e of o.L) if (e.serbest) { e.x = -3; e.z = 2.4 } o.kediler.length = 0; o.nak.yerlestir(3.6, 1.5, 0); let en = 0; ilerle(3, () => { o.nak.gir.x = 1; o.nak.gir.z = 0; en = Math.max(en, (o as unknown as { siyrilT: number }).siyrilT) }); assert.equal(en, 0)
 })
 test('hazırlıkta yalnız ilk zar puandır; nakliyeci evdeyken atılanlar sayılır', () => {
   const o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: [{ ad: 'a', kim: 'a' }], tohum: 4, gorevsiz: true }, () => {}), s = o.saklananlar[0]!; for (let i = 0; i < 3; i++) { s.zarT = 0; o.zar(s) } assert.equal(s.zarP, 1); while (o.evre == 'saklan') o.adim(DT); s.zarT = 0; o.zar(s); assert.equal(s.zarP, KURAL.zarHazirlik + KURAL.zarPuan)

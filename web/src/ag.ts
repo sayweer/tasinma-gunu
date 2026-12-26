@@ -20,7 +20,8 @@ export type Mesaj =
   | { t: 'miyav'; i: number }
   | { t: 'geri'; no: number }
   | { t: 'itis'; no: number; n: number; d: [number, number] }
-type Gelen = { t: 'kisiler'; L: Kisi[] } | { t: 'dolu' } | { t: 'koptu' } | { t: 'm'; k: string; m: Mesaj }
+  | { t: 'yeni' }
+type Gelen = { t: 'kisiler'; L: Kisi[] } | { t: 'dolu' } | { t: 'koptu' } | { t: 'baska' } | { t: 'm'; k: string; m: Mesaj }
 
 const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789'
 export const kodUret = (): string => [...crypto.getRandomValues(new Uint8Array(4))].map(x => HARF[x % HARF.length]).join('')
@@ -31,6 +32,7 @@ export class Bag {
   kisiler: Kisi[] = []
   private w!: WebSocket
   private bitti = false
+  private selam = false
   kod: string
   private ad: string
   private f: (m: Gelen) => void
@@ -44,10 +46,10 @@ export class Bag {
       try { d = JSON.parse(e.data as string) } catch { return }
       if (d.k) { this.f({ t: 'm', k: d.k, m: d.m }); return }
       if (d.t == 'dolu') this.bitti = true
-      if (d.t == 'kisiler') this.kisiler = d.L
+      if (d.t == 'kisiler') { this.kisiler = d.L; if (!this.selam) { this.selam = true; this.yolla({ t: 'yeni' }) } } // odaya boş elle girdi: eli yürütürken sayfası yenilenen böyle anlaşılır
       this.f(d)
     }
-    w.onclose = () => { if (this.w !== w || this.bitti) return; this.f({ t: 'koptu' }); setTimeout(() => { if (!this.bitti) this.ac() }, 900) }
+    w.onclose = e => { if (this.w !== w || this.bitti) return; if (e.code == 4003) { this.bitti = true; this.f({ t: 'baska' }); return } this.f({ t: 'koptu' }); setTimeout(() => { if (!this.bitti) this.ac() }, 900) }
     w.onerror = () => {}
   }
   adDegis(ad: string): void { if (ad == this.ad) return; this.ad = ad; const w = this.w; w.onclose = null; w.close(); this.ac() }
@@ -118,7 +120,7 @@ export class Hakem {
   /** Kedi oyuncunun cihazında yürür; eşyaları ittiği burada hesaplanır. */
   private kediBagla(i: number): void {
     const k = this.el.kediler[i]!; k.yonet(k.sahip)
-    k.uzak = dt => { const p = this.kediP.get(i); if (!p) return; kediUygula(k, p, dt); carpis({ x: k.x, y: k.y, z: k.z, hiz: k.hiz, temas: k.temas }, KEDI_R, 0.4, this.el.L, dt, null, true, true) }
+    k.uzak = dt => { const p = this.kediP.get(i); if (!p) return; kediUygula(k, p, dt); k.itilen = carpis({ x: k.x, y: k.y, z: k.z, hiz: k.hiz, temas: k.temas }, KEDI_R, 0.4, this.el.L, dt, null, true, true) }
   }
   private yurut(s: Saklanan, dt: number): void {
     const e = s.esya, h = this.hedef.get(s.no); this.sus.set(s.no, Math.max(0, (this.sus.get(s.no) ?? 0) - dt))

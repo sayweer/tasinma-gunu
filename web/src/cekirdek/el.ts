@@ -5,7 +5,7 @@ import { diz } from './dizilis.ts'
 import { gorur } from './gorus.ts'
 import { GOREVLER, gorevSec } from './gorevler.ts'
 import { KAPI_X, KASA, KASA_ON, duvardanCik, mobilyadanCik } from './oda.ts'
-import { Kedi, KEDI_R } from './kedi.ts'
+import { Kedi } from './kedi.ts'
 import { Nakliyeci } from './nakliyeci.ts'
 import { aci, karistir, kis, sec, tohumla, uzaklik, type Rasgele } from './sayi.ts'
 import type { BotNakliyeci, BotSaklanan } from './botlar.ts'
@@ -262,7 +262,7 @@ export class El {
     n.yap(n.civile(e, () => {
       this.civi--; const s = this.sahip(e), gorunur = gorur(n, e, this.L, 1.35) // gerçek eşya da aynı koşula bağlı: ıskalamak kimseyi ele vermez
       if (s && s.durum == 'serbest' && gorunur) {
-        s.durum = 'yakalandi'; s.tuzakP = 0; s.istek = { x: 0, z: 0 }; e.hiz = 0; e.donuk = true
+        s.durum = 'yakalandi'; s.tuzakP = 0; for (const q of this.L) if (q.tuzak?.no == s.no) q.tuzak = null; s.istek = { x: 0, z: 0 }; e.hiz = 0; e.donuk = true
         this.ol({ t: 'civi', e, isabet: true, kalan: this.civi })
         if (s.kim && this.tekOyuncu < 0) this.ol({ t: 'kedi', s, kedi: this.kediOl(s) })
       } else if (!s && e.serbest && gorunur) {
@@ -302,7 +302,8 @@ export class El {
   zar(s: Saklanan): void {
     if (s.durum == 'kamyonda') { this.kamyonZar(s); return }
     if (this.evre == 'bitti' || s.durum != 'serbest' || s.zarT > 0 || !s.esya.serbest) return
-    if (this.donustur(s, 'zar')) s.zarP = this.evre == 'tasi' ? Math.min(KURAL.zarTavan, s.zarP + KURAL.zarPuan) : Math.max(KURAL.zarHazirlik, s.zarP)
+    const once = s.esya.tur.kod
+    if (this.donustur(s, 'zar') && s.esya.tur.kod != once) s.zarP = this.evre == 'tasi' ? Math.min(KURAL.zarTavan, s.zarP + KURAL.zarPuan) : Math.max(KURAL.zarHazirlik, s.zarP)
   }
   /** Müşteri arada listeden bir eşyayı hemen ister: götüren nakliyeci de o kılıktaki saklanan da ek puan alır. */
   private aceleAdim(dt: number): void {
@@ -350,17 +351,16 @@ export class El {
     return G.filter(e => fazla.get(e.tur.kod)! > 0)
   }
   private baskalastir(e: Esya, t: string, ek: { s?: Saklanan; dalga?: true }): void { e.donus(t, sec(TUR[t]!.gor, this.r)); this.ol({ t: 'degisti', e, ...ek }) }
-  private tuzakKur(e: Esya, s: Saklanan): void { if (e.kacak < 0) e.tuzak = { no: s.no, t: this.zaman + KURAL.tuzakSure } }
+  private tuzakKur(e: Esya, s: Saklanan): void { if (e.kacak < 0 && !e.tuzakBitti) e.tuzak = { no: s.no, t: this.zaman + KURAL.tuzakSure } }
   /** Nakliyeci tuzaktaki eşyayı salladı ya da çiviledi: kandıran puan alır. */
   private tuzakIsle(e: Esya): void {
     const q = e.tuzak, s = q ? this.saklananlar[q.no]! : null; e.tuzak = null
-    if (s && q!.t > this.zaman && s.tuzakP < KURAL.tuzakTavan) { s.tuzakP++; this.ol({ t: 'tuzak', s, e }) }
+    if (s && q!.t > this.zaman && s.tuzakP < KURAL.tuzakTavan) { s.tuzakP++; e.tuzakBitti = true; this.ol({ t: 'tuzak', s, e }) }
   }
   /** Oyuncu kedilerinin yürüyüşü: yerinden oynattıkları gerçek eşya tuzak olur. */
   private kediAdim(dt: number): void {
-    const K = this.kediler.filter(k => k.sahip >= 0), once = K.length ? this.L.map(e => e.x + e.z * 97) : []
     this.itisle(() => this.kediler.forEach((k, i) => { k.adim(dt, this.L, this.nak); if (k.sahip < 0 && !k.uzak && this.r2() < dt / 14) this.miyavla(i) }))
-    if (K.length) this.L.forEach((e, i) => { if (!e.serbest || e.x + e.z * 97 == once[i]) return; const k = K.find(k => uzaklik(k, e) < KEDI_R + e.tur.yar + 0.08); if (k) this.tuzakKur(e, this.saklananlar[k.sahip]!) })
+    for (const k of this.kediler) if (k.sahip >= 0) for (const e of k.itilen) this.tuzakKur(e, this.saklananlar[k.sahip]!)
   }
   private kararda(s: Saklanan): boolean { return this.evre == 'tasi' && s.durum == 'kamyonda' && s.karar > 0 && this.sure > KURAL.geriSon && this.kalanTurler().length > 0 }
   geriOlur(s: Saklanan): boolean { return this.kararda(s) && !s.esya.git }
@@ -376,7 +376,7 @@ export class El {
   kal(): void { if (this.tekOyuncu >= 0 && this.saklananlar[this.tekOyuncu]!.durum == 'kamyonda') this.bitir('oyuncu') }
   /** Kamyona binen, salondaki gerçek bir eşyayı dönüştürerek kalanlara yardım eder. */
   private kamyonZar(s: Saklanan): void {
-    if (this.evre != 'tasi' || s.zarT > 0) return
+    if (this.evre != 'tasi' || s.zarT > 0 || s.no == this.tekOyuncu) return
     const a = this.degisebilir()
     if (!a.length) return
     const e = sec(a, this.r), t = TURLER.filter(t => t != e.tur.kod), liste = this.kalanTurler().filter(t => t != e.tur.kod)
@@ -477,7 +477,7 @@ export class El {
       const u = Math.hypot(p.x - x0, p.z - z0), k = Math.min(1, (CEKILME * dt) / (u || 1)) // yeni bıraktığı eşyadan sıçrayarak değil, yürüyerek çekilir
       n.x = x0 + (p.x - x0) * k; n.z = z0 + (p.z - z0) * k
       // Eşyayla duvar arasında kalıp yürüyemeyen, zorlarsa sıyrılıp geçer.
-      if (n.hiz < 0.5 || uzaklik(n, this.takilYer) > 0.2) { this.takilT = 0; this.takilYer = { x: n.x, z: n.z } } else this.takilT += dt
+      if (n.hiz < 0.5 || !n.temas.size || uzaklik(n, this.takilYer) > 0.2) { this.takilT = 0; this.takilYer = { x: n.x, z: n.z } } else this.takilT += dt
       if (this.takilT > SIKISMA) { this.takilT = 0; this.siyrilT = 0.8 }
     }
     this.retT = Math.max(0, this.retT - dt)

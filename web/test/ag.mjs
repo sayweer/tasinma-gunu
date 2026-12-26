@@ -76,8 +76,11 @@ try {
   if (process.env.YARIM) { // el ortasında giren izler; nakliyeci sayfayı yenilerse el iptal olur, oda dağılmaz
     await T[0].de('__o.macBasla()'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); await T[0].bekle('__o.hakem!=null'); await T[0].de('__o.el.hazirlik=.5'); await uyu(1500)
     const yeni = await tarayici({ en: 520, boy: 320 }); T.push(yeni); await yeni.ac(url + '&oda=' + kod); await yeni.bekle(`__o.mod=='el'&&__o.ben==null&&__o.kam.bakis=='izle'`, SABIR); say('el ortasında giren izliyor', true)
-    await T[0].ac(url + '&oda=' + kod); await Promise.all(T.map(t => t.bekle(`__o.mod=='acilis'&&!document.querySelector('#lobi').classList.contains('yok')`, SABIR))); say('nakliyeci yenileyince herkes lobiye döndü', (await T[1].de('__o.bag.kisiler.length')) == K + 1)
+    await T[0].ac(url + '&oda=' + kod); const t0 = Date.now(); await Promise.all(T.map(t => t.bekle(`__o.mod=='acilis'&&!document.querySelector('#lobi').classList.contains('yok')`, SABIR))); say('nakliyeci yenileyince herkes lobiye döndü', (await T[1].de('__o.bag.kisiler.length')) == K + 1 && Date.now() - t0 < 5000, Date.now() - t0 + ' ms')
     const kur = (await Promise.all(T.map(t => t.de('__o.bag.kurucu')))).indexOf(true); await T[kur].de('__o.macBasla()'); await Promise.all(T.map(t => t.bekle(`__o.mod=='el'`))); say('yeni maç başladı', true)
+    // aynı kimlikle ikinci sekme: oyun ona geçer, eskisi boşuna yeniden bağlanıp durmaz
+    const kopya = await tarayici({ en: 520, boy: 320 }); await kopya.ac(url); await kopya.de(`sessionStorage.setItem('tg:kim','${await yeni.de(`sessionStorage.getItem('tg:kim')`)}')`); await kopya.ac(url + '&oda=' + kod); await yeni.bekle(`__o.mod=='acilis'&&__o.bag==null`, SABIR); await uyu(2500)
+    say('çoğaltılan sekme oyunu devralır, eskisi durur', await yeni.de('__o.bag==null') && await kopya.de(`__o.mod=='el'&&__o.bag.w.readyState==1`)); kopya.kapat()
   }
   const H = T.flatMap((t, i) => t.hatalar.map(h => i + ': ' + h)); say('konsol temiz', !H.length, H.slice(0, 3).join('\n'))
 } catch (e) {

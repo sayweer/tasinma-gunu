@@ -17,8 +17,9 @@ export function gunlukEl(t: number): Gun & { tohum: number } {
   const r = tohumla(t); for (let i = 0; i < 4; i++) r() // ardışık günlerin ilk sayıları birbirine benzemesin
   return { ad: 'Günün eli', kisa: '', huy: Math.floor(r() * 4), hava: sec(HAVA, r), hal: sec(HAL, r), tohum: Math.floor(r() * 2 ** 31) }
 }
-/** Biten eli işler; o günün en iyisi yenilendiyse true. */
+/** Biten eli işler; o günün en iyisi yenilendiyse true. Gece yarısını geçen eski el, yeni günün kaydını bozmaz. */
 export function gunlukIsle(g: Gunluk, t: number, puan: number): boolean {
+  if (t < g.gun) return false
   if (g.gun != t) { g.seri = g.gun == onceki(t) ? g.seri + 1 : 1; g.gun = t; g.puan = -1 }
   const yeni = puan > g.puan; g.puan = Math.max(g.puan, puan); return yeni
 }

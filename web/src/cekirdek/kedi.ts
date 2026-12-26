@@ -18,6 +18,8 @@ export class Kedi {
   sahip = -1
   uzak: ((dt: number) => void) | null = null
   miyavT = 0
+  /** Son adımda yerinden oynattığı eşyalar. */
+  itilen: Esya[] = []
   private dur = 0
   private bot: KediBot | null
   private r: Rasgele
@@ -36,7 +38,7 @@ export class Kedi {
     if (b >= 0.06) { this.yon += aci(this.yon, Math.atan2(ix, iz)) * sonum(9, dt); this.x += (ix / b) * this.hiz * dt; this.z += (iz / b) * this.hiz * dt; this.faz += dt * (5 + this.hiz * 4.4) }
     this.dur = this.hiz > 0.1 || !this.yerde ? 0 : this.dur + dt
     this.otur += ((this.dur > 1.1 ? 1 : 0) - this.otur) * sonum(5, dt)
-    carpis(this, KEDI_R, 0.4, L, dt, null, true, true)
+    this.itilen = carpis(this, KEDI_R, 0.4, L, dt, null, true, true)
     const u = uzaklik(this, nak); if (u < 0.36 && Math.abs(nak.y - this.y) < 1) { this.x = nak.x + ((this.x - nak.x) / (u || 1)) * 0.36; this.z = nak.z + ((this.z - nak.z) / (u || 1)) * 0.36 }
     mobilyadanCik(this, KEDI_R, true); esyaDuvari(this, KEDI_R)
     let g = zemin(this.x, this.z, this.y, true)

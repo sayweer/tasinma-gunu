@@ -131,19 +131,22 @@ export class EsyaGorunum {
 
   /** Doluysa eşya bu yerde ve duruşta çizilir. */
   donuk: { x: number; y: number; z: number; yon: number } | null = null
-  don(dur: boolean): void { if (!dur) this.donuk = null; else this.donuk ??= { x: this.e.x, y: this.e.y, z: this.e.z, yon: this.yon } }
+  /** Çözülünce arada olanlar iz bırakmaz: dönüşme bitmiş, esneme durmuştur. */
+  don(dur: boolean): void { if (!dur) { if (this.donuk) { this.donuk = null; this.donT = this.es = this.esH = 0; this.yerde = this.e.yerde } } else this.donuk ??= { x: this.e.x, y: this.e.y, z: this.e.z, yon: this.yon } }
   /** goster: canlılık belirtileri bu bakışta görünsün mü (0..1). hedef: gözlerin baktığı dünya noktası. */
   ciz(dt: number, hedef: T.Vector3 | null, goster = 0): void {
     const e = this.e
-    if (this.donT > 0) {
+    if (this.donuk) { /* bakılmıyor: olduğu gibi kalır */ } else if (this.donT > 0) {
       this.donT -= dt; this.slotT -= dt
       if (this.donT <= 0) { this.tak(e.gor); this.esH += 7 } else if (this.slotT <= 0) { this.slotT = 0.075 + 0.09 * (1 - this.donT / this.donS); const t = TUR[TURLER[Math.floor(Math.random() * TURLER.length)]!]!; this.tak(t.gor[0]!); this.esH += 2.4 }
     } else if (this.gor != e.gor) this.tak(e.gor)
     // esneme yayı: iniş bastırır, sıçrama uzatır
-    if (this.yerde && !e.yerde && e.vy > 0) this.esH += 2.6
-    if (!this.yerde && e.yerde) this.esH -= 4.2
-    this.yerde = e.yerde
-    this.esH += (-this.es * 260 - this.esH * 15) * dt; this.es = kis(this.es + this.esH * dt, -0.34, 0.4)
+    if (!this.donuk) {
+      if (this.yerde && !e.yerde && e.vy > 0) this.esH += 2.6
+      if (!this.yerde && e.yerde) this.esH -= 4.2
+      this.yerde = e.yerde
+    }
+    if (!this.donuk) this.esH += (-this.es * 260 - this.esH * 15) * dt; this.es = kis(this.es + this.esH * dt, -0.34, 0.4)
     const s = 1 + this.es, sy = Math.max(0.6, s), sx = 1 / Math.sqrt(sy)
 
     const boyut = e.kucuk ? 0.66 : e.tur.boy == 'orta' ? 0.98 : 1.32
