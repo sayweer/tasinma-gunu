@@ -27,6 +27,8 @@ export class Esya {
   kirik = false
   /** Yakalanan saklanan: çivili kalır, bir daha kaldırılamaz ve hedef olmaz. */
   donuk = false
+  /** Bacadan düşenin çevresindeki kurum bulutunun kalan süresi; dağılana kadar kimse göremez. */
+  kurum = 0
   git: Yol | null = null
   /** Saklananın sırası; gerçek eşyada -1. */
   kacak = -1

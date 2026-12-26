@@ -61,7 +61,7 @@ test('yakalanan saklanan bir daha kaldırılamaz ve hedef olmaz', () => {
   const { o, s, ilerle } = kur(13, 2); karsi(o, s.esya, 0.5); o.civile(s.esya); ilerle(1.2); assert.equal(s.durum, 'yakalandi'); assert.notEqual(o.yakin(), s.esya); assert.notEqual(o.nisanli(), s.esya); o.kaldir(s.esya); ilerle(1); assert.equal(o.nak.yuk, null)
 })
 test('kaçak yüklenince liste ilerler ama puan saklanana yazılır', () => {
-  const { o, s, ilerle } = kur(21); karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.2); o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(5, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); ilerle(KURAL.karar)
+  const { o, s, ilerle } = kur(21); karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.2); o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(5, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); ilerle(KURAL.karar + 2)
   assert.equal(o.yuklu, 1); assert.equal(o.evre, 'bitti', 'evde saklanan kalmadı'); assert.deepEqual([o.sonuc!.kacak, o.sonuc!.gercek, o.sonuc!.puan[0]], [1, 0, 5])
 })
 test('küçük eşya masaya çıkar, büyük eşya çıkamaz', () => {
@@ -123,7 +123,7 @@ test('gece nakliyeci yanındakini görmez, önündekini görür', () => {
 test('her zar, kaçarsa +1; üçten fazlası sayılmaz; evde kalan alamaz', () => {
   const { o, s } = kur(4, 2)
   for (let i = 0; i < 4; i++) { s.zarT = 0; o.zar(s) }
-  assert.equal(s.donus, 4); o.saklananlar[1]!.donus = 2; s.durum = 'kamyonda'; s.sefer = 1; o.bitir('sure'); assert.deepEqual(o.sonuc!.puan, [5 + KURAL.donusPuan, 0])
+  assert.equal(s.donus, 4); o.saklananlar[1]!.donus = 2; s.durum = 'kamyonda'; s.sefer = 1; s.zarCep = s.donus; o.bitir('sure'); assert.deepEqual(o.sonuc!.puan, [5 + KURAL.donusPuan, 0])
 })
 test('kamyondan zar listede olmayan gerçek bir eşyayı dönüştürür', () => {
   const { o, s, olay } = kur(4, 2), once = o.L.map(e => e.tur.kod), k = o.kalanTurler(); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.zarT = 0; o.zar(s); o.zar(s)
@@ -140,8 +140,19 @@ test('kamyondan geri sızan yeni eşya olur; ikinci sefer daha çok puan, yakala
   tasit(); assert.equal(s.durum, 'kamyonda'); assert.equal(s.sefer, 1); assert.ok(o.geriOlur(s))
   const eski = s.esya.id; o.geriSiz(s); assert.equal(s.durum, 'serbest'); assert.equal(s.esya.id, eski); assert.ok(o.kalanTurler().includes(s.esya.tur.kod)); ilerle(1.5); assert.ok(s.esya.z < 3 && s.esya.y < 0.6, 'odada, yerde')
   tasit(); assert.equal(s.sefer, 2); assert.equal(puanla(s).reduce((a, q) => a + q.p, 0), KURAL.kamyonPuan + KURAL.seferPuan)
-  o.geriSiz(s); ilerle(1); karsi(o, s.esya, 1.2); o.civile(s.esya); ilerle(1.2); assert.equal(s.durum, 'yakalandi'); assert.deepEqual(puanla(s), [])
+  o.geriSiz(s); karsi(o, s.esya, 1.2); assert.ok(!gorur(o.nak, s.esya, o.L), 'kurum bulutu örter'); ilerle(KURAL.kurum + 0.1); karsi(o, s.esya, 1.2); assert.ok(gorur(o.nak, s.esya, o.L)); o.civile(s.esya); ilerle(1.2); assert.equal(s.durum, 'yakalandi'); assert.deepEqual(puanla(s), [])
 })
 test('tek kişilikte kamyondaki oyuncu kapağı kapatabilir ya da süresi dolar', () => {
-  for (const kapat of [true, false]) { const { o, s, ilerle } = kur(8, 1); o.tekOyuncu = 0; s.durum = 'kamyonda'; s.esya.kamyonda = true; s.sefer = 1; ilerle(3); assert.equal(o.evre, 'tasi'); assert.ok(o.kararKalan > 3 && o.kararKalan < 5); if (kapat) o.kal(); else ilerle(KURAL.karar - 2.5); assert.equal(o.evre, 'bitti'); assert.equal(o.sonuc!.neden, 'oyuncu') }
+  for (const kapat of [true, false]) { const { o, s, ilerle } = kur(8, 1); o.tekOyuncu = 0; s.durum = 'kamyonda'; s.esya.kamyonda = true; s.sefer = 1; s.karar = KURAL.karar; ilerle(3); assert.equal(o.evre, 'tasi'); assert.ok(o.geriOlur(s) && s.karar < KURAL.karar - 2.5); if (kapat) o.kal(); else ilerle(KURAL.karar - 2.5); assert.equal(o.evre, 'bitti'); assert.equal(o.sonuc!.neden, 'oyuncu') }
+})
+
+test('geri sızıp evde kalan yeni zarlarını alamaz; nakliyecinin temiz listesi de bozulur', () => {
+  const { o, s, ilerle } = kur(8, 2); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.sefer = 1; s.donus = s.zarCep = 1; s.karar = KURAL.karar; o.liste[0]!.tamam = true; o.liste[0]!.kacak = 0
+  o.geriSiz(s); ilerle(5); s.zarT = 0; o.zar(s); assert.equal(s.donus, 2)
+  for (const l of o.liste) l.tamam = true
+  s.zarT = 0; o.zar(s); assert.equal(s.donus, 2, 'dönüşecek tür kalmadıysa zar sayılmaz')
+  o.bitir('liste'); assert.equal(s.durum, 'evde'); assert.equal(o.sonuc!.puan[0], KURAL.kamyonPuan + 1); assert.equal(o.sonuc!.puanNak, o.sonuc!.gercek)
+})
+test('karar süresi dolan, başkası oynarken de geri sızamaz', () => {
+  const { o, s, ilerle } = kur(8, 2); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.karar = KURAL.karar; ilerle(KURAL.karar - 1); assert.ok(o.geriOlur(s)); ilerle(1.5); assert.ok(!o.geriOlur(s)); assert.equal(o.evre, 'tasi')
 })

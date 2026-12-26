@@ -128,7 +128,7 @@ export class Hakem {
     this.bag.yolla({ t: 'durum', d: {
       v: EVRE.indexOf(o.evre), h: y3(o.hazirlik), z: y3(o.sure), c: o.civi, y: o.yuklenen, l: o.liste.map(l => (l.tamam ? 1 : 0)),
       n: [n.x, n.z, n.yon, n.hiz, n.donHiz, n.comel, n.tut, n.kaldirma, n.itme, n.geril, n.nisan].map(y3).concat(n.yuk ? n.yuk.id : -1),
-      E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0, s.donus, s.sefer]),
+      E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0, s.donus, s.sefer, s.zarCep, s.esya.git ? 0 : y3(s.karar)]),
       K: o.kediler.map(k => [k.x, k.y, k.z, k.yon, k.hiz, k.yerde ? 1 : 0, k.sahip].map(y3)),
     } })
   }
@@ -192,7 +192,7 @@ export class UzakEl extends El {
     g.S.forEach((a, i) => {
       const s = this.saklananlar[i]!, e = s.esya, t = TURLER[a[1]!]!, gor = TUR[t]!.gor[a[2]!]!
       if (e.gor != gor) e.donus(t, gor)
-      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]; s.donus = a[9] ?? 0; s.sefer = a[10] ?? 0
+      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]; s.donus = a[9] ?? 0; s.sefer = a[10] ?? 0; s.zarCep = a[11] ?? 0; s.karar = a[12] ?? 0
     })
     this.kediP = g.K; while (this.kediler.length < g.K.length) { this.kediler.push(this.yeniKedi()); this.kediBagla(this.kediler.length - 1) }
     g.K.forEach((a, i) => { const k = this.kediler[i]!; if (a[6]! >= 0 && k.sahip != a[6]) { k.yonet(a[6]!); if (this.benimMi(a[6]!)) { k.uzak = null; k.x = a[0]!; k.y = a[1]!; k.z = a[2]!; this.dinle({ t: 'kedi', s: this.saklananlar[a[6]!]!, kedi: i }) } } })
@@ -217,12 +217,12 @@ export class UzakEl extends El {
     if (m.t == 'niyet') this.nak.geril = 0.01
     if (m.t == 'denge' && s) { if (s.kim == KIM) return; const ek = m.ek as EkYalpa | null; if (ek && s.esya.yalpa) s.esya.yalpa.ek.push({ ...ek, t: s.esya.yalpa.t }) }
     if (m.t == 'dalga') this.dalgaT = (m.kalan as number) || KURAL.dalga
-    if (m.t == 'geri' && s && m.g && m.p) { const q = s.esya, t = TURLER[m.g[0]]!; q.kamyonda = false; q.git = null; q.yalpa = null; q.donus(t, TUR[t]!.gor[m.g[1]]); q.x = m.p[0]!; q.y = m.p[1]!; q.z = m.p[2]!; q.yon = m.p[3]!; q.vy = 0; s.durum = 'serbest'; s.tepki = 'yok'; this.hed.delete(q.id) }
+    if (m.t == 'geri' && s && m.g && m.p) { const q = s.esya, t = TURLER[m.g[0]]!; q.kamyonda = false; q.git = null; q.yalpa = null; q.donus(t, TUR[t]!.gor[m.g[1]]); q.x = m.p[0]!; q.y = m.p[1]!; q.z = m.p[2]!; q.yon = m.p[3]!; q.vy = 0; q.kurum = KURAL.kurum; s.durum = 'serbest'; s.tepki = 'yok'; this.hed.delete(q.id) }
     if (m.t == 'degisti' && e && m.g) { const t = TURLER[m.g[0]]!; e.donus(t, TUR[t]!.gor[m.g[1]]) }
     if (m.t == 'donustu' && s && m.g) { const t = TURLER[m.g[0]]!; s.esya.donus(t, TUR[t]!.gor[m.g[1]]) }
     if (e && m.t == 'indi') { const q = this.sahip(e); e.tasiniyor = false; e.yalpa = null; if (this.nak.yuk === e) this.nak.yuk = null; if (q) { q.durum = 'serbest'; q.tepki = 'yok' } if (m.p) { e.x = m.p[0]!; e.y = m.p[1]!; e.z = m.p[2]!; this.hed.delete(e.id) } }
     if (e && m.t == 'kalkti') { const q = this.sahip(e); if (q) q.durum = 'kucakta' }
-    if (e && m.t == 'yuklendi') { e.kamyonda = true; const q = this.sahip(e); if (q) q.durum = 'kamyonda' }
+    if (e && m.t == 'yuklendi') { e.kamyonda = true; const q = this.sahip(e); if (q) { q.durum = 'kamyonda'; q.sefer++; q.zarCep = q.donus } } // puan hemen görünsün; kesini görüntüyle gelir
     if (e && m.t == 'civi' && m.isabet) { const q = this.sahip(e); if (q) q.durum = 'yakalandi'; e.donuk = true }
     const { e: _e, s: _s, p: _p, g: _g, ek: _k, ...kalan } = m
     this.dinle({ ...kalan, ...(e ? { e } : {}), ...(s ? { s } : {}) } as unknown as Olay)
@@ -249,6 +249,7 @@ export class UzakEl extends El {
     }
     const ben = this.benim
     for (const e of this.L) {
+      if (e.kurum > 0) e.kurum -= dt
       if (e.yalpa) { e.yalpa.t += dt; if (e.yalpa.t > 1.2) { e.yalpa = null; const s = this.sahip(e); if (s) s.tepki = 'yok' } }
       if (e.git) { e.adim(dt); continue }
       if (e === n.yuk && n.kaldirma >= 1) continue

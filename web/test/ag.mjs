@@ -43,6 +43,11 @@ try {
     await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.durum='kamyonda'; s.esya.kamyonda=true; s.esya.x=0; s.esya.z=8.6; s.esya.y=.967; s.zarT=0; o.sure=90; o.bildir({t:'yuklendi',e:s.esya,sira:1}) })()`)
     await T[k].bekle(`__o.ben.durum=='kamyonda'&&__o.kam.bakis=='izle'&&!document.querySelector('#bZar').classList.contains('yok')&&document.querySelector('#bZip').classList.contains('yok')`, 7000); const once = await gor(T[h]); if (process.env.FOTO) await T[k].foto(process.env.FOTO + '-kamyon.jpg')
     await T[k].de(`document.querySelector('#bZar').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await uyu(900); const [x, y] = [await gor(T[h]), await gor(T[k])]; say('kamyondan zar iki cihazda da aynı eşyayı dönüştürdü', x != once && x == y)
+    // bacadan geri sızar: iki cihazda da aynı yeni eşya, aynı yerde; puanı cebinde durur
+    const nerede = t => t.de(`(()=>{ const s=__o.el.saklananlar[${no}], e=s.esya; return [s.durum,e.gor,+e.x.toFixed(2),+e.y.toFixed(2),+e.z.toFixed(2),s.sefer,e.kamyonda] })()`)
+    await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.sefer=1; s.karar=60; o.nakBot=null; o.nak.is=null; o.sure=90; for(const l of o.liste.slice(0,4)) l.tamam=false; for(const e of o.L) if(e.serbest&&e.kacak<0&&Math.hypot(e.x-1.35,e.z+1.9)<1){ e.x=-3.2; e.z=2.4; e.y=0 } })()`); await uyu(300)
+    await T[k].de(`(()=>{ __o.ben.bot=null; document.querySelector('#geriB').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})) })()`); await T[k].bekle(`__o.ben.durum=='serbest'&&__o.kam.bakis=='sak'`, 4000); await uyu(1600)
+    const [g1, g2] = [await nerede(T[h]), await nerede(T[k])]; say('bacadan geri sızan iki cihazda da aynı eşya, aynı yerde', g1[0] == 'serbest' && g1[1] == g2[1] && !g1[6] && !g2[6] && g1[5] == 1 && g2[5] == 1 && Math.hypot(g1[2] - g2[2], g1[3] - g2[3], g1[4] - g2[4]) < 0.6 && g2[4] < 3, g1.join(' ') + ' / ' + g2.join(' '))
     await T[h].de(`(()=>{ const s=__o.el.saklananlar[${no}]; s.durum='serbest'; s.esya.kamyonda=false; s.esya.x=0; s.esya.z=1; s.esya.y=0 })()`); await uyu(300)
   }
   if (process.env.KOPMA) { // yakalanan oyuncu kedi olur; koparsa kedi kendi başına gezer, dönünce yeniden onun olur

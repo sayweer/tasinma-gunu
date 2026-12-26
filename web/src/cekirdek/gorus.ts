@@ -9,7 +9,7 @@ const GOZ_Y = 1.6
 /** genis: bakış açısı çarpanı. */
 export function gorur(n: Goz, e: Esya, L: readonly Esya[], genis = 1): boolean {
   const u = uzaklik(n, e)
-  if (u > 9.5) return false
+  if (u > 9.5 || e.kurum > 0) return false
   if (n.z > 3.35 && e.z < 3.3) {
     const t = (n.z - 3.3) / (n.z - e.z || 1), kx = n.x + (e.x - n.x) * t // kapı boşluğundan geçiyor mu
     if (Math.abs(kx - KAPI_X) > 0.5) return false
