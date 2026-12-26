@@ -22,6 +22,8 @@ const iceri = (p: T.Vector3): void => {
   if (p.x < -1.15) p.z = Math.max(-2.7, p.z)
   p.y = Math.min(2.95, p.y)
 }
+/** Baca çıkıntısı bir noktayla kameranın arasına giriyor mu: iki yanındaki girintiler birbirini görmez. */
+const bacaKeser = (x: number, z: number, p: { x: number; z: number }): boolean => { for (let i = 1; i < 12; i++) { const t = i / 12, a = x + (p.x - x) * t; if (a > -0.9 && a < 1.8 && z + (p.z - z) * t < -2.4) return true } return false }
 const koridor = (p: T.Vector3, z: number): void => {
   if (p.z < 3.75) { p.x = kelepce(p.x, KAPI_X - 0.55, KAPI_X + 0.55); p.y = Math.min(2.1, p.y); p.z = Math.max(-2.3, p.z) } else if (p.z > 6.2) { p.x = kelepce(p.x, -1.05, 0.85); p.z = Math.min(9.4, p.z); p.y = Math.min(3, p.y) } else p.x = kelepce(p.x, -2.2, 2)
   void z
@@ -36,6 +38,16 @@ const kapidan = (p: T.Vector3, m: { x: number; y: number; z: number }, uzak: num
   p.z = 2.6 + (z - 2.6) * k; p.x = x + (p.x - x) * k * 0.6
   p.y = Math.min(m.y + 1.12 + yatik * Math.max(0, p.z - m.z) + 0.25, 1.12 + 0.85 * Math.max(0.4, p.z - m.z) / Math.max(0.3, 3.2 - m.z)) // üst pervazın altından görür
   koridor(p, m.z); return true
+}
+
+/** Duvarın ve dışa açık kanatların kapladığı aralık; kamera buradan yalnız kapı boşluğunun içinden geçer. */
+const DUVAR = { ic: 2.8, dis: 4.4, yari: 0.5, ust: 2.02 } as const
+const yaka = (z: number): number => (z <= DUVAR.ic ? -1 : z >= DUVAR.dis ? 1 : 0), boslukta = (p: T.Vector3, pay = 0): void => { p.x = kelepce(p.x, KAPI_X - DUVAR.yari + pay, KAPI_X + DUVAR.yari - pay); p.y = Math.min(DUVAR.ust - pay, p.y) }
+/** Süzülen kamera duvarın içinden geçmesin: öte yakaya gidecekse önce kapı boşluğunun hizasına gelir, boşluktayken yana ve yukarı taşmaz. */
+const suz = (p: T.Vector3, hedef: T.Vector3, k: number): void => {
+  const y0 = yaka(p.z), y1 = yaka(hedef.z)
+  if (y0 && y1 != y0) { boslukta(hedef, 0.12); p.lerp(hedef, Math.min(1, k * 1.6)); if (Math.abs(p.x - KAPI_X) > DUVAR.yari || p.y > DUVAR.ust) p.z = y0 < 0 ? Math.min(DUVAR.ic, p.z) : Math.max(DUVAR.dis, p.z); return }
+  p.lerp(hedef, k); if (!y0) boslukta(p)
 }
 
 /** Yerinden oynamayan mobilyanın çizimi ve kapladığı kutu. */
@@ -88,7 +100,7 @@ export class Kamera {
     if (e?.yalpa && !esikte) { if (this.ondeT <= 0 && this.onde < 0.1) this.ondeA = NaN; this.ondeT = 0.45 } else this.ondeT -= dt
     this.onde += ((e && this.ondeT > 0 ? 1 : 0) - this.onde) * sonum(this.ondeT > 0 ? 11 : 6, dt)
     if (this.onde < 0.02 || !e) { this.onde = 0; return false }
-    const sinir = (): void => { if (m.z > 6.2) koridor(P, m.z); else if (e.z >= 3.2) { // yük kapıdan çıktıysa kamera da dışarıdadır
+    const sinir = (): void => { if (m.z > 6.2) koridor(P, m.z); else if (e.z >= 3.2 && Math.abs(e.x - KAPI_X) < 0.75) { // yük kapıdan çıktıysa kamera da dışarıdadır
       P.x = kelepce(P.x, -1.7, 1.5); P.z = kelepce(P.z, 4.6, 5) } else iceri(P) }, d = (dik ? 1.75 : 1.45) + Math.max(e.tur.h, e.tur.en) * 0.95, y = m.y + 1.5
     const a0 = Math.atan2(P.x - m.x, P.z - m.z), d0 = Math.hypot(P.x - m.x, P.z - m.z), y0 = P.y, hx = H.x, hy = H.y, hz = H.z
     H.set(e.x * 0.75 + m.x * 0.25, e.y + e.tur.h * 0.5, e.z * 0.75 + m.z * 0.25)
@@ -145,12 +157,27 @@ export class Kamera {
   }
   /** Sırtı duvara gelen kamera açık tarafa döner ve kısalan mesafeyi yükselerek kapatır. */
   private ferahla(x: number, z: number, d: number, h0: number, dt: number): void {
-    const yt = Math.hypot(P.x - x, P.z - z)
-    if (this.serbest <= 0 && yt < d * 0.72) {
-      const a = (y: number): number => { Q.set(x - Math.sin(y) * d, 1, z - Math.cos(y) * d); iceri(Q); return Math.hypot(Q.x - x, Q.z - z) }
-      this.yaw += (a(this.yaw + 0.5) > a(this.yaw - 0.5) ? 1 : -1) * 1.5 * dt * (1 - yt / d)
+    const yt = Math.hypot(P.x - x, P.z - z), kesik = bacaKeser(x, z, P)
+    if (this.serbest <= 0 && (yt < d * 0.72 || kesik)) {
+      const a = (y: number): number => { Q.set(x - Math.sin(y) * d, 1, z - Math.cos(y) * d); iceri(Q); return bacaKeser(x, z, Q) ? 0 : Math.hypot(Q.x - x, Q.z - z) }
+      const acik = kesik ? [0.5, 1, 1.5, 2, 2.5].find(b => a(this.yaw + b) || a(this.yaw - b)) ?? 0.5 : 0.5
+      this.yaw += (a(this.yaw + acik) > a(this.yaw - acik) ? 1 : -1) * dt * (kesik ? 3 : 1.5 * (1 - yt / d))
     }
     P.y = Math.min(2.95, Math.max(P.y, h0 + Math.sqrt(Math.max(0, d * d - yt * yt)) * 0.8))
+  }
+  /** Kucaktaki eşyanın nakliyeciye bakışı; b: tam önden ne kadar yana kaydığı. */
+  private kucakB = 0
+  private kucakH = 0
+  private kucaktan(m: Nakliyeci, il: number, b: number, y: number): void {
+    const a = m.yon + b, s = Math.sin(a), c = Math.cos(a)
+    P.set(m.x + s * il + c * 0.42, y, m.z + c * il - s * 0.42)
+    if (m.z < 3.2 && !(m.z > 1.2 && Math.abs(m.x - KAPI_X) < 0.6 && Math.cos(m.yon) > 0.6)) iceri(P); else if (!yaka(P.z)) boslukta(P) // kapıya yürürken önü dışarıdır
+  }
+  /** Nakliyeci duvara dönükse önünde kameraya yer kalmaz: en az dönerek açık yana geçer. */
+  private kucakYani(m: Nakliyeci, il: number, dt: number): void {
+    const puan = (b: number): number => { this.kucaktan(m, il, b, 1.8); return Math.min(il, Math.hypot(P.x - m.x, P.z - m.z)) - Math.abs(b) * 0.22 + (b == this.kucakH ? 0.15 : 0) }
+    let en = puan(this.kucakH); for (const b of [0, 0.7, -0.7, 1.2, -1.2, 1.6, -1.6]) { const q = puan(b); if (q > en) { en = q; this.kucakH = b } }
+    this.kucakB += (this.kucakH - this.kucakB) * sonum(7, dt)
   }
   private arka(x: number, y: number, z: number, d: number, el: number, sg: number): void {
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw)
@@ -229,9 +256,8 @@ export class Kamera {
       case 'sak': {
         const e = ben!.esya, m = n!
         if (e.kamyonda) { P.set(-0.1 + (e.x + 0.1) * (dik ? 0.45 : 0.2), dik ? 2.6 : 2.15, dik ? 9.3 : 8.95); H.set(-0.1 + (e.x + 0.1) * 0.25, dik ? 0.62 : 0.8, 4.6); f = dik ? 68 : 46; if (!this.kasada) { this.kasada = true; this.ilk = true } } else if (e.tasiniyor && m.kaldirma > 0.2) {
-          const a = m.yon, il = e.tur.il + (dik ? 1.5 : 1.15), yy = e.kucuk ? 0.12 : 0
-          P.set(m.x + Math.sin(a) * il + Math.cos(a) * 0.42, m.y + 1.78 + yy, m.z + Math.cos(a) * il - Math.sin(a) * 0.42); H.set(m.x + Math.sin(a) * 0.15, m.y + 1.26, m.z + Math.cos(a) * 0.15)
-          if (m.z < 2.2) iceri(P)
+          const a = m.yon, il = e.tur.il + (dik ? 1.5 : 1.15)
+          this.kucakYani(m, il, dt); this.kucaktan(m, il, this.kucakB, m.y + 1.78 + (e.kucuk ? 0.12 : 0)); H.set(m.x + Math.sin(a) * 0.15, m.y + 1.26, m.z + Math.cos(a) * 0.15)
           f = dik ? 64 : 56; rol = yalpaAci(e.yalpa) * 0.8; hp = 10; this.yaw = m.yon + Math.PI
         } else {
           const b = Math.max(0.28, Math.min(1.1, e.tur.h * 0.62)), y = e.y + b, d = (dik ? 3.4 : 2.7) + b * 0.9, k = 0.42 + this.yuk + this.kalk * 0.45
@@ -243,7 +269,9 @@ export class Kamera {
     if (this.bakis != 'sak' || !ben?.esya.kamyonda) this.kasada = false
     if (engelli && el) { const b = this.kapali(el, this.bakis == 'sak' ? ben!.esya : null) > 0.3 ? 1 : 0; this.kalk += (b - this.kalk) * sonum(b ? 4.5 : 1.1, dt) } else this.kalk = 0
     const k = this.ilk ? 1 : sonum(hp, dt), k2 = this.ilk ? 1 : sonum(hh, dt)
-    this.ilk = false; this.p.lerp(P, k); this.h.lerp(H, k2); K.position.copy(this.p)
+    if (!this.ilk && (this.bakis == 'nak' || this.bakis == 'izle' || (this.bakis == 'sak' && !ben?.esya.kamyonda))) suz(this.p, P, k); else this.p.lerp(P, k)
+    this.ilk = false; this.h.lerp(H, k2);
+    K.position.copy(this.p)
     if (this.sars > 0) { this.sars = Math.max(0, this.sars - dt * 2.6); K.position.x += (Math.random() - 0.5) * 0.05 * this.sars; K.position.y += (Math.random() - 0.5) * 0.05 * this.sars }
     K.lookAt(this.h); if (rol) K.rotateZ(rol)
     if (Math.abs(K.fov - f) > 0.02) { K.fov += (f - K.fov) * k; K.updateProjectionMatrix() }
