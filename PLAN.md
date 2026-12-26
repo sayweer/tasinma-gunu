@@ -12,9 +12,10 @@ Cihazlar: iPhone 16 Pro, Realme C55 (en zayıf ölçüt), MacBook Air M2. Taray�
 
 ## 2. Oynanabilir ilk deneme
 - [x] Tek başına iki rol, iki bot, 100 saniyelik el, kamyon kapağı finali
-- [x] Denge ölçüldü (bot-bot, 150'şer el): oturan %21, dengeyi kötü tutan %29, orta %69, iyi tutan %88 kaçıyor
+- [x] Denge ölçüldü (bot-bot, 150'şer el): yerinden kalkmayan %23, dengeyi kötü tutan %31, orta %75, iyi tutan %85 kaçıyor
 - [x] İki cihaz: linkle oda, herkes kendi karakterini yürütür, nakliyecinin cihazı hakem
-- [x] Codex kod incelemesi: 15 bulgu, hepsi düzeltildi
+- [x] Codex kod incelemesi: iki turda 21 bulgu, hepsi düzeltildi
+- [x] Safari motorunda (WebKit, Mac üzerinde) hatasız açılıyor ve dokunmayla oynanıyor; gerçek iPhone denenmedi
 - [x] Kopan cihaz ~3 sn'de eline döner; aynı anda rövanşa basmak kilitlemez; 20 elde bellek artmıyor
 - [x] Kapanış: kaçak kıpırdar, kasanın önüne sıçrar, kameraya döner; "sana N saniye baktı" satırı
 - [ ] İki gerçek telefonla on el. **Ölüm sorusu:** nakliyeci gerçek koltuktan bile şüpheleniyor mu?
