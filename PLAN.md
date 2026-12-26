@@ -31,6 +31,8 @@ El sonunda kamyonda olan saklanan, acemi / orta / usta: Cemal %67/73/81, Nuri %3
 
 İnsan tepkisiyle (0,46-0,82 sn, %12 yanlış yön) oynayıp halıda duran yeni oyuncu: ilk hafta %88'den %60-80'e, dördüncü hafta ortalama %53 kaçar; sürekli dolaşan %8. Denge değişince `node test/insan.ts [hafta]` ile yeniden bak. Nakliyecide (`node test/insan.ts 1 nak`) hiç sallamadan taşıyan 6,5 puanda kalır (3 yıldız %2-5); sallayıp çivileyen 8-10, dikkatli olan 10-11 puan alır: oyunu anlayan ödüllenir.
 
+Zar kararı (halıda duran insan, dört nakliyeci, puan): hiç atmayan 3,8; hazırlıkta bir kez atan 4,8; bir de nakliyeci dışarıdayken atan 5,5; görülürken bile hep atan 0,2. Doğru an kazandırır, düşünmeden atmak yakar.
+
 Geri sızma kararı, hep kalan ile hep geri sızanın ortalama puanı: acemi kaybeder (Nuri'de 1,9 → 1,2), orta seviye başa baş (Cemal dışında), usta kazanır (Recep'te 4,1 → 5,5). Ek sefer 3 puanken orta seviye hep kaybediyordu, 5 puanken usta için kalmanın anlamı yoktu.
 
 ## Bekleyen

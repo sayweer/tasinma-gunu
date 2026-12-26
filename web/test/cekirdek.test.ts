@@ -128,14 +128,14 @@ test('gece nakliyeci yanındakini görmez, önündekini görür', () => {
   assert.ok(gorur(o.nak, e, o.L)); o.nak.yon = g.nak.yon = -Math.PI / 2 + 0.85; assert.ok(!gorur(o.nak, e, o.L)); assert.ok(gorur(g.nak, d, g.L))
 })
 
-test('her zar, kaçarsa +1; üçten fazlası sayılmaz; evde kalan alamaz', () => {
+test('nakliyeci evdeyken atılan her zar +2, tavanı vardır; evde kalan alamaz', () => {
   const { o, s } = kur(4, 2)
   for (let i = 0; i < 4; i++) { s.zarT = 0; o.zar(s) }
-  assert.equal(s.donus, 4); o.saklananlar[1]!.donus = 2; s.durum = 'kamyonda'; s.sefer = 1; s.zarCep = s.donus; o.bitir('sure'); assert.deepEqual(o.sonuc!.puan, [5 + KURAL.donusPuan, 0])
+  assert.equal(s.zarP, KURAL.zarTavan); o.saklananlar[1]!.zarP = 2; s.durum = 'kamyonda'; s.sefer = 1; s.zarCep = s.zarP; o.bitir('sure'); assert.deepEqual(o.sonuc!.puan, [5 + KURAL.zarTavan, 0])
 })
 test('kamyondan zar tek bir gerçek eşyayı dönüştürür, liste bitirilebilir kalır', () => {
   const { o, s, olay } = kur(4, 2), once = o.L.map(e => e.tur.kod); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.zarT = 0; o.zar(s); o.zar(s)
-  const d = o.L.filter((e, i) => e.tur.kod != once[i]); assert.equal(d.length, 1); assert.ok(d[0]!.kacak < 0 && yeter(o)); assert.equal(olay.filter(o => o.t == 'degisti').length, 1); assert.equal(s.donus, 0)
+  const d = o.L.filter((e, i) => e.tur.kod != once[i]); assert.equal(d.length, 1); assert.ok(d[0]!.kacak < 0 && yeter(o)); assert.equal(olay.filter(o => o.t == 'degisti').length, 1); assert.equal(s.zarP, 0)
 })
 test('cesaret gösterene iki gerçek eşya cevap verir', () => {
   const { o, s, olay, ilerle } = kur(6); s.esya.donus('kaktus'); karsi(o, s.esya, 1.5); s.sesT = 10; olay.length = 0; o.sesCikar(s); assert.ok(s.cesaret); ilerle(1.2)
@@ -155,10 +155,10 @@ test('tek kişilikte kamyondaki oyuncu kapağı kapatabilir ya da süresi dolar'
 })
 
 test('geri sızıp evde kalan yeni zarlarını alamaz; nakliyecinin temiz listesi de bozulur', () => {
-  const { o, s, ilerle } = kur(8, 2); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.sefer = 1; s.donus = s.zarCep = 1; s.karar = KURAL.karar; o.liste[0]!.tamam = true; o.liste[0]!.kacak = 0
-  o.geriSiz(s); ilerle(5); s.zarT = 0; o.zar(s); assert.equal(s.donus, 2)
+  const { o, s, ilerle } = kur(8, 2); s.durum = 'kamyonda'; s.esya.kamyonda = true; s.sefer = 1; s.zarP = s.zarCep = 1; s.karar = KURAL.karar; o.liste[0]!.tamam = true; o.liste[0]!.kacak = 0
+  o.geriSiz(s); ilerle(5); s.zarT = 0; o.zar(s); assert.equal(s.zarP, KURAL.zarHazirlik + KURAL.zarPuan)
   for (const l of o.liste) l.tamam = true
-  s.zarT = 0; o.zar(s); assert.equal(s.donus, 2, 'dönüşecek tür kalmadıysa zar sayılmaz')
+  s.zarT = 0; o.zar(s); assert.equal(s.zarP, KURAL.zarHazirlik + KURAL.zarPuan, 'dönüşecek tür kalmadıysa zar sayılmaz')
   o.bitir('liste'); assert.equal(s.durum, 'evde'); assert.equal(o.sonuc!.puan[0], KURAL.kamyonPuan + 1); assert.equal(o.sonuc!.puanNak, o.sonuc!.gercek)
 })
 test('karar süresi dolan, başkası oynarken de geri sızamaz', () => {
@@ -339,7 +339,7 @@ test('tuzak: kedinin ittiği eşya sallanınca puan kedinindir; süresi geçen y
   const { o, s } = kur(5, 2); s.durum = 'kamyonda'; for (let i = 0; i < 6; i++) { const e = o.L.find(q => q.kacak < 0 && !q.kirik)!; e.tuzak = { no: 0, t: 1e9 }; (o as unknown as { tuzakIsle(e: Esya): void }).tuzakIsle(e) } assert.equal(s.tuzakP, KURAL.tuzakTavan)
 })
 test('hazırlıkta yalnız ilk zar puandır; nakliyeci evdeyken atılanlar sayılır', () => {
-  const o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: [{ ad: 'a', kim: 'a' }], tohum: 4, gorevsiz: true }, () => {}), s = o.saklananlar[0]!; for (let i = 0; i < 3; i++) { s.zarT = 0; o.zar(s) } assert.equal(s.donus, 1); while (o.evre == 'saklan') o.adim(DT); s.zarT = 0; o.zar(s); assert.equal(s.donus, 2)
+  const o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: [{ ad: 'a', kim: 'a' }], tohum: 4, gorevsiz: true }, () => {}), s = o.saklananlar[0]!; for (let i = 0; i < 3; i++) { s.zarT = 0; o.zar(s) } assert.equal(s.zarP, 1); while (o.evre == 'saklan') o.adim(DT); s.zarT = 0; o.zar(s); assert.equal(s.zarP, KURAL.zarHazirlik + KURAL.zarPuan)
 })
 test('nakliyecinin seçtiği sipariş ilk acele yük olur', () => {
   const O: Olay[] = [], o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: [{ ad: 'a', kim: 'a' }], tohum: 4 }, e => O.push(e)); assert.equal(new Set(o.siparisler).size, 2); o.siparisSec(1); while (o.evre == 'saklan') o.adim(DT); assert.equal(o.acele!.tur, o.siparisler[1]); assert.ok(O.some(q => q.t == 'acele' && q.nasil == 'istek')); o.siparisSec(0); assert.equal(o.siparis, o.siparisler[1])

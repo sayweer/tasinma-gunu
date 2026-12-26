@@ -24,7 +24,7 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 
 ## Kurallar
 - **Saklanan:** El başında rastgele bir eşyaya dönüşürsün. 13 saniyede yerini al. Durunca gerçek bir eşya gibi odaya dönersin. Nakliyeci bakarken kıpırdama; ekranda yoksa turuncu şapka nereden geldiğini, kırmızıysa seni gördüğünü söyler.
-- **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. **Nakliyeci evdeyken attığın her zar, kaçabilirsen +1 puandır (en çok 3; hazırlıkta yalnız ilki sayılır).** Nakliyeci dönüştüğünü görürse peşine düşer. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
+- **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. **Zar, kaçabilirsen puandır: hazırlıkta +1, nakliyeci geldikten sonra her biri +2 (en çok 5).** Nakliyeci dönüştüğünü görürse peşine düşer. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
 - **Boy:** Küçük eşya hızlıdır, masaya ve şömineye zıplar. Büyük eşya yavaştır ama sallanınca az yalpalar.
 - **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Dibinde ses çıkarınca yakındaki iki gerçek eşya da cevap verir. Gerçek eşyalar arada kendiliğinden de öter.
 - **Kucakta:** Nakliyeci seni sallarsa ok yönünde karşılık ver; gecikirsen fazladan yalpalarsın.
