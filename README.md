@@ -24,7 +24,7 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 
 ## Kurallar
 - **Saklanan:** El başında rastgele bir eşyaya dönüşürsün. 13 saniyede yerini al. Durunca gerçek bir eşya gibi odaya dönersin. Nakliyeci bakarken kıpırdama; ekranda yoksa turuncu şapka nereden geldiğini, kırmızıysa seni gördüğünü söyler.
-- **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. **Attığın her zar, kaçabilirsen +1 puandır (en çok 3).** Nakliyeci dönüştüğünü görürse peşine düşer. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
+- **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. **Nakliyeci evdeyken attığın her zar, kaçabilirsen +1 puandır (en çok 3; hazırlıkta yalnız ilki sayılır).** Nakliyeci dönüştüğünü görürse peşine düşer. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
 - **Boy:** Küçük eşya hızlıdır, masaya ve şömineye zıplar. Büyük eşya yavaştır ama sallanınca az yalpalar.
 - **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Dibinde ses çıkarınca yakındaki iki gerçek eşya da cevap verir. Gerçek eşyalar arada kendiliğinden de öter.
 - **Kucakta:** Nakliyeci seni sallarsa ok yönünde karşılık ver; gecikirsen fazladan yalpalarsın.
@@ -43,8 +43,9 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 - **Müşteri acele ediyor:** Üçüncü elden başlayarak arada listeden bir eşya öne çıkar, 25 saniyesi vardır. Onu kamyona götüren nakliyeci +2 alır; o eşya sensen +2 senin olur. Nakliyeci götürdüğünün gerçek olup olmadığını el bitince öğrenir.
 - **Kamyonda karar anı:** Puanın cebinde. Kapağı kapatıp bitir ya da 7 saniye içinde **bacadan geri sız**: yeni bir eşya olursun, kamyona yeniden binersen +4. Yakalanırsan bütün puanın yanar; evde kalırsan önceki seferlerin durur. Çok oyunculuda kamyondan zar atıp salondaki gerçek bir eşyayı da dönüştürebilirsin.
 - **Günün eli:** Aynı gün herkese aynı salon, liste, ilk eşya ve nakliyeci düşer. Sunucu yoktur: tohum tarihten gelir. Kaçış fotoğrafındaki puanı arkadaşınla kıyasla.
+- **Tuzak:** Yakalanıp kedi olduysan bir eşyayı it; kamyondaysan zarla salondan birini dönüştür. Nakliyeci 8 saniye içinde onu sallar ya da çivilerse +1 (en çok 3).
 - **Kaçış fotoğrafı:** Kaçınca sonuç ekranındaki makineyle sahnenin polaroidini paylaş ya da indir. ([örnek](web/ekran/polaroid.jpg))
-- **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
+- **Nakliyeci:** Beklerken ilk acele yükü iki adaydan sen seçersin (+2). Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
 - **Salla:** Elindeki yükü sallayınca kamera öne geçer. Her eşya biraz sallanır; fazladan yalpalayan büyük olasılıkla canlıdır. Gevşek gerçekler de seni yanıltır, bir daha salla.
 - **Puan:** Kamyona binen saklanan +5 (ve zarları), her ek sefer +4, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3 (çok oyunculuda arkadaşın +4, bot +1), kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
 

@@ -9,6 +9,7 @@ Cihazlar: iPhone 16 Pro, Realme C55 (en zayıf ölçüt), MacBook Air M2. Taray�
 - [x] Dört huylu nakliyeci: yelek rengi, konuşma balonu, mırıltı
 - [x] Günün hâli: zar çıldırdı, istila, elektrik kesildi
 - [x] Ev kedisi; çok oyunculuda yakalanan oyuncu kedi olur, kaçan oyuncu kamyondan zar atar
+- [x] Boş bekleme bırakmayan kurallar: kedi ve kamyondaki tuzak kurup puan alır, nakliyeci beklerken ilk acele yükü seçer, hazırlıkta yalnız ilk zar sayılır, bekleten gizli görevin yerini yer değiştirme aldı
 - [x] Günün eli (`gunluk.ts`): tarih tohumuyla ortak el, günlük en iyi ve üst üste gün sayısı
 - [x] Kaçış fotoğrafı (`foto.ts`): resim yalnız cihazda üretilir, hiçbir yere yüklenmez
 - [x] Müşterinin acele isteği: iki tarafa da +2, elde 2-3 kez (`el.ts` aceleAdim)

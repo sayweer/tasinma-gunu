@@ -17,7 +17,7 @@ export interface Gorev {
   /** Saklananın başına gelen olayda bakılır. */
   olay?: (o: El, s: Saklanan, q: Olay) => boolean
   /** Bot için: bu yer göreve ne kadar yarar. */
-  cek?: (o: El, q: Nokta) => number
+  cek?: (o: El, q: Nokta, s: Saklanan) => number
   /** Bot için: bu eşya göreve yaramıyor, zar atsa iyi olur. */
   degis?: (s: Saklanan) => boolean
 }
@@ -30,7 +30,7 @@ export const GOREVLER: readonly Gorev[] = [
   { soz: 'Sallanınca dengeni tuttur', olay: (_, s, q) => q.t == 'denge' && q.s === s && q.nasil == 'iyi' },
   { soz: 'Üç ayrı hünerle yürü', olur: L => new Set(L.map(t => t.huner)).size >= 3, an: (_, s) => { if (s.esya.yuruyor > 0.5) s.hunerler.add(s.esya.tur.huner); return s.hunerler.size >= 3 }, hedef: 3, ilerle: s => s.hunerler.size, degis: s => s.hunerler.has(s.esya.tur.huner) },
   { soz: 'İlk 45 saniyede kamyona bin', olay: (o, s, q) => yuklendi(s, q) && o.sure > 75 },
-  { soz: 'Kamyon yarı dolduktan sonra bin', olay: (o, s, q) => yuklendi(s, q) && o.yuklenen > o.liste.length / 2 },
+  { soz: 'Nakliyeci gelince 2 metre öteye taşın, orada kucaklan', olay: (_, s, q) => kalkti(s, q) && uzaklik(s.kalk, s.basYer) >= 2, hedef: 2, ilerle: s => uzaklik(s.esya, s.basYer), cek: (o, q, s) => o.evre == 'tasi' && uzaklik(q, s.basYer) >= 2.1 ? 1.6 : 0 },
   { soz: 'Büyük bir eşya olarak kaç', olur: L => L.some(t => t.boy == 'buyuk') && L.some(t => t.boy != 'buyuk'), olay: (_, s, q) => yuklendi(s, q) && s.esya.tur.boy == 'buyuk', degis: s => s.esya.tur.boy != 'buyuk' },
   { soz: 'Küçük bir eşya olarak kaç', olur: L => L.some(t => t.boy == 'kucuk') && L.some(t => t.boy != 'kucuk'), olay: (_, s, q) => yuklendi(s, q) && s.esya.kucuk, degis: s => !s.esya.kucuk },
 ]

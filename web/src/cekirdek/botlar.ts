@@ -241,7 +241,7 @@ export class BotSaklanan {
       if (!d) { mobilyadanCik(q, e.tur.yar, false); esyaDuvari(q, e.tur.yar) }
       const bos = Math.min(...o.L.filter(a => a !== e && a.serbest && Math.abs(a.y - q.y) < 0.3).map(a => uzaklik(a, q) - a.tur.yar - e.tur.yar), 1)
       if (bos < 0.05 || (!d && yolda(q.x, q.z, e.tur.yar))) continue
-      const v = Math.min(bos, 0.5) * 2 - (istenen ? 0.45 : 0.18) * Math.hypot(q.x - KAPI_X, q.z - 2.2) - 0.16 * uzaklik(q, e) + (gorev?.cek?.(o, q) ?? 0) * this.usta + (duvarci && !d ? 1.5 - 1.6 * Math.min(1.4, duvaraUzak(q)) : 0) + r() * 1.8
+      const v = Math.min(bos, 0.5) * 2 - (istenen ? 0.45 : 0.18) * Math.hypot(q.x - KAPI_X, q.z - 2.2) - 0.16 * uzaklik(q, e) + (gorev?.cek?.(o, q, this.s) ?? 0) * this.usta + (duvarci && !d ? 1.5 - 1.6 * Math.min(1.4, duvaraUzak(q)) : 0) + r() * 1.8
       if (v > p) { p = v; b = q }
     }
     this.h = b; this.t = 0

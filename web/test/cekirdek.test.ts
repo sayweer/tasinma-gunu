@@ -222,9 +222,10 @@ test('her görev yapılabilir', () => {
     Halının: q => { q.s.esya.x = -0.9; q.s.esya.z = 1; q.s.esya.y = 0; q.o.nak.yerlestir(-0.9, 2, Math.PI); q.o.kaldir(q.s.esya); q.ilerle(1.5) },
     Sallanınca: q => { karsi(q.o, q.s.esya); q.o.kaldir(q.s.esya); q.ilerle(1.6); q.o.salla(1); for (let i = 0; i < 60 && q.s.tepki != 'bekle'; i++) q.ilerle(DT); q.o.dengele(q.s, -1) },
     Üç: q => { for (const k of ['top', 'radyo', 'kaktus']) { q.s.esya.donus(k); q.ilerle(0.4); assert.ok(!q.s.gorevOldu); q.s.istek = { x: 1, z: 0 }; q.ilerle(0.3); q.s.istek = { x: 0, z: 0 }; q.ilerle(0.4) } },
+    Nakliyeci: q => { q.s.basYer = { x: -2, z: 0.6 }; karsi(q.o, q.s.esya); q.o.kaldir(q.s.esya); q.ilerle(1.6) },
   }
   for (const [ad, f] of Object.entries(dene)) { const q = kur(8, 2); q.s.gorev = GOREVLER.findIndex(g => g.soz.startsWith(ad)); assert.ok(q.s.gorev >= 0, ad); f(q); assert.ok(q.s.gorevOldu, ad) }
-  for (const [bas, kod, sure, yuk] of [['İlk', 'ordek', 100, 0], ['Kamyon', 'ordek', 60, 4], ['Büyük', 'klozet', 60, 0], ['Küçük', 'ordek', 60, 0]] as const) {
+  for (const [bas, kod, sure, yuk] of [['İlk', 'ordek', 100, 0], ['Büyük', 'klozet', 60, 0], ['Küçük', 'ordek', 60, 0]] as const) {
     const { o, s, ilerle } = kur(8, 2); s.gorev = GOREVLER.findIndex(g => g.soz.startsWith(bas)); s.esya.donus(kod); o.liste[0]!.tur = kod; karsi(o, s.esya); o.kaldir(s.esya); ilerle(1.6); o.sure = sure; o.yuklenen = yuk; o.nak.x = -0.1; o.nak.z = 6; o.nak.yon = 0; ilerle(3, () => { o.nak.gir.z = 1; o.nak.gir.x = 0 }); assert.equal(s.gorevCep, 1, bas)
   }
 })
@@ -328,4 +329,18 @@ test('günün eli: aynı gün hep aynı, günler birbirinden farklı; seri üst 
   assert.equal(new Set(G.map(g => g.tohum)).size, 28); assert.equal(new Set(G.map(g => g.huy)).size, 4); assert.ok(new Set(G.map(g => g.hal)).size > 3 && new Set(G.map(g => g.hava)).size > 2)
   const g = { gun: 0, puan: 0, seri: 0 }; assert.ok(gunlukIsle(g, 20261231, 5)); assert.ok(!gunlukIsle(g, 20261231, 3)); assert.deepEqual(g, { gun: 20261231, puan: 5, seri: 1 })
   assert.ok(gunlukIsle(g, 20270101, 0)); assert.deepEqual(g, { gun: 20270101, puan: 0, seri: 2 }); gunlukIsle(g, 20270103, 9); assert.equal(g.seri, 1); assert.equal(tarihYaz(20270103), '3 Ocak')
+})
+test('tuzak: kedinin ittiği eşya sallanınca puan kedinindir; süresi geçen ya da canlı olan saymaz, tavanı vardır', () => {
+  const dene = (bek: number, canli = false): number => {
+    const { o, s, ilerle } = kur(5, 2), e = canli ? o.saklananlar[1]!.esya : o.L.find(q => q.kacak < 0)!, k = o.kediler[0]!; karsi(o, e, 1); e.donus('ordek'); s.durum = 'yakalandi'; o.kediOl(s); k.x = e.x; k.z = e.z - 0.6; k.y = 0
+    ilerle(0.6, () => { k.istek = { x: 0, z: 1 } }); k.istek = { x: 0, z: 0 }; k.x = -3; ilerle(bek); o.nak.yerlestir(e.x, e.z + 1, Math.PI); o.kaldir(e); ilerle(1.5); o.salla(1); ilerle(0.3); return puanla(s).reduce((a, q) => a + q.p, 0)
+  }
+  assert.deepEqual([dene(0), dene(KURAL.tuzakSure), dene(0, true)], [1, 0, 0])
+  const { o, s } = kur(5, 2); s.durum = 'kamyonda'; for (let i = 0; i < 6; i++) { const e = o.L.find(q => q.kacak < 0 && !q.kirik)!; e.tuzak = { no: 0, t: 1e9 }; (o as unknown as { tuzakIsle(e: Esya): void }).tuzakIsle(e) } assert.equal(s.tuzakP, KURAL.tuzakTavan)
+})
+test('hazırlıkta yalnız ilk zar puandır; nakliyeci evdeyken atılanlar sayılır', () => {
+  const o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: [{ ad: 'a', kim: 'a' }], tohum: 4, gorevsiz: true }, () => {}), s = o.saklananlar[0]!; for (let i = 0; i < 3; i++) { s.zarT = 0; o.zar(s) } assert.equal(s.donus, 1); while (o.evre == 'saklan') o.adim(DT); s.zarT = 0; o.zar(s); assert.equal(s.donus, 2)
+})
+test('nakliyecinin seçtiği sipariş ilk acele yük olur', () => {
+  const O: Olay[] = [], o = new El({ nakAd: 'n', nakKim: 'n', saklananlar: [{ ad: 'a', kim: 'a' }], tohum: 4 }, e => O.push(e)); assert.equal(new Set(o.siparisler).size, 2); o.siparisSec(1); while (o.evre == 'saklan') o.adim(DT); assert.equal(o.acele!.tur, o.siparisler[1]); assert.ok(O.some(q => q.t == 'acele' && q.nasil == 'istek')); o.siparisSec(0); assert.equal(o.siparis, o.siparisler[1])
 })

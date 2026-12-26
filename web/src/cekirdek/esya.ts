@@ -43,6 +43,8 @@ export class Esya {
   kirik = false
   /** Yakalanan saklanan: çivili kalır, bir daha kaldırılamaz ve hedef olmaz. */
   donuk = false
+  /** Bir oyuncunun (no) ittiği ya da dönüştürdüğü gerçek eşya: nakliyeci o ana (t) kadar kuşkulanırsa puanı onundur. */
+  tuzak: { no: number; t: number } | null = null
   /** Bacadan düşenin çevresindeki kurum bulutunun kalan süresi; dağılana kadar kimse göremez. */
   kurum = 0
   git: Yol | null = null
