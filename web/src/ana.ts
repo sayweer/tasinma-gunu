@@ -573,6 +573,16 @@ function denetim(): void {
     return JSON.stringify({ kal, mod, w: Math.round(ww * p), h: Math.round(h * p), ms: +((performance.now() - t) / n).toFixed(2), cizim: R.info.render.calls, ucgen: R.info.render.triangles })
   }
 }
+const filmik = (v: number): number => Math.min(1, (v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14))
+/** Resmi kadraja sığdırır ve çevresine koyu bir kenar çeker: beyaz eşya krem zeminde erimesin. */
+function kenarla(c: HTMLCanvasElement, n: number): string {
+  const px = c.getContext('2d')!.getImageData(0, 0, n, n).data; let x0 = n, x1 = 0, y0 = n, y1 = 0
+  for (let i = 0; i < n * n; i++) if (px[i * 4 + 3]! > 20) { const x = i % n, y = Math.floor(i / n); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, o = (n - 10) / Math.max(w, h), W = w * o, H = h * o, X = (n - W) / 2, Y = (n - H) / 2, r = document.createElement('canvas'); r.width = r.height = n
+  const g = r.getContext('2d')!; g.imageSmoothingQuality = 'high'
+  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; g.drawImage(c, x0, y0, w, h, X + Math.cos(a) * 2.6, Y + Math.sin(a) * 2.6, W, H) }
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = '#5a3418'; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'source-over'; g.drawImage(c, x0, y0, w, h, X, Y, W, H); return r.toDataURL('image/webp', 0.88)
+}
 /** Liste ve albüm resimleri gerçek modelden çekilip dosyaya yazılır (ikon.mjs). */
 function resimCek(): Record<string, string> {
   const resim: Record<string, string> = {}, n = 192, rt = new T.WebGLRenderTarget(n, n, { type: T.HalfFloatType, samples: 4 }), s = new T.Scene(), k = new T.PerspectiveCamera(26, 1, 0.05, 20), l = new T.DirectionalLight('#fff2dd', 5)
@@ -587,8 +597,8 @@ function resimCek(): Record<string, string> {
     let e = 0; for (const dx of [q.min.x, q.max.x]) for (const dy of [q.min.y, q.max.y]) for (const dz of [q.min.z, q.max.z]) { const p = V(dx, dy, dz).sub(m); e = Math.max(e, Math.abs(p.dot(sag)), Math.abs(p.dot(ust))) }
     k.position.copy(m).addScaledVector(y, (e * 1.02) / Math.tan((13 * Math.PI) / 180)); k.lookAt(m); k.updateMatrixWorld(); R.setRenderTarget(rt); R.clear(); R.render(s, k); R.readRenderTargetPixels(rt, 0, 0, n, n, b)
     const d = x.createImageData(n, n)
-    for (let i = 0; i < n * n; i++) { const j = ((n - 1 - Math.floor(i / n)) * n + (i % n)) * 4, al = Math.min(1, T.DataUtils.fromHalfFloat(b[j + 3]!)); for (let r = 0; r < 3; r++) { const v = T.DataUtils.fromHalfFloat(b[j + r]!) / Math.max(0.01, al); d.data[i * 4 + r] = 255 * Math.pow((v / (v + 0.55)) * 1.35, 1 / 2.2) } d.data[i * 4 + 3] = 255 * al }
-    x.putImageData(d, 0, 0); resim[t] = c.toDataURL('image/webp', 0.9); s.remove(g)
+    for (let i = 0; i < n * n; i++) { const j = ((n - 1 - Math.floor(i / n)) * n + (i % n)) * 4, al = Math.min(1, T.DataUtils.fromHalfFloat(b[j + 3]!)); for (let r = 0; r < 3; r++) { const v = T.DataUtils.fromHalfFloat(b[j + r]!) / Math.max(0.01, al); d.data[i * 4 + r] = 255 * Math.pow(filmik(v * 0.5), 1 / 2.2) } d.data[i * 4 + 3] = 255 * al }
+    x.putImageData(d, 0, 0); resim[t] = kenarla(c, n); s.remove(g)
   }
   R.setRenderTarget(null); R.setClearColor(0, 1); rt.dispose(); return resim
 }
