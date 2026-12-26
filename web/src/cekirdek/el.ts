@@ -138,6 +138,8 @@ export class El {
   sonuc: Sonuc | null = null
   /** Tek kişilik elde yalnız bu saklananın sonu beklenir. */
   tekOyuncu = -1
+  /** Nakliyeci başka cihazda yürüyen bir saklananı ittiğinde: itiş o cihaza da iletilir, yoksa yerinden oynamayan eşya sahte olduğunu ele verir. */
+  itildi: ((s: Saklanan, dx: number, dz: number) => void) | null = null
   /** Müşterinin o an acele istediği tür ve kalan süresi. */
   acele: { tur: string; t: number } | null = null
   private aceleT: number = KURAL.aceleIlk
@@ -417,7 +419,11 @@ export class El {
     const n = this.nak
     n.guncelle(dt, this.evre == 'tasi')
     if (!n.mesgul || !n.tut) {
-      if (n.z < 3.3) carpis(n, 0.27, 1.5, this.L, dt, n.yuk, true)
+      if (n.z < 3.3) {
+        const uzaktaki = this.itildi ? this.saklananlar.filter(s => s.uzak && s.durum == 'serbest').map(s => ({ s, x: s.esya.x, z: s.esya.z })) : []
+        carpis(n, 0.27, 1.5, this.L, dt, n.yuk, true)
+        for (const { s, x, z } of uzaktaki) if (s.esya.x != x || s.esya.z != z) this.itildi!(s, s.esya.x - x, s.esya.z - z)
+      }
       const p = { x: n.x, y: 0, z: n.z }; mobilyadanCik(p, 0.26, false); duvardanCik(p, 0.27, true); n.x = p.x; n.z = p.z
     }
     this.retT = Math.max(0, this.retT - dt)
@@ -451,10 +457,12 @@ export class El {
     if (!y && s.tepki == 'verdi') s.tepki = 'yok'
   }
   /** Saklanan öteki eşyalara ve nakliyeciye çarpar; gerçek eşyayı itebilir. */
-  esyayaCarp(e: Esya, dt: number, iter = e.tur.boy != 'kucuk'): void {
+  /** nakli: nakliyecinin içine giremez. Başka cihazda duran eşyada kapalıdır, çünkü onu nakliyecinin cihazı iter. */
+  esyayaCarp(e: Esya, dt: number, iter = e.tur.boy != 'kucuk', nakli = true): void {
     const k = kaydirici(e)
     carpis(k, e.tur.yar * 0.9, e.tur.h, this.L, dt, e, iter)
     e.x = k.x; e.z = k.z
+    if (!nakli) return
     const n = this.nak, u = uzaklik(e, n), m = 0.25 + e.tur.yar * 0.9
     if (u < m && !n.mesgul && e.y < 1.2) { e.x = n.x + ((e.x - n.x) / (u || 1)) * m; e.z = n.z + ((e.z - n.z) / (u || 1)) * m }
   }

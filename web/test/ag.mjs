@@ -38,6 +38,15 @@ try {
     // sayfayı yenileyen aynı yere döner
     const ben = await T[k].de('__o.ben?.no'); await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.ben!=null`, SABIR); say('sayfayı yenileyen aynı eşyaya döndü', (await T[k].de('__o.ben.no')) == ben)
   }
+  if (process.env.KOPMA) { // nakliyeci çarpınca başka cihazdaki oyuncu da gerçek eşya kadar kayar; kaymasaydı sahte olduğu belli olurdu
+    const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1, no = await T[k].de('__o.ben.no'), it = async gercek => {
+      await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; o.nakBot={adim(){ o.nak.gir.x=o.nak.gir.z=0 },yuklendi(){},duydu(){},pufladi(){},unut(){},kamasti(){}}; o.nak.is=null; o.nak.yerlestir(3,2.4,0); o.sure=100; for(const e of o.L) if(e!==s.esya&&e.serbest){ e.x=-3.2; e.z=2.4; e.y=0 } o.kediler[0].x=-3; o.kediler[0].z=-2; if(s.esya.tur.kod!='ordek') s.esya.donus('ordek') })()`)
+      await T[k].de(`(()=>{ const b=__o.ben; b.bot={adim(){ b.istek={x:0,z:0} },sallandi(){}}; b.esya.x=${gercek ? -2.6 : 1.4}; b.esya.z=${gercek ? -1 : 0.9}; b.esya.y=0 })()`); await uyu(700)
+      return T[h].de(`new Promise(r=>{ const o=__o.el, n=o.nak, s=o.saklananlar[${no}], e=${gercek} ? o.L.find(q=>q.kacak<0&&q.serbest) : s.esya; if(${gercek}){ e.donus('ordek'); e.x=1.4; e.z=.9; e.y=0 } const z0=e.z; n.yerlestir(1.4,1.5,Math.PI); o.nakBot.adim=()=>{ n.gir.x=0; n.gir.z=-1 }; const t0=o.zaman, f=()=>{ if(o.zaman-t0<1){ requestAnimationFrame(f); return } n.gir.z=0; o.nakBot.adim=()=>{ n.gir.x=n.gir.z=0 }; r(z0-e.z) }; f() })`)
+    }
+    const gercek = await it(true), sahte = await it(false); await uyu(500); const [a, b] = await Promise.all([T[h], T[k]].map(t => t.de(`(()=>{ const e=__o.el.saklananlar[${no}].esya; return [e.x,e.z] })()`)))
+    say('çarpınca sahte de gerçek kadar kayar', gercek > 0.3 && Math.abs(sahte - gercek) < 0.35 * gercek, `gerçek ${gercek.toFixed(2)} m, sahte ${sahte.toFixed(2)} m`); say('itilen eşya iki cihazda aynı yerde', Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.12, [...a, ...b].map(x => x.toFixed(2)).join(' '))
+  }
   if (process.env.KOPMA) { // kamyona binen, salondaki bir eşyayı kamyondan dönüştürür
     const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1, no = await T[k].de('__o.ben.no'), gor = t => t.de('__o.el.L.map(e=>e.gor).join()')
     await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.durum='kamyonda'; s.esya.kamyonda=true; s.esya.x=0; s.esya.z=8.6; s.esya.y=.967; s.zarT=0; s.karar=60; o.sure=90; o.bildir({t:'yuklendi',e:s.esya,sira:1}) })()`)

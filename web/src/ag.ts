@@ -19,6 +19,7 @@ export type Mesaj =
   | { t: 'kedi'; i: number; p: number[] }
   | { t: 'miyav'; i: number }
   | { t: 'geri'; no: number }
+  | { t: 'itis'; no: number; d: [number, number] }
 type Gelen = { t: 'kisiler'; L: Kisi[] } | { t: 'dolu' } | { t: 'koptu' } | { t: 'm'; k: string; m: Mesaj }
 
 const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789'
@@ -64,6 +65,9 @@ type OlayM = { t: Olay['t']; e?: number; s?: number; p?: number[]; g?: [number, 
 
 const turNo = (e: Saklanan['esya']): [number, number] => [TURLER.indexOf(e.tur.kod), e.tur.gor.indexOf(e.gor)]
 
+/** İletilen itişin karşı cihazdan geri yansıması için tanınan süre (sn). */
+const YANKI = 0.14
+
 // ---------- hakem ----------
 export class Hakem {
   private son = new Map<number, string>()
@@ -72,11 +76,15 @@ export class Hakem {
   private hedef = new Map<number, { p: number[]; t: number }>()
   private sus = new Map<number, number>()
   private kediP = new Map<number, number[]>()
+  /** Uzaktaki saklananın nakliyeciden yediği itişler: gönderilmeyi bekleyen toplam ve karşı cihazın yerine henüz yansımamış olanlar. */
+  private itis = new Map<number, { gidecek: [number, number]; yolda: { x: number; z: number; t: number }[] }>()
+  private saat = 0
   el: El
   private bag: Bag
   constructor(el: El, bag: Bag) {
     this.el = el; this.bag = bag
     for (const s of el.saklananlar) if (s.kim && s.kim != KIM) { s.uzak = dt => this.yurut(s, dt); s.tepkiPay = 0.5 }
+    el.itildi = (s, x, z) => { const q = this.itis.get(s.no) ?? { gidecek: [0, 0], yolda: [] }; q.gidecek[0] += x; q.gidecek[1] += z; q.yolda.push({ x, z, t: this.saat }); this.itis.set(s.no, q) }
   }
   /** Çekirdek olayını ötekilere yazar; dinleyici her olayda çağırır. */
   olay(o: Olay): void {
@@ -113,11 +121,14 @@ export class Hakem {
   private yurut(s: Saklanan, dt: number): void {
     const e = s.esya, h = this.hedef.get(s.no); this.sus.set(s.no, Math.max(0, (this.sus.get(s.no) ?? 0) - dt))
     if (!h) { e.hiz = 0; e.yuruyor = Math.max(0, e.yuruyor - dt * 6); return }
-    h.t += dt; uygula(e, h.p, dt, h.t > 0.6)
+    const q = this.itis.get(s.no), p = [...h.p]
+    if (q) { q.yolda = q.yolda.filter(i => this.saat - i.t < YANKI); for (const i of q.yolda) { p[0]! += i.x; p[2]! += i.z } }
+    h.t += dt; uygula(e, p, dt, h.t > 0.6)
   }
   adim(dt: number): void {
-    this.t += dt
+    this.t += dt; this.saat += dt
     if (this.t < 0.05) return
+    for (const [no, q] of this.itis) if (q.gidecek[0] || q.gidecek[1]) { this.bag.yolla({ t: 'itis', no, d: [y3(q.gidecek[0]), y3(q.gidecek[1])] }); q.gidecek = [0, 0] }
     this.t = 0; this.tam = (this.tam + 1) % 30; this.gonder(this.tam == 0)
   }
   gonder(tam: boolean): void {
@@ -186,6 +197,7 @@ export class UzakEl extends El {
   al(m: Mesaj): void {
     if (m.t == 'durum') this.goruntu(m.d)
     else if (m.t == 'olay') this.olayGeldi(m.o)
+    else if (m.t == 'itis') { const s = this.saklananlar[m.no]; if (s && this.benimMi(m.no) && s.durum == 'serbest') { s.esya.x += m.d[0]; s.esya.z += m.d[1] } }
     else if (m.t == 'h' && !this.benimMi(m.no)) this.hed.set(this.saklananlar[m.no]?.esya.id ?? -1, m.p)
   }
   private benimMi(no: number): boolean { return this.saklananlar[no]?.kim == KIM }
@@ -277,7 +289,7 @@ export class UzakEl extends El {
     const e = ben.esya
     ben.bot?.adim(dt)
     if (ben.durum == 'serbest' && !e.tasiniyor) {
-      e.yuru(ben.istek.x, ben.istek.z, dt); this.esyayaCarp(e, dt, false)
+      e.yuru(ben.istek.x, ben.istek.z, dt); this.esyayaCarp(e, dt, false, e.hiz > 0)
       const v = e.fizik(dt, this.L); if (v > 1.4) this.dinle({ t: 'dustu', e, hiz: v })
       if ((this.yayT += dt) > 0.05) { this.yayT = 0; this.bag.yolla({ t: 'h', no: ben.no, p: [e.x, e.y, e.z, e.yon, e.hiz, e.yuruyor].map(y3).concat(e.yerde ? 1 : 0) }) }
     }
