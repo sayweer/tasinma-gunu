@@ -136,7 +136,7 @@ def hali(w=3.3,d=2.2):
         for i in range(n):
             y=-d/2+(i+.5)*d/n; e=r.uniform(-.010,.010); b=len(v); x0=s*w/2; x1=x0+s*r.uniform(.055,.072); v+=[(x0,y-.007,.010),(x0,y+.007,.010),(x1,y+e+.004,.003),(x1,y+e-.004,.003)]; q.append((b,b+1,b+2,b+3) if s<0 else (b,b+3,b+2,b+1))
     sa=ag('sacak',v,q,malzeme('sacak','#e8d9b6',.95),True); us=sa.data.uv_layers.new(name='uv'); return tekle('hali',[o,sa])
-HEPSI={'berjer':lambda:koltuk('berjer',.92,kadife('sari','#dc9c12','#f3b822')),'berjer2':lambda:koltuk('berjer2',.92,kadife('mavi','#17479c','#2360c4')),'kanepe':lambda:koltuk('kanepe',2.05,kadife('kirmizi','#940f20','#b51a2c'),2,False,.34,.13),
+HEPSI={'berjer':lambda:koltuk('berjer',.92,kadife('sari','#c98a10','#eaae22')),'berjer2':lambda:koltuk('berjer2',.92,kadife('mavi','#123a86','#2059b4')),'kanepe':lambda:koltuk('kanepe',2.05,kadife('kirmizi','#7a1020','#a81f31'),2,False,.34,.13),
  'sehpa':sehpa,'saat':saat,'lambader':lambader,'bitki':bitki,'sifonyer':sifonyer,'koli':koli,'hali':hali}
 if __name__=='__main__':
     import time; t=time.time(); temizle(); C='/private/tmp/claude-501/s/200870768992/scratchpad/'

@@ -10,7 +10,7 @@ def bahce(W=512,HH=512):
     for _ in range(150):
         a,b,q=r.uniform(0,1),r.uniform(.15,.72),r.uniform(.012,.05); g=.35*np.exp(-(((X-a)/q)**2+((Y-b)/q)**2)); R+=g[...,None]*(c('#fffbe0' if r.random()<.6 else '#7da855')-R)
     yaz('bahce.webp',srgbe(np.clip(R,0,1)),85)
-bahce(); P=E.ev()
+bahce(); P=E.ev(); [malzeme('tas'+str(i),'#ffffff').__setitem__('olcek',.9) for i in range(8)]                 # taşın uv0'ı döşeme ölçekli olsun, renk köşe renginden
 for o in P:
     if o.name.startswith('tablo'): u=o.data.uv_layers.new(name='uv0'); [setattr(u.data[i],'uv',k) for i,k in enumerate(((0,0),(1,0),(1,1),(0,1)))]
 VK=[]                                                                        # gölge vekili: güneşi kesen az yüzeyli parçalar
@@ -19,7 +19,14 @@ for o in P:
 vk=tekle('vekil',VK); vk.hide_render=True; vk.data.materials.clear(); vk.data.materials.append(bpy.data.materials.new('vekil')); [vk.data.uv_layers.remove(u) for u in list(vk.data.uv_layers)]
 for o in P:                                                                 # yalnız uv0 kalsın (eğriler kendi katmanını getiriyor)
     for u in [u for u in o.data.uv_layers if u.name!='uv0']: o.data.uv_layers.remove(u)
-e=tekle('ev',P); E.uvler(e); e.data.uv_layers.active=e.data.uv_layers['uv0']; uv_ac(e,'uv1',66,.0012); print('EV',sum(len(p.vertices)-2 for p in e.data.polygons),round(time.time()-t,1),flush=True)
+ONEM={'zemin':1.15,'sol':1,'sag':1,'arka':1,'tavan':.55,'on':.08,'perde':.62,'tas':.62,'baca':.3,'hol-zemin':.7,'h1':.6,'h2':.6,'h3':.6,'h4':.4,'h5':.6,'kiris':.6,'raf':.7,'arka-kitap':.7,'k':.34,'ky':.34,'kb':.12,'kapi':.6,'profil':.7}
+dg=bpy.context.evaluated_depsgraph_get()
+for o in P:                                                                 # ışık haritasında yer payı: büyük ve göze gelen yüzey çok, ufak tefek az
+    if o.modifiers: m=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data=m
+    f=ONEM.get(o.name.split('.')[0],.5 if max(o.dimensions)>.5 else .28); q=o.data.attributes.new('onem','FLOAT','FACE'); q.data.foreach_set('value',np.full(len(o.data.polygons),f,f32))
+e=tekle('ev',P); E.uvler(e); e.data.uv_layers.active=e.data.uv_layers['uv0']; uv_ac(e,'uv1',66,.0012)
+on=np.empty(len(e.data.polygons),f32); e.data.attributes['onem'].data.foreach_get('value',on); ltt=np.empty(len(on),np.int32); e.data.polygons.foreach_get('loop_total',ltt); uu=np.empty(len(e.data.loops)*2,f32); L1=e.data.uv_layers['uv1']; L1.data.foreach_get('uv',uu); uu=uu.reshape(-1,2)*np.repeat(on,ltt)[:,None]; L1.data.foreach_set('uv',uu.ravel()); e.data.attributes.remove(e.data.attributes['onem']); e.data.uv_layers.active=e.data.uv_layers['uv1']
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True,rotate_method='CARDINAL',scale=True,margin_method='FRACTION',margin=.0011,shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT'); print('PAKET',round(time.time()-t,1),flush=True); print('EV',sum(len(p.vertices)-2 for p in e.data.polygons),round(time.time()-t,1),flush=True)
 w=bpy.data.worlds.new('w'); s.world=w; bg=w.node_tree.nodes.get('Background'); bg.inputs[1].default_value=0
 s.cycles.max_bounces=8; s.cycles.diffuse_bounces=6; s.cycles.sample_clamp_indirect=6; s.cycles.use_denoising=False
 def pis(ad,filt,ornek):
@@ -44,9 +51,9 @@ except Exception: cd.cycles.panorama_type='EQUIRECTANGULAR'
 co=bpy.data.objects.new('p',cd); bpy.context.collection.objects.link(co); co.location=(.2,-.3,1.25); co.rotation_euler=(math.radians(90),0,math.radians(-90)); s.camera=co; bg.inputs[0].default_value=(.9,1,.86,1); bg.inputs[1].default_value=2.2; e.data.uv_layers.active=e.data.uv_layers['uv0']
 s.render.resolution_x,s.render.resolution_y=512,256; s.cycles.samples=160; s.cycles.use_denoising=True; s.render.image_settings.file_format='HDR'; s.render.filepath=os.path.join(C,'oda.hdr'); bpy.ops.render.render(write_still=True); print('KURE',round(time.time()-t,1),flush=True)
 # malzemeleri web gruplarına indir
-KALAN=('zemin-ahsap','duvar','ev-ahsap','tablo0','tablo1'); at=e.data.color_attributes.new('renk','BYTE_COLOR','CORNER'); ren=np.ones((len(e.data.loops),4),f32); gr={}; ad_=[]
+KALAN=('zemin-ahsap','duvar','ev-ahsap','tablo0','tablo1'); KALAN=KALAN; at=e.data.color_attributes.new('renk','BYTE_COLOR','CORNER'); ren=np.ones((len(e.data.loops),4),f32); gr={}; ad_=[]
 for i,m in enumerate(e.data.materials):
-    b=m.node_tree.nodes['Principled BSDF']; k=m.name if m.name in KALAN else 'isikli' if m.name=='abajur' else 'metal' if b.inputs['Metallic'].default_value>.5 else 'parlak' if b.inputs['Roughness'].default_value<.5 else 'mat'
+    b=m.node_tree.nodes['Principled BSDF']; k=m.name if m.name in KALAN else 'isikli' if m.name=='abajur' else 'kor' if m.name=='kor' else 'tas' if m.name.startswith('tas') or m.name=='harc' else 'metal' if b.inputs['Metallic'].default_value>.5 else 'parlak' if b.inputs['Roughness'].default_value<.5 else 'mat'
     if k not in ad_: ad_.append(k)
     gr[i]=(ad_.index(k),np.array(b.inputs['Base Color'].default_value) if m.name not in KALAN else np.ones(4))
 ix=np.empty(len(e.data.polygons),np.int32); e.data.polygons.foreach_get('material_index',ix); ls=np.empty(len(ix),np.int32); e.data.polygons.foreach_get('loop_start',ls); lt=np.empty(len(ix),np.int32); e.data.polygons.foreach_get('loop_total',lt)

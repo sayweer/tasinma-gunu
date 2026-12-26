@@ -21,7 +21,7 @@ def doku_hazirla():
         def f(x):
             g=x.mean(-1); lo,hi=np.percentile(g,2),np.percentile(g,98); t=np.clip((g-lo)/(hi-lo),0,1)[...,None]**guc; return a+(b-a)*t
         return f
-    isle('laminate_floor_02_diffuse.jpg','zemin.png',boya('#5b2f18','#b87643',.9)); isle('beige_wall_001_diffuse.jpg','duvar.png',boya('#dccbab','#ece0c6')); isle('walnut_veneer_02_diffuse.jpg','ev-ahsap.png',boya('#4a2512','#94582f',.9))
+    isle('laminate_floor_02_diffuse.jpg','zemin.png',boya('#4d2917','#a56a3f',.9)); isle('beige_wall_001_diffuse.jpg','duvar.png',boya('#dccbab','#ece0c6')); isle('walnut_veneer_02_diffuse.jpg','ev-ahsap.png',boya('#4a2512','#94582f',.9))
 def izgara_duvar(ad,eks,sabit,a0,a1,z0,z1,delik,mat,ic):
     """Dikdörtgen delikli duvar; ic=+1/-1 yüzün baktığı yön."""
     A=sorted({a0,a1,*[d[0] for d in delik],*[d[1] for d in delik]}); Z=sorted({z0,z1,*[d[2] for d in delik],*[d[3] for d in delik]}); v=[]; q=[]
@@ -58,7 +58,7 @@ def pencere(P,y0,y1):
             for t in(1/3,2/3) if k else (.5,): P.append(kutu_ag('cy',(X,yy,a+(b-a)*t),(.012,g/4-.02,.010),w,.003,1))
 def perde(P,yc_,gen,tut):
     """Kıvrımlı keten perde; beli bağlı."""
-    m=malzeme('perde','#e6d7b8',.9); n,k=64,26; v=[]; zt,zb=PZ[1]+.16,.03
+    m=malzeme('perde','#e6d7b8',.9); n,k=46,17; v=[]; zt,zb=PZ[1]+.16,.03
     for j in range(k+1):
         t=j/k; z=zt+(zb-zt)*t; bel=math.exp(-((z-1.12)/.36)**2); g=gen*(1-.52*bel); kay=tut*gen*.24*bel
         for i in range(n+1):
@@ -66,7 +66,7 @@ def perde(P,yc_,gen,tut):
     q=[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(k) for i in range(n)]; o=ag('perde',v,q,m); so=o.modifiers.new('k','SOLIDIFY'); so.thickness=.008; P.append(o)
     P.append(torna('bag',[(gen*.165,-.028),(gen*.185,-.02),(gen*.185,.02),(gen*.165,.028)],malzeme('biye','#c89a4a',.7),(X0+.125,yc_+tut*gen*.24,1.12),20)); P[-1].scale=(.42,1.5,1)
 def somine(P,cx=.45):
-    y=Y1-.42; G=2.15; r=np.random.default_rng(7); T=[malzeme('tas'+str(i),h,.9) for i,h in enumerate(('#bba98c','#a8906f','#cdbd9f','#97836a','#b89c7a','#c6b494','#a39079','#8f7c66'))]; harc=malzeme('harc','#84745c',.95); b=malzeme('mermer','#ddd0b8',.55); ko=malzeme('is','#1d1714',.95)
+    y=Y1-.42; G=2.15; r=np.random.default_rng(7); T=[malzeme('tas'+str(i),h,.9) for i,h in enumerate(('#bba98c','#a8906f','#cdbd9f','#97836a','#b89c7a','#c6b494','#a39079','#8f7c66'))]; harc=malzeme('harc','#84745c',.95); b=malzeme('mermer','#ddd0b8',.55); ko=malzeme('is','#120d0a',.98)
     P.append(kutu_ag('baca',(cx,Y1-.19,H/2+.2),(G/2-.03,.20,H/2-.2),harc,0))
     def siralar(ax0,ax1,yz,ters):
         z=1.52
@@ -77,7 +77,7 @@ def somine(P,cx=.45):
             while a<ax1-.01:
                 w=r.uniform(.16,.42)
                 if ax1-a-w<.12: w=ax1-a
-                cik=r.uniform(-.012,.022); c=(a+w/2,yz+cik*0-.012-cik,z+h/2) if not ters else (yz+ters*(.012+cik),a+w/2,z+h/2); e=(w/2-.007,.05,h/2-.007) if not ters else (.05,w/2-.007,h/2-.007); o=kutu_ag('tas',c,e,T[r.integers(8)],.030,2,(r.uniform(-1.5,1.5),r.uniform(-1.5,1.5),r.uniform(-1,1))); P.append(o); a+=w
+                cik=r.uniform(-.012,.022); c=(a+w/2,yz+cik*0-.012-cik,z+h/2) if not ters else (yz+ters*(.012+cik),a+w/2,z+h/2); e=(w/2-.0045,.05,h/2-.0045) if not ters else (.05,w/2-.0045,h/2-.0045); o=kutu_ag('tas',c,e,T[r.integers(8)],.019,2,(r.uniform(-2,2),r.uniform(-2,2),r.uniform(-1.4,1.4))); P.append(o); a+=w
             z+=h
     siralar(cx-G/2,cx+G/2,y+.05,0); siralar(y+.02,Y1,cx-G/2+.05,-1); siralar(y+.02,Y1,cx+G/2-.05,1)
     yf=y-.10                                                                  # mermer çerçeve
@@ -94,13 +94,15 @@ def somine(P,cx=.45):
     for i,(xx,yy,zz,a) in enumerate(((-.05,Y1-.24,.17,4),(.06,Y1-.36,.17,-7),(0,Y1-.30,.275,12))):
         e=Vector((math.cos(math.radians(a)),math.sin(math.radians(a)),0)); p=Vector((cx+xx,yy,zz)); P.append(torna('odun',[(.052,-.30),(.058,-.28),(.056,0),(.059,.28),(.053,.30)],od,p,12,e)); 
         for s in(-1,1): P.append(torna('odunu',[(0,.0015),(.053,0)],oi,p+e*(.30*s),12,e*s))
+    kr=malzeme('kor','#ff7a22',.9,isik=3); rk_=np.random.default_rng(3)
+    for i in range(26): P.append(kutu_ag('korlar',(cx+rk_.uniform(-.34,.34),Y1-.30+rk_.uniform(-.10,.10),.085+rk_.uniform(0,.03)),(rk_.uniform(.018,.04),rk_.uniform(.018,.035),rk_.uniform(.012,.024)),kr if i%3 else malzeme('kul','#2b2320',.95),.008,1,(rk_.uniform(-30,30),rk_.uniform(-30,30),rk_.uniform(0,90))))
     for s in(-1,1):
         P.append(torna('andiron',puruzsuz([(.030,0),(.034,.02),(.014,.04),(.012,.14),(.026,.165),(.012,.19),(.012,.30),(.030,.33),(.030,.37),(0,.40)],5),PIR(),(cx+s*.33,yf+.16,.064),16)); P.append(kutu_ag('izg',(cx+s*.33,Y1-.30,.10),(.010,.18,.010),PIR(),.003,1))
     for x_,pr,rk,z in((-.80,[(0,0),(.055,0),(.060,.01),(.098,.12),(.085,.20),(.042,.255),(.040,.285),(.060,.315),(.050,.315)],'#e9e1cd',1.46),(-.56,[(0,0),(.04,0),(.075,.07),(.066,.13),(.035,.155),(.045,.172),(.034,.17)],'#4a8f92',1.46),(.62,[(0,0),(.05,0),(.080,.08),(.060,.15),(.030,.175),(.042,.195),(.03,.19)],'#a8502c',1.46),(.86,[(0,0),(.055,0),(.09,.13),(.080,.22),(.045,.27),(.052,.30),(.04,.295)],'#c98a3c',1.46)): P.append(torna('vazo',puruzsuz(pr,5),malzeme('vz'+rk,rk,.35),(cx+x_,yf+.03,z),24))
     for s in(-1,1):                                                           # aplikler
         ax=cx+s*1.42; P.append(torna('ap',puruzsuz([(0,.022),(.03,.018),(.05,.004),(.052,0)],4),PIR(),(ax,Y1-.001,1.78),20,(0,-1,0))); P.append(boru('apk',puruzsuz([(ax,Y1-.02,1.78),(ax,Y1-.10,1.75),(ax,Y1-.13,1.80),(ax,Y1-.13,1.86)],6),.009,PIR(),8)); P.append(torna('aps',puruzsuz([(.085,0),(.072,.07),(.052,.145)],5)+[(.049,.143),(.069,.07),(.082,0)],malzeme('abajur','#ffdfa0',.8,isik=1.6),(ax,Y1-.13,1.86),24))
 def kitaplik(P,x0=-3.55,x1=-1.35):
-    m=MOB(); y=Y1; d=.36; r=np.random.default_rng(11); W=x1-x0; c=(x0+x1)/2; T=2.72; RK=[malzeme('ki'+h,h,.65) for h in('#7c2f28','#2e4a5e','#35573f','#a5732e','#5a2b3f','#c9b387','#24343f','#8d4a2a','#3f6f72','#b0543a')]
+    m=MOB(); y=Y1; d=.36; r=np.random.default_rng(11); W=x1-x0; c=(x0+x1)/2; T=2.72; RK=[malzeme('ki'+h,h,.65) for h in('#6b3831','#3c4c58','#475a48','#94774a','#543a45','#bba984','#2f3a42','#7a4d36','#526c6d','#946051')]
     P.append(kutu_ag('arka',(c,y-.012,T/2),(W/2,.012,T/2),m,0)); 
     for xx in(x0+.035,c,x1-.035): P.append(kutu_ag('dik',(xx,y-d/2,T/2),(.035,d/2,T/2),m,.006,2))
     P.append(kutu_ag('dolap',(c,y-d/2-.03,.40),(W/2+.01,d/2+.03,.36),m,.008,2)); P.append(kutu_ag('tezgah',(c,y-d/2-.035,.785),(W/2+.035,d/2+.055,.022),m,.010,3)); P.append(kutu_ag('baza',(c,y-d/2-.03,.055),(W/2+.02,d/2+.045,.055),m,.010,2))
@@ -113,12 +115,12 @@ def kitaplik(P,x0=-3.55,x1=-1.35):
         for k,z in enumerate(raf):
             zb=z+.017; yuk=(raf+[ust])[k+1]-z-.05; x=a; n=0
             while x<b-.03:
-                if r.random()<.055 and x<b-.30:                                # yatık yığın ya da vazo
+                if r.random()<.10 and x<b-.34:                                # yatık yığın ya da vazo
                     if r.random()<.5:
                         zz=zb
                         for _ in range(3): h=r.uniform(.028,.045); P.append(kutu_ag('ky',(x+.13,y-.17,zz+h/2),(.115,.085,h/2),RK[r.integers(10)],0,1,(0,0,r.uniform(-6,6)))); zz+=h
                     else: P.append(torna('v',puruzsuz([(0,0),(.045,0),(.075,.08),(.055,.15),(.028,.18),(.04,.20),(.03,.2)],4),RK[[5,8,3][r.integers(3)]],(x+.13,y-.19,zb),18))
-                    x+=.29; continue
+                    x+=.29+r.uniform(0,.10); continue
                 w=r.uniform(.022,.052); h=min(yuk,r.uniform(.22,.33)); dd=r.uniform(.10,.13); yat=0
                 P.append(kutu_ag('k',(x+w/2,y-.05-dd,zb+h/2),(w/2-.0012,dd,h/2),RK[r.integers(10)],0,1,(0,yat,0)))
                 if r.random()<.45: P.append(kutu_ag('kb',(x+w/2,y-.05-2*dd-.0006,zb+h*.78),(w/2-.0025,.0006,.008),PIR(),0))
@@ -184,11 +186,11 @@ def uvler(o):
     u0.data.foreach_set('uv',uv.ravel())
 def isiklar(gunes=True,gok=True):
     L=[]
-    if gunes: l=bpy.data.lights.new('gunes','SUN'); l.energy=17; l.angle=.012; l.color=(1,.80,.56); o=bpy.data.objects.new('gunes',l); o.rotation_mode='QUATERNION'; o.rotation_quaternion=GUNES.to_track_quat('-Z','Y'); bpy.context.collection.objects.link(o); L.append(o)
+    if gunes: l=bpy.data.lights.new('gunes','SUN'); l.energy=17; l.angle=.012; l.color=(1,.86,.68); o=bpy.data.objects.new('gunes',l); o.rotation_mode='QUATERNION'; o.rotation_quaternion=GUNES.to_track_quat('-Z','Y'); bpy.context.collection.objects.link(o); L.append(o)
     if gok:
-        for a,b in PEN: l=bpy.data.lights.new('gok','AREA'); l.shape='RECTANGLE'; l.size=PZ[1]-PZ[0]; l.size_y=b-a; l.energy=210; l.color=(.86,.93,1.0); o=bpy.data.objects.new('gok',l); o.location=(X0-.24,(a+b)/2,(PZ[0]+PZ[1])/2); o.rotation_euler=(0,math.radians(-90),0); bpy.context.collection.objects.link(o); L.append(o)
+        for a,b in PEN: l=bpy.data.lights.new('gok','AREA'); l.shape='RECTANGLE'; l.size=PZ[1]-PZ[0]; l.size_y=b-a; l.energy=225; l.color=(.82,.92,1.0); o=bpy.data.objects.new('gok',l); o.location=(X0-.24,(a+b)/2,(PZ[0]+PZ[1])/2); o.rotation_euler=(0,math.radians(-90),0); bpy.context.collection.objects.link(o); L.append(o)
         l=bpy.data.lights.new('hol','AREA'); l.size=1.0; l.energy=55; l.color=(1,.90,.74); o=bpy.data.objects.new('hol',l); o.location=((KEM[0]+KEM[1])/2,Y1+1.4,2.85); bpy.context.collection.objects.link(o); L.append(o)
-        l=bpy.data.lights.new('dolgu','AREA'); l.shape='RECTANGLE'; l.size=6; l.size_y=2; l.energy=60; l.color=(1,.93,.84); o=bpy.data.objects.new('dolgu',l); o.location=(.4,Y0+.1,2.2); o.rotation_euler=(math.radians(82),0,0); bpy.context.collection.objects.link(o); L.append(o)
+        l=bpy.data.lights.new('dolgu','AREA'); l.shape='RECTANGLE'; l.size=6; l.size_y=2; l.energy=26; l.color=(.95,.96,1.0); o=bpy.data.objects.new('dolgu',l); o.location=(.4,Y0+.1,2.2); o.rotation_euler=(math.radians(82),0,0); bpy.context.collection.objects.link(o); L.append(o)
         for s in(-1,1): l=bpy.data.lights.new('aplik','POINT'); l.energy=5; l.shadow_soft_size=.05; l.color=(1,.66,.34); o=bpy.data.objects.new('aplik',l); o.location=(.45+s*1.42,Y1-.13,2.03); bpy.context.collection.objects.link(o); L.append(o)
     return L
 DIZ={'hali':(-.35,-.45,0,0),'sehpa':(-.55,-.30,.014,0),'kanepe':(-.45,1.45,0,0),'saat':(3.72,2.95,0,-28),'lambader':(-1.95,1.75,0,0),'bitki':(1.95,2.45,0,20),'sifonyer':(3.80,.55,0,-90),'berjer':(-2.85,-.15,0,62),'koli':(2.35,-1.75,0,18)}

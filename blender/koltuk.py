@@ -33,7 +33,10 @@ def koltuk(ad,w=.92,kumas=None,minder=1,kanat=True,arka_h=.40,deve=0.,ayak=None,
         x=np.abs(p[0]); s=(x,p[1],p[2])
         d=kutu(p,(0,.0,.29),(w/2-.055,.365,.10),.045)
         kol=yb(kutu(s,(w/2-.085,-.01,.42),(.062,.345,.20),.035),silindir(s,(w/2-.082,-.015,.615),.092,.72,'y',.03),.05)
-        d=yb(d,kol,.03); d=yb(d,sirt(p),.018)
+        k2=yb(kutu((s[0],s[1]*0,s[2]),(w/2-.085,0,.42),(.062,1,.20),.035),L2(s[0]-f32(w/2-.082),s[2]-f32(.615))-f32(.092),.05)
+        d=yb(d,kol,.03); d=yb(d,np.maximum(L2(k2+f32(.007),s[1]+f32(.368))-f32(.0078),f32(.235)-p[2]),.004)      # kol önünde biye
+        d=yb(d,L2(p[1]+f32(.358),p[2]-f32(.212))-f32(.0075)+np.maximum(np.abs(p[0])-f32(w/2-.09),0),.004)            # alt kuşak biyesi
+        d=yb(d,sirt(p),.018)
         if kanat:
             q=don(tasi(s,w/2-.115,.20,.80),'z',10); k=kutu(q,(0,-.01,0),(.052,.165,.27),.048); q2=don(q,'x',-28); k=yk(k,kutu(q2,(0,.05,-.02),(.2,.20,.33),.06),.05); d=yb(d,k,.035)
         return d
@@ -46,7 +49,7 @@ def koltuk(ad,w=.92,kumas=None,minder=1,kanat=True,arka_h=.40,deve=0.,ayak=None,
             q=tasi(p,cx,-.075,.475); s=f32(.024)*np.exp(-(q[0]/f32(h[0]*.72))**2-(q[1]/f32(h[1]*.72))**2)
             d=kutu(q,(0,0,0),h,.062)-s; kx,ky=np.abs(q[0])-f32(h[0]-.055),np.abs(q[1])-f32(h[1]-.055)
             d2=L2(np.maximum(kx,0),np.maximum(ky,0))+np.minimum(np.maximum(kx,ky),0)-f32(.055)
-            return yb(d,np.minimum(L2(d2+f32(.004),q[2]-f32(.045)),L2(d2+f32(.004),q[2]+f32(.045)))-f32(.0065),.006)
+            return yb(d,np.minimum(L2(d2+f32(.004),q[2]-f32(.045)),L2(d2+f32(.004),q[2]+f32(.045)))-f32(.0082),.005)
         P.append(yont(ad+f'-minder{i}',mind,(cx-h[0]-.03,-.45,.36),(cx+h[0]+.03,.30,.62),.006 if w<1.2 else .0075,kumas))
     dug=[]                                                                      # düğmeler
     a=math.radians(egim)

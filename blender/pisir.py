@@ -42,15 +42,17 @@ def pisir(ust,alt,ad,n=1024,ornek_ao=48,kafes=.012):
     A=(A+np.roll(A,1,0)+np.roll(A,-1,0)+np.roll(A,1,1)+np.roll(A,-1,1))/5
     return R,np.concatenate([A,O[...,1:3]],-1),N
 def srgbe(x): return np.where(x>.0031308,1.055*np.maximum(x,1e-9)**(1/2.4)-.055,12.92*x)
-def yer_golgesi(o,ad,n=128):
+def yer_golgesi(o,ad,n=256):
     """Eşyanın altındaki yumuşak temas gölgesi; plan görünüşünden pişer."""
     s=bpy.context.scene; b=[o.matrix_world@Vector(c) for c in o.bound_box]; x0,x1,y0,y1=min(v.x for v in b),max(v.x for v in b),min(v.y for v in b),max(v.y for v in b); g=.30; kx,ky,cx,cy=(x1-x0)/2+g,(y1-y0)/2+g,(x0+x1)/2,(y0+y1)/2
     z=ag('yg',[(cx-kx,cy-ky,-.002),(cx+kx,cy-ky,-.002),(cx+kx,cy+ky,-.002),(cx-kx,cy+ky,-.002)],[(0,1,2,3)],None,True); u=z.data.uv_layers.new(name='u'); [setattr(u.data[i],'uv',k) for i,k in enumerate(((0,0),(1,0),(1,1),(0,1)))]
     m=bpy.data.materials.new('ygm'); m.use_nodes=True; z.data.materials.append(m); im=resim('yg',n); t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=im; m.node_tree.nodes.active=t
     if s.world is None: s.world=bpy.data.worlds.new('w')
-    s.world.light_settings.distance=.55; bpy.ops.object.select_all(action='DESELECT'); z.select_set(True); bpy.context.view_layer.objects.active=z; s.cycles.samples=160; bpy.ops.object.bake(type='AO',margin=0)
-    a=1-oku(im)[...,0]; 
-    for _ in range(3): a=(a+np.roll(a,1,0)+np.roll(a,-1,0)+np.roll(a,1,1)+np.roll(a,-1,1))/5
+    bpy.ops.object.select_all(action='DESELECT'); z.select_set(True); bpy.context.view_layer.objects.active=z; s.cycles.samples=160; a=0
+    for uz,g in((.55,.80),(.10,1.0)):                                          # geniş yumuşak gölge + ayak diplerinde koyu temas
+        s.world.light_settings.distance=uz; bpy.ops.object.bake(type='AO',margin=0); a=1-(1-a)*(1-g*(1-oku(im)[...,0]))
+    
+    for _ in range(2): a=(a+np.roll(a,1,0)+np.roll(a,-1,0)+np.roll(a,1,1)+np.roll(a,-1,1))/5
     e=np.minimum(np.minimum(np.arange(n),np.arange(n)[::-1])/6,1); a=np.clip((a-.02)*1.05,0,1)*e[:,None]*e[None]; yaz(ad+'-golge.webp',np.repeat(a[...,None],3,-1),80); bpy.data.objects.remove(z); return dict(gx=cx,gy=cy,gw=2*kx,gh=2*ky)
 def disa(o,ad,**ek):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o
@@ -63,7 +65,8 @@ def sadelestir(o,hedef):
 def kaydet(ad,R,O,N,nq=1024):                                                   # R zaten sRGB kodlu gelir (8 bit resim)
     kucult=lambda a:a.reshape(a.shape[0]//2,2,a.shape[1]//2,2,-1).mean((1,3)); yaz(ad+'-renk.webp',R,90); yaz(ad+'-orm.webp',kucult(O),82)
     if N is not None: yaz(ad+'-nor.webp',N,90)
-YUM={'berjer':lambda:koltuk('berjer',.92,kadife('sari','#dc9c12','#f3b822'),birles=False),'berjer2':lambda:koltuk('berjer2',.92,kadife('mavi','#17479c','#2360c4'),birles=False),'kanepe':lambda:koltuk('kanepe',2.05,kadife('kirmizi','#940f20','#b51a2c'),2,False,.34,.13,birles=False)}
+SADE={'saat':11000,'sehpa':9500,'bitki':10500,'lambader':5200,'sifonyer':7000}
+YUM={'berjer':lambda:koltuk('berjer',.92,kadife('sari','#c98a10','#eaae22'),birles=False),'berjer2':lambda:koltuk('berjer2',.92,kadife('mavi','#123a86','#2059b4'),birles=False),'kanepe':lambda:koltuk('kanepe',2.05,kadife('kirmizi','#7a1020','#a81f31'),2,False,.34,.13,birles=False)}
 if __name__=='__main__':
     ad=sys.argv[-1]; t=time.time(); s=temizle()
     if ad in YUM:
@@ -76,6 +79,7 @@ if __name__=='__main__':
         o=esyalar.HEPSI[ad]()
         if ad=='hali': alt=o; [setattr(alt.material_slots[i],'material',bpy.data.materials.new('w-'+alt.material_slots[i].material.name)) for i in range(len(alt.material_slots))]; u=o.data.uv_layers[0]; m=o.data; g=yer_golgesi; bpy.ops.object.select_all(action='DESELECT'); disa(alt,ad); print('BITTI',ad,len(m.polygons)); sys.exit()
         for u in list(o.data.uv_layers): o.data.uv_layers.remove(u)
+        if ad in SADE: sadelestir(o,SADE[ad])
         alt=o; uv_ac(alt); R,O,N=pisir(o,alt,ad,1024 if ad in('saat','sifonyer','sehpa','bitki') else 512)
     kaydet(ad,R,O,N); oz=yer_golgesi(alt,ad); b=[Vector(c) for c in alt.bound_box]; oz.update(en=max(v.x for v in b)-min(v.x for v in b),derin=max(v.y for v in b)-min(v.y for v in b),boy=max(v.z for v in b))
     if ad!='lambader': alt.data.materials.clear(); alt.data.materials.append(bpy.data.materials.new(ad))

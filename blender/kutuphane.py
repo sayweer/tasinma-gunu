@@ -122,7 +122,7 @@ def kadife(ad,koyu,acik):
     m=bpy.data.materials.get(ad)
     if m: return m
     m=malzeme(ad,acik,.82); nt=m.node_tree; b=nt.nodes['Principled BSDF']; tc=nt.nodes.new('ShaderNodeTexCoord')
-    n=nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=3.2; n.inputs['Detail'].default_value=2; n.inputs['Roughness'].default_value=.62; nt.links.new(tc.outputs['Object'],n.inputs[0])
+    n=nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=4.2; n.inputs['Detail'].default_value=3; n.inputs['Roughness'].default_value=.62; nt.links.new(tc.outputs['Object'],n.inputs[0])
     r=nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.33; r.color_ramp.elements[1].position=.66; r.color_ramp.elements[0].color=srgb(koyu); r.color_ramp.elements[1].color=srgb(acik)
     nt.links.new(n.outputs[0],r.inputs[0]); nt.links.new(r.outputs[0],b.inputs['Base Color'])
     if 'Sheen Weight' in b.inputs: b.inputs['Sheen Weight'].default_value=.6; b.inputs['Sheen Roughness'].default_value=.4; b.inputs['Sheen Tint'].default_value=srgb(acik)
