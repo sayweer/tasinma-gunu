@@ -7,14 +7,16 @@ const C = (h: string): readonly [number, number, number] => [parseInt(h.slice(1,
 const duz = (h: string): Boya => { const c = C(h); return () => c }
 const puantiye = (z: string, n: string): Boya => { const a = C(z), b = C(n); return (x, y) => { const s = Math.floor(y / 17), u = ((x + (s % 2) * 11) % 22) - 11, v = (y % 17) - 8.5; return u * u + v * v < 24 ? b : a } }
 const dama = (z: string, n: string): Boya => { const a = C(z), b = C(n); return (x, y) => ((Math.floor(x / 15) + Math.floor(y / 15)) % 2 ? a : b) }
-/** Hücrelere dağılmış, ortası açık koyu halkalar. */
+/** Hücrelere dağılmış, ortası açık koyu halkalar. 96 piksellik karo bir kez hesaplanır ve tekrarlanır: her pikselde hesaplamak telefonda yarım saniye sürerdi. */
 const leopar = (z: string, orta: string, n: string): Boya => {
-  const a = C(z), o = C(orta), b = C(n), kar = (i: number, j: number): number => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s) }
-  return (x, y) => {
-    const i = Math.floor(x / 24), j = Math.floor(y / 24); let en = 99
-    for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) { const u = (i + p + 0.2 + kar(i + p, j + q) * 0.6) * 24 - x, v = (j + q + 0.2 + kar(j + q, i + p + 9) * 0.6) * 24 - y; en = Math.min(en, Math.hypot(u, v * 1.25) + Math.sin(Math.atan2(v, u) * 3 + i * 2.1) * 1.4) }
+  const a = C(z), o = C(orta), b = C(n), H = 24, K = 4, N = H * K, kar = (i: number, j: number): number => { const s = Math.sin(((i + K) % K) * 127.1 + ((j + K) % K) * 311.7) * 43758.5453; return s - Math.floor(s) }
+  let karo: (readonly [number, number, number])[] | null = null
+  const ciz = (): (readonly [number, number, number])[] => Array.from({ length: N * N }, (_, k) => {
+    const x = k % N, y = Math.floor(k / N), i = Math.floor(x / H), j = Math.floor(y / H); let en = 99
+    for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) { const u = (i + p + 0.2 + kar(i + p, j + q) * 0.6) * H - x, v = (j + q + 0.2 + kar(j + q, i + p + 2) * 0.6) * H - y; en = Math.min(en, Math.hypot(u, v * 1.25) + Math.sin(Math.atan2(v, u) * 3 + ((i + p + K) % K) * 2.1) * 1.4) }
     return en < 4 ? o : en < 8.2 ? b : a
-  }
+  })
+  return (x, y) => (karo ??= ciz())[(Math.floor(y) % N) * N + (Math.floor(x) % N)]!
 }
 const BOYA: (Boya | null)[] = [null, duz('#2c7fd0'), duz('#58a63a'), duz('#f4c51d'), duz('#8748bd'), duz('#35302f'), puantiye('#ec5f97', '#fff6ec'), dama('#22201f', '#fbf3e4'), leopar('#dda24a', '#a8621f', '#33200f'), duz('#ffc53d')]
 const ALTIN = 9
