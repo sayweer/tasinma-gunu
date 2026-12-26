@@ -18,7 +18,11 @@ const V = (): T.Vector3 => new T.Vector3(), P = V(), H = V(), Q = V(), TUVAL = n
 const kelepce = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x))
 /** Kamerayı odanın duvarları içinde tutar. */
 /** Ön duvarın arkasına bu kadar taşan kamera dışarıda kalır; ön duvar o sırada görünmez (cephe). Daha azı içeride, duvarın önünde durur. */
-const CEPHE = { z: 3, ot: 3.4, uzak: 6.4, esik: 3.3 } as const
+/** Kamera adamın peşinden saniyede en çok bu kadar radyan döner: daha hızlısı mide bulandırır. */
+const DONUS = 2.3
+/** Kamera hedefin çevresinde saniyede en çok bu kadar radyan dolanır. */
+const YAY = 4.4
+const CEPHE = { z: 3, ot: 3.4, uzak: 6.4, esik: 3.3, /** Silinen duvar, kamera bu kadar içeri girmeden geri gelmez: eşikte yanıp sönmesin. */ pay: 0.5 } as const
 const iceri = (p: T.Vector3, hedef: { x: number; z: number } | null): void => {
   const disari = hedef && p.z > CEPHE.ot && p.z - hedef.z > Math.abs(p.x - hedef.x) * 0.8 // yandan bakınca silinen duvarın yeri boş bir karanlık olurdu
   p.x = kelepce(p.x, -3.45, 3.45); p.z = disari ? Math.min(CEPHE.uzak, p.z) : kelepce(p.z, -2.9, 2.6)
@@ -26,12 +30,12 @@ const iceri = (p: T.Vector3, hedef: { x: number; z: number } | null): void => {
   if (p.x < -1.15) p.z = Math.max(-2.7, p.z)
   p.y = Math.min(2.95, p.y)
 }
-/** Baca çıkıntısı ya da kitaplık bir noktayla kameranın arasına giriyor mu: bacanın iki yanındaki girintiler birbirini görmez. */
-const bacaKeser = (x: number, z: number, p: { x: number; z: number }): boolean => { for (let i = 1; i < 12; i++) { const t = i / 12, a = x + (p.x - x) * t, b = z + (p.z - z) * t; if ((a > -0.9 && a < 1.8 && b < -2.4) || (a < -1.25 && b < -2.72)) return true } return false }
+/** Baca çıkıntısı ya da kitaplık bir noktayla kameranın arasına giriyor mu: bacanın iki yanındaki girintiler birbirini görmez. Şömine rafındaki ve ocaktaki eşya bacanın önündedir, onu yalnız arkası keser. */
+const bacaKeser = (x: number, z: number, p: { x: number; z: number }): boolean => { const on = x > -0.9 && x < 1.8 ? Math.min(-2.4, z - 0.15) : -2.4; for (let i = 1; i < 12; i++) { const t = i / 12, a = x + (p.x - x) * t, b = z + (p.z - z) * t; if ((a > -0.9 && a < 1.8 && b < on) || (a < -1.25 && b < -2.72)) return true } return false }
 /** Kameradan eşyanın dibine inen çizgi alçak bir mobilyaya giriyor mu: eşya görünse bile mobilya araya girip saydamlaşırdı. */
 const dibiKapali = (p: T.Vector3, e: { x: number; y: number; z: number }): boolean => { for (let i = 0; i < 11; i++) { const t = i * 0.088, x = p.x + (e.x - p.x) * t, z = p.z + (e.z - p.z) * t, y = p.y + (e.y + 0.1 - p.y) * t; if (PERDE.some(([a, b, hx, hz, h]) => Math.abs(x - a) < hx + 0.1 && Math.abs(z - b) < hz + 0.1 && y < h)) return true } return false }
 const koridor = (p: T.Vector3, z: number): void => {
-  if (p.z < 3.75) { p.x = kelepce(p.x, KAPI_X - 0.55, KAPI_X + 0.55); p.y = Math.min(2.1, p.y); p.z = Math.max(-2.3, p.z) } else if (p.z > 6.2) { p.x = kelepce(p.x, -1.05, 0.85); p.z = Math.min(9.4, p.z); p.y = Math.min(3, p.y) } else { const yan = z < DUVAR.dis ? 0.75 : 2.05; p.x = kelepce(p.x, KAPI_X - yan, KAPI_X + yan) } // eşikteki, kanatların arasından görünür
+  if (p.z < 3.75) { p.x = kelepce(p.x, KAPI_X - 0.55, KAPI_X + 0.55); p.y = Math.min(2.1, p.y); p.z = Math.max(-2.3, p.z) } else if (p.z > 6.2) { p.x = kelepce(p.x, -1.05, 0.85); p.z = Math.min(9.4, p.z); p.y = Math.min(3, p.y) } else { const yan = z < DUVAR.dis ? 0.75 : 2.05 - 0.95 * yum(4.5, 5.3, p.z) /* kamyonun açık kapakları */; p.x = kelepce(p.x, KAPI_X - yan, KAPI_X + yan) } // eşikteki, kanatların arasından görünür
 }
 
 /** Duvarın ve dışa açık kanatların kapladığı aralık; kamera buradan yalnız kapı boşluğunun içinden geçer. */
@@ -70,6 +74,8 @@ export class Kamera {
   private odak = 0
   odakla(): void { this.odak = 1 }
   private ondeA = 0
+  private ondeF = NaN
+  private yayYan = 0
   private ondeT = 0
   gec(b: Bakis, ani = false): void { if (b != this.bakis) this.aciY = null; this.bakis = b; if (ani) this.ilk = true }
   /** Kameranın baktığı yön: yürüyüş isteği buna göre döner. */
@@ -99,36 +105,50 @@ export class Kamera {
     }
     return n
   }
+  /** Hedefin öbür yanına geçerken içinden kestirme gitmez, çevresinden dolanır: dibinden geçince bakış birkaç karede ters dönerdi. P bu karenin yeri olur. */
+  private yay(q: { x: number; z: number }, k: number, dt: number): boolean {
+    const a = Math.atan2(this.p.x - q.x, this.p.z - q.z); let f = aci(a, Math.atan2(P.x - q.x, P.z - q.z))
+    if (Math.abs(f) < 0.6) { this.yayYan = 0; return false }
+    if (Math.abs(f) > 2.2 && this.yayYan && Math.sign(f) != this.yayYan) f += this.yayYan * Math.PI * 2 // yarı yolda yön değiştirmez
+    this.yayYan = Math.sign(f); const en = this.serbest > 1.2 ? 99 : YAY * dt, y = a + kelepce(f * k, -en, en), u0 = Math.hypot(this.p.x - q.x, this.p.z - q.z), u = u0 + (Math.max(1.6, Math.hypot(P.x - q.x, P.z - q.z)) - u0) * k
+    P.set(q.x + Math.sin(y) * u, this.p.y + (P.y - this.p.y) * k, q.z + Math.cos(y) * u)
+    if (q.z >= CEPHE.esik) koridor(P, q.z); else iceri(P, this.p.z > CEPHE.z || this.disariCikar ? q : null)
+    return true
+  }
   /** Sallanan yükü gösterir: arkadan bakınca gövde yükü kapatır, yalpası görülmezdi. Kamera nakliyecinin çevresinden dolanıp öne geçer, sonra geri döner. P ve H'yi değiştirir. */
   private yukeBak(el: El, m: Nakliyeci, dik: boolean, dt: number): boolean {
     const e = m.yuk, esikte = m.z > 3.3 && m.z < 4.6 && Math.cos(m.yon) < 0.2 // eşikten içeri dönükken iki yanı kapı kanadı kapatır
     if (e?.yalpa && !esikte) { if (this.ondeT <= 0 && this.onde < 0.1) this.ondeA = NaN; this.ondeT = 0.45 } else this.ondeT -= dt
-    this.onde += ((e && this.ondeT > 0 ? 1 : 0) - this.onde) * sonum(this.ondeT > 0 ? 7 : 4.5, dt)
-    if (this.onde < 0.02 || !e) { this.onde = 0; return false }
-    const sinir = (): void => { if (m.z > 6.2) koridor(P, m.z); else if (e.z >= 3.2 && Math.abs(e.x - KAPI_X) < 0.75) { // yük kapıdan çıktıysa kamera da dışarıdadır
+    this.onde = kelepce(this.onde + (e && this.ondeT > 0 ? dt / 0.5 : -dt / 0.75), 0, 1) // sabit sürede: başı ve sonu yumuşak, ortası savrulmaz
+    if (this.onde <= 0) return false
+    const yx = e?.x ?? m.x, yz = e?.z ?? m.z, h = e?.tur.h ?? 1.1, en0 = e?.tur.en ?? 0.5 // yük elden çıktıysa kamera adama bakarak döner
+    const sinir = (): void => { if (m.z > 6.2) koridor(P, m.z); else if (yz >= 3.2 && Math.abs(yx - KAPI_X) < 0.75) { // yük kapıdan çıktıysa kamera da dışarıdadır
       const yan = m.z < 4.3 ? 0.7 : 1.6 // eşikteyken kanatların arasından bakılır
-      P.x = kelepce(P.x, KAPI_X - yan, KAPI_X + yan); P.z = kelepce(P.z, 4.6, 5) } else iceri(P, m) }, d = (dik ? 1.75 : 1.45) + Math.max(e.tur.h, e.tur.en) * 0.95, y = m.y + 1.5
+      P.x = kelepce(P.x, KAPI_X - yan, KAPI_X + yan); P.z = kelepce(P.z, 4.6, 5) } else iceri(P, m) }, d = (dik ? 1.75 : 1.45) + Math.max(h, en0) * 0.95, y = m.y + 1.5
     const a0 = Math.atan2(P.x - m.x, P.z - m.z), d0 = Math.hypot(P.x - m.x, P.z - m.z), y0 = P.y, hx = H.x, hy = H.y, hz = H.z
-    H.set(e.x * 0.75 + m.x * 0.25, e.y + e.tur.h * 0.5, e.z * 0.75 + m.z * 0.25)
+    H.set(yx * 0.75 + m.x * 0.25, e ? e.y + h * 0.5 : m.y + 1.1, yz * 0.75 + m.z * 0.25)
     if (Number.isNaN(this.ondeA)) {
-      let en = -99
+      let en = -99; this.ondeF = NaN
       for (const b of [0.7, 1.1, 1.5, 1.9]) for (const s of [1, -1]) { // en açık yan: duvara ya da eşyaya yaslanmayan
         const a = m.yon + b * s; P.set(m.x + Math.sin(a) * d, y, m.z + Math.cos(a) * d); sinir()
-        const q = Math.min(Math.hypot(P.x - m.x, P.z - m.z), d) * 2 - Math.abs(b - 0.8) * 0.7 - this.kapali(el, e) * 0.8
+        const q = Math.min(Math.hypot(P.x - m.x, P.z - m.z), d) * 2 - Math.abs(b - 1) * 0.7 - this.kapali(el, e) * 0.8
         if (q > en) { en = q; this.ondeA = a }
       }
     }
-    const v = yum(0, 1, this.onde), a = a0 + aci(a0, this.ondeA) * v, u = d0 + (d - d0) * v
-    P.set(m.x + Math.sin(a) * u, y0 + (y - y0) * v, m.z + Math.cos(a) * u); sinir(); H.set(hx + (H.x - hx) * v, hy + (H.y - hy) * v, hz + (H.z - hz) * v)
+    const v = yum(0, 1, this.onde), tam = Math.PI * 2, f0 = aci(a0, this.ondeA), f = Number.isNaN(this.ondeF) ? f0 : f0 + Math.round((this.ondeF - f0) / tam) * tam /* başladığı yandan döner: adam dönerken kısa yol değişse de öbür yana zıplamaz */, a = a0 + f * v, u = d0 + (d - d0) * v
+    P.set(m.x + Math.sin(a) * u, y0 + (y - y0) * v, m.z + Math.cos(a) * u); this.ondeF = f; sinir(); H.set(hx + (H.x - hx) * v, hy + (H.y - hy) * v, hz + (H.z - hz) * v)
     return true
   }
   private cepheS = new Solan(true, true)
   private onS = new Solan(true, true)
+  private cepheGizli = false
+  /** Kamera sırtı ön duvara dönükken dışarı çıkmak istiyor: duvar görünmeden silinir, kapıdan dolanmak gerekmez. */
+  private disariCikar = false
   /** Bu karede süzülmeden yer değiştirdi: duvar da beklemeden yerini alır. */
   private atladi = false
   /** İçerideki hedefe dışarıdan bakılıyorsa ön duvar kalkar: bebek evi gibi içerisi görünür. */
   private cephe(dt: number, hz: number): void {
-    const oyunda = this.bakis == 'nak' || this.bakis == 'izle' || this.bakis == 'sak' || this.bakis == 'kedi' || this.bakis == 'yakalandi', ani = this.atladi, gizle = oyunda && this.p.z > CEPHE.z && hz < CEPHE.esik
+    const oyunda = this.bakis == 'nak' || this.bakis == 'izle' || this.bakis == 'sak' || this.bakis == 'kedi' || this.bakis == 'yakalandi', ani = this.atladi, kaldi = this.cepheGizli && hz < this.p.z - 0.4 ? CEPHE.pay : 0, gizle = this.cepheGizli = oyunda && (this.p.z > CEPHE.z - kaldi || this.disariCikar) && hz < CEPHE.esik
     for (const [g, k] of [[this.cepheS, disi], [this.onS, duvarOn]] as const) { if (oyunda && !ani) sol(g, gizle ? 0 : 1, dt * 1.5); else g.solma = gizle ? 0 : 1; g.ciz(k); k.visible = this.bakis != 'acilis' && g.solma > 0.02 }
   }
   /** Solan nesnede oyuncunun çevresine açılan pencere: perdenin ardında kendini seçemiyordu. */
@@ -173,14 +193,17 @@ export class Kamera {
       sol(g.solan, hedef, dt); g.solan.ciz(g.kok)
     }
   }
+  private ferahYan = 0
   /** Sırtı duvara gelen kamera açık tarafa döner ve kısalan mesafeyi yükselerek kapatır. */
   private ferahla(x: number, z: number, d: number, h0: number, dt: number): void {
     const yt = Math.hypot(P.x - x, P.z - z), kesik = bacaKeser(x, z, P)
     if (this.serbest <= 0 && (yt < d * 0.72 || kesik)) {
       const a = (y: number): number => { Q.set(x - Math.sin(y) * d, 1, z - Math.cos(y) * d); iceri(Q, { x, z }); return bacaKeser(x, z, Q) ? 0 : Math.hypot(Q.x - x, Q.z - z) }
-      const acik = kesik ? [0.5, 1, 1.5, 2, 2.5].find(b => a(this.yaw + b) || a(this.yaw - b)) ?? 0.5 : 0.5
-      this.yaw += (a(this.yaw + acik) > a(this.yaw - acik) ? 1 : -1) * dt * (kesik ? 3 : 1.5 * (1 - yt / d))
-    }
+      // yakın yan uzaktan iyidir, başladığı yön de sürer: iki yan arasında kararsız kalmaz. Daha açık yer yoksa durur, yoksa olduğu yerde sonsuza dek dönerdi
+      let en = a(this.yaw) + 0.15, yan = 0
+      for (const b of kesik ? [0.5, 1, 1.5, 2, 2.5, 3.1] : [0.5, 1, 1.5]) for (const y of [1, -1]) { const u = a(this.yaw + y * b), q = u - 0.3 * b + (y == this.ferahYan ? 0.4 : 0); if (u > a(this.yaw) + 0.15 && q > en) { en = q; yan = y } }
+      this.ferahYan = yan; this.yaw += yan * dt * (kesik ? 3 : 1.5 * (1 - yt / d))
+    } else this.ferahYan = 0
     P.y = Math.min(2.95, Math.max(P.y, h0 + Math.sqrt(Math.max(0, d * d - yt * yt)) * 0.8))
   }
   /** Kucaktaki eşyanın nakliyeciye bakışı; b: tam önden ne kadar yana kaydığı. */
@@ -269,12 +292,12 @@ export class Kamera {
       case 'izle':
       case 'nak': {
         const m = n!, h = Math.abs(m.hiz), kc = m.yuk?.kucuk
-        if (this.serbest <= 0) this.yaw += aci(this.yaw, m.yon) * sonum(0.9 + 1.5 * Math.min(1, h), dt) * (m.yuk ? 1.15 : 1)
+        if (this.serbest <= 0) { const don = aci(this.yaw, m.yon) * sonum(0.9 + 1.5 * Math.min(1, h), dt) * (m.yuk ? 1.15 : 1); const tavan = (m.z > CEPHE.esik ? 1.6 : 1) * DONUS * dt; this.yaw += kelepce(don, -tavan, tavan) } // dışarısı dar: orada geç kalırsa duvara girer
         const d = (dik ? 4 : 3.6) * (kc ? 0.92 : 1), e = (dik ? 0.42 : 0.34) + this.yuk + this.kalk * 0.42, sg = dik ? 0 : 0.42, s = Math.sin(this.yaw), c = Math.cos(this.yaw)
         H.set(m.x + s * 0.55 + c * sg, m.y + 1.08, m.z + c * 0.55 - s * sg); this.arka(m.x, m.y + 1.12, m.z, d, e, sg)
         if (m.z >= CEPHE.esik) koridor(P, m.z); else { iceri(P, m); this.ferahla(m.x, m.z, d * 0.94, 0.95, dt) }
         f = dik ? 60 : 54; hp = 8; engelli = true
-        if (this.yukeBak(el!, m, dik, dt)) { f += ((dik ? 54 : 46) - f) * this.onde; hp = hh = 10 }
+        if (this.yukeBak(el!, m, dik, dt)) { f += ((dik ? 54 : 46) - f) * this.onde; hp = hh = 18 }
         break
       }
       case 'kedi': {
@@ -298,8 +321,10 @@ export class Kamera {
     if (this.bakis != 'sak' || !ben?.esya.kamyonda) this.kasada = false
     if (engelli && el) { const b = this.kapali(el, this.bakis == 'sak' ? ben!.esya : null) > 0.3 ? 1 : 0; this.kalk += (b - this.kalk) * sonum(b ? 4.5 : 1.1, dt) } else this.kalk = 0
     if (this.odak > 0) { this.odak = Math.max(0, this.odak - dt / 0.9); f -= 9 * Math.sin(Math.PI * this.odak) }
-    const k = this.ilk ? 1 : sonum(hp, dt), k2 = this.ilk ? 1 : sonum(hh, dt)
-    if (!this.ilk && (this.bakis == 'nak' || this.bakis == 'izle' || (this.bakis == 'sak' && !ben?.esya.kamyonda)) && this.cepheS.solma > 0.4) suz(this.p, P, k); else this.p.lerp(P, k)
+    let k = this.ilk ? 1 : sonum(hp, dt); const k2 = this.ilk ? 1 : sonum(hh, dt)
+    const izler = this.bakis == 'nak' || this.bakis == 'izle' || (this.bakis == 'sak' && !ben?.esya.kamyonda)
+    if (izler) { const q = this.bakis == 'sak' && !ben!.esya.tasiniyor ? ben!.esya : n!; this.disariCikar = P.z > CEPHE.z && q.z < CEPHE.esik && this.p.z > q.z + 0.4; if (!this.ilk && this.yay(q, k, dt)) k = 1 } else this.disariCikar = false
+    if (!this.ilk && izler && this.cepheS.solma > 0.4) suz(this.p, P, k); else this.p.lerp(P, k)
     this.atladi = this.ilk; this.ilk = false; this.h.lerp(H, k2);
     K.position.copy(this.p)
     if (this.sars > 0) { this.sars = Math.max(0, this.sars - dt * 2.6); K.position.x += (Math.random() - 0.5) * 0.05 * this.sars; K.position.y += (Math.random() - 0.5) * 0.05 * this.sars }

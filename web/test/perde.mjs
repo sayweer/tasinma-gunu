@@ -20,4 +20,10 @@ await Promise.all([['nak', 402, 874], ['sak', 402, 874], ['sak', 844, 390]].map(
   for (let i = 0; i < EL; i++) { await t.de(kur(rol, i)); for (let s; !s?.bitti;) { s = JSON.parse(await t.de(dene)); ornek += s.ornek; kapali += s.kapali; Object.assign(sonuc, s.sonuc) } }
   kotu += Object.entries(sonuc).filter(([a, y]) => !/masa|koltuk|sehpa|kedi/.test(a) && parseInt(y) > 4).length; console.log(rol, `${en}x${boy}`, `${kapali}/${ornek} örnek kapalı`, sonuc); t.kapat()
 }))
-process.exit(kotu ? 1 : 0)
+// Duran eşyanın kamerası da durulur: odanın her noktasında, şömine rafında bile kendi kendine dönüp durmaz.
+const t = await tarayici({ en: 402, boy: 874 }); await t.ac(`http://127.0.0.1:${PORT}/?denetim&k=dusuk&sessiz`)
+const donen = JSON.parse(await t.de(`(() => { const o = __o, L = []; o.kayit.el = 9; o.basla('sak'); o.el.adim = () => {}; const e = o.ben.esya; o.kam.gec('sak', true)
+  for (const y of [0, 1.46]) for (let x = -3.4; x <= 3.41; x += .2) for (let z = -2.9; z <= (y ? -2.6 : 2.5); z += .2) { if (y && (x < -.7 || x > 1.6)) continue
+    e.x = x; e.z = z; e.y = y; o.kam.yaw = 0; o.kam.serbest = 0; for (let i = 0; i < 90; i++) o.kam.adim(1 / 30, o.el, o.ben, 9); const a = o.kam.yaw; for (let i = 0; i < 45; i++) o.kam.adim(1 / 30, o.el, o.ben, 9); if (Math.abs(o.kam.yaw - a) > .5) L.push([x.toFixed(1), y, z.toFixed(1)].join('/')) }
+  return JSON.stringify(L) })()`)); t.kapat(); console.log('kendi kendine dönen kamera:', donen.length, donen.slice(0, 8).join('  '))
+process.exit(kotu || donen.length ? 1 : 0)
