@@ -47,6 +47,12 @@ try {
     const gercek = await it(true), sahte = await it(false); await uyu(500); const [a, b] = await Promise.all([T[h], T[k]].map(t => t.de(`(()=>{ const e=__o.el.saklananlar[${no}].esya; return [e.x,e.z] })()`)))
     say('çarpınca sahte de gerçek kadar kayar', gercek > 0.3 && Math.abs(sahte - gercek) < 0.35 * gercek, `gerçek ${gercek.toFixed(2)} m, sahte ${sahte.toFixed(2)} m`); say('itilen eşya iki cihazda aynı yerde', Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.12, [...a, ...b].map(x => x.toFixed(2)).join(' '))
   }
+  if (process.env.KOPMA) { // itildikten hemen sonra sayfayı yenileyen, itişi ikinci kez yemez
+    const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1, no = await T[k].de('__o.ben.no'), yer = `(()=>{ const e=__o.el.saklananlar[${no}].esya; return [e.x,e.z] })()`
+    await T[h].de(`window.__dur=setInterval(()=>{ const b=__o.el.saklananlar[${no}].bot; if(b) b.adim=()=>{ __o.el.saklananlar[${no}].istek={x:0,z:0} } },5)`); const once = await T[h].de(yer); await T[k].ac(url + '&oda=' + kod); await T[k].bekle(`__o.mod=='el'&&__o.ben?.durum=='serbest'`, SABIR); await T[k].de(`__o.ben.bot={adim(){ __o.ben.istek={x:0,z:0} },sallandi(){}}`); let sap = 0
+    for (let i = 0; i < 12; i++) { const y = await T[h].de(yer); sap = Math.max(sap, Math.hypot(y[0] - once[0], y[1] - once[1])); await uyu(120) }
+    await T[h].de('clearInterval(__dur)'); say('yenileyen oyuncunun eşyası yerinden oynamaz', sap < 0.05, sap.toFixed(3) + ' m')
+  }
   if (process.env.KOPMA) { // kamyona binen, salondaki bir eşyayı kamyondan dönüştürür
     const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1, no = await T[k].de('__o.ben.no'), gor = t => t.de('__o.el.L.map(e=>e.gor).join()')
     await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.durum='kamyonda'; s.esya.kamyonda=true; s.esya.x=0; s.esya.z=8.6; s.esya.y=.967; s.zarT=0; s.karar=60; o.sure=90; o.bildir({t:'yuklendi',e:s.esya,sira:1}) })()`)

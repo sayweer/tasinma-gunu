@@ -5,7 +5,7 @@ import type { Esya } from '../cekirdek/esya.ts'
 import type { Nakliyeci } from '../cekirdek/nakliyeci.ts'
 import { S, yan } from './dunya.js'
 
-const N = 260, C = (h: string): T.Color => new T.Color(h), r = (a: number, b: number): number => a + Math.random() * (b - a)
+const N = 420, C = (h: string): T.Color => new T.Color(h), r = (a: number, b: number): number => a + Math.random() * (b - a)
 const TOZ = C('#d9bf97'), PUF = C('#fff1d6'), KIY = [C('#8a4e29'), C('#c48a55'), C('#5b2f18')], KON = [C('#f3b822'), C('#ffdf7a'), C('#e0492b'), C('#2fa39b'), C('#fff3dc')]
 interface Zerre { o: number; s: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; b: number; c: T.Color; yc: number; al: number; zem: number }
 

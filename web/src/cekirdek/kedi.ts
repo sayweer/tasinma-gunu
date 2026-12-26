@@ -4,7 +4,9 @@ import { DUZLUKLER, SINIR, esyaDuvari, mobilyadanCik, zemin } from './oda.ts'
 import { aci, sec, sonum, uzaklik, type Rasgele } from './sayi.ts'
 import { Rota } from './yol.ts'
 
-const R = 0.13, HIZ = 2.3, ZIPLA = 5.1
+/** Kedinin çarpma yarıçapı. */
+export const KEDI_R = 0.13
+const HIZ = 2.3, ZIPLA = 5.1
 export class Kedi {
   x: number; y = 0; z: number; yon: number
   vy = 0; hiz = 0; faz = 0; yerde = true
@@ -34,9 +36,9 @@ export class Kedi {
     if (b >= 0.06) { this.yon += aci(this.yon, Math.atan2(ix, iz)) * sonum(9, dt); this.x += (ix / b) * this.hiz * dt; this.z += (iz / b) * this.hiz * dt; this.faz += dt * (5 + this.hiz * 4.4) }
     this.dur = this.hiz > 0.1 || !this.yerde ? 0 : this.dur + dt
     this.otur += ((this.dur > 1.1 ? 1 : 0) - this.otur) * sonum(5, dt)
-    carpis(this, R, 0.4, L, dt, null, true, true)
+    carpis(this, KEDI_R, 0.4, L, dt, null, true, true)
     const u = uzaklik(this, nak); if (u < 0.36 && Math.abs(nak.y - this.y) < 1) { this.x = nak.x + ((this.x - nak.x) / (u || 1)) * 0.36; this.z = nak.z + ((this.z - nak.z) / (u || 1)) * 0.36 }
-    mobilyadanCik(this, R, true); esyaDuvari(this, R)
+    mobilyadanCik(this, KEDI_R, true); esyaDuvari(this, KEDI_R)
     let g = zemin(this.x, this.z, this.y, true)
     for (const e of L) if (e.serbest && e.tur.ustu && !e.kirik) { const t = e.y + e.tur.ustu; if (t > g && t <= this.y + 0.09 && uzaklik(e, this) < Math.min(e.tur.en, e.tur.derin) * 0.5) g = t }
     if (this.y > g + 1e-3 || this.vy > 0) { this.yerde = false; this.vy -= 11.5 * dt; this.y += this.vy * dt; if (this.y <= g) { this.y = g; this.vy = 0; this.yerde = true } } else { this.y = g; this.vy = 0; this.yerde = true }
@@ -58,7 +60,7 @@ class KediBot {
   private sec(L: readonly Esya[]): void {
     const r = this.r, k = this.k, hedefler = L.filter(e => e.serbest && e.tur.boy != 'buyuk' && e.y < 1.1 && !e.donuk); this.t = 0; this.it = null
     if (hedefler.length && r() < 0.62) {
-      const e = sec(hedefler, r), u = uzaklik(e, k) || 1, m = R + e.tur.yar + 0.1
+      const e = sec(hedefler, r), u = uzaklik(e, k) || 1, m = KEDI_R + e.tur.yar + 0.1
       this.it = { x: (e.x - k.x) / u, z: (e.z - k.z) / u }; this.h = { x: e.x - this.it.x * m, y: e.y, z: e.z - this.it.z * m }
     } else if (r() < 0.4) { const d = sec(DUZLUKLER.filter(d => d.yer && d.ust < 1.2), r); this.h = { x: d.x + (r() - 0.5) * d.hx, y: d.ust, z: d.z + (r() - 0.5) * d.hz } } else {
       const p = { x: SINIR.x0 + 0.4 + r() * 7.2, y: 0, z: SINIR.z0 + 0.4 + r() * 5.6 }

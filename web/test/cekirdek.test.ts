@@ -288,3 +288,24 @@ test('sesle karşılık verenlerin arasında canlılar da vardır; vantrilok ken
   }
   assert.ok(canli > 5 && gercek > canli, `${canli} ${gercek}`)
 })
+const yeter = (o: El): boolean => o.kalanTurler().every(t => o.L.filter(e => e.kacak < 0 && e.serbest && !e.kirik && e.tur.kod == t).length >= o.liste.filter(l => !l.tamam && l.tur == t).length)
+test('yanlış çivi listedeki tek eşyayı da kırsa liste bitirilebilir kalır', () => {
+  for (let k = 1; k < 40; k++) {
+    const { o, ilerle } = kur(k, 3)
+    for (let i = 0; i < 2; i++) { const l = o.kalanTurler(), e = o.L.find(e => e.kacak < 0 && e.serbest && !e.kirik && l.includes(e.tur.kod))!; o.civi = 3; karsi(o, e, 1.4); o.civile(e); ilerle(1.2); assert.equal(o.kirilan, i + 1); assert.ok(yeter(o), `el ${k}, çivi ${i + 1}`) }
+  }
+})
+test('listede tek tür kaldıysa zar dalgası o türün gerçeğini de canlısını da yerinde bırakır', () => {
+  for (let k = 1; k < 20; k++) {
+    const { o, ilerle } = kur(k, 3), son = o.liste[0]!.tur; for (const l of o.liste) if (l.tur != son) l.tamam = true
+    for (const s of o.saklananlar) s.esya.donus(son); o.k.gun = 'zar'; const once = o.L.filter(e => e.serbest && e.tur.kod == son); ilerle(KURAL.dalga + 0.1); assert.ok(once.length > 3 && once.every(e => e.tur.kod == son)); assert.ok(yeter(o))
+  }
+})
+test('gerçeklerin ilk sesi elden ele değişir', () => {
+  const ilk = Array.from({ length: 30 }, (_, k) => { const { o, olay, ilerle } = kur(k + 1); o.saklananlar[0]!.sesT = 1e6; let t = 0; while (!olay.some(q => q.t == 'ses')) { ilerle(0.25); t += 0.25 } return t })
+  assert.ok(Math.min(...ilk) < 2.5 && Math.max(...ilk) > 6 && new Set(ilk).size > 10, ilk.join(' '))
+})
+test('eşyaya değip duran nakliyeci onu itmez, birlikte kaymaz', () => {
+  const { o, ilerle } = kur(5), e = o.L.find(e => e.kacak < 0)!; karsi(o, e, 0.5); e.donus('koli'); o.kediler.length = 0; const n = o.nak
+  ilerle(1.2, () => { n.gir.x = 0; n.gir.z = -1 }); assert.ok(e.z < 0.4, 'yürürken iter'); ilerle(0.4, () => { n.gir.z = 0 }); const z = e.z, nz = n.z; ilerle(2, () => { n.gir.z = 0 }); assert.ok(Math.abs(e.z - z) < 1e-6 && Math.abs(n.z - nz) < 1e-3, `${z} ${e.z}`)
+})

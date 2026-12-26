@@ -3,7 +3,7 @@
 import { BotSaklanan } from './cekirdek/botlar.ts'
 import { El, KURAL, yalpaPayi, type Durum, type Kurulum, type Olay, type Saklanan, type Sonuc } from './cekirdek/el.ts'
 import { carpis, YER_CEKIMI, type EkYalpa } from './cekirdek/esya.ts'
-import type { Kedi } from './cekirdek/kedi.ts'
+import { KEDI_R, type Kedi } from './cekirdek/kedi.ts'
 import { oku, yazD } from './depo.ts'
 import { TUR, TURLER } from './cekirdek/katalog.ts'
 import { aci, sonum, uzaklik } from './cekirdek/sayi.ts'
@@ -94,7 +94,7 @@ export class Hakem {
     for (const [k, v] of Object.entries(o)) if (k != 'e' && k != 's' && k != 't') m[k] = v
     if ('e' in o && o.e) { m.e = o.e.id; m.p = [y3(o.e.x), y3(o.e.y), y3(o.e.z), y3(o.e.yon)]; if (t == 'degisti') m.g = turNo(o.e) }
     if ('s' in o && o.s) { m.s = o.s.no; if (t == 'donustu' || t == 'geri') m.g = turNo(o.s.esya); if (t == 'denge') m.ek = o.s.esya.yalpa?.ek.at(-1) ?? null }
-    if (t == 'indi' || t == 'geri') { const s = this.el.sahip((o as { e: Saklanan['esya'] }).e); if (s?.uzak) { this.hedef.delete(s.no); this.itis.delete(s.no); this.sus.set(s.no, 0.35) } }
+    if (t == 'indi' || t == 'geri') { const s = this.el.sahip((o as { e: Saklanan['esya'] }).e); if (s?.uzak) { this.hedef.delete(s.no); this.tepe.set(s.no, s.esya.y); this.sus.set(s.no, 0.35); const q = this.itis.get(s.no); if (q) { q.gidecek = [0, 0]; q.yolda = [] } } }
     if (o.t == 'kedi' && o.s.kim != KIM) this.kediBagla(o.kedi)
     if (t == 'dustu' || t == 'uyari' || t == 'zipladi') return
     this.bag.yolla({ t: 'olay', o: m })
@@ -118,11 +118,11 @@ export class Hakem {
   /** Kedi oyuncunun cihazında yürür; eşyaları ittiği burada hesaplanır. */
   private kediBagla(i: number): void {
     const k = this.el.kediler[i]!; k.yonet(k.sahip)
-    k.uzak = dt => { const p = this.kediP.get(i); if (!p) return; kediUygula(k, p, dt); carpis({ x: k.x, y: k.y, z: k.z, temas: k.temas }, 0.15, 0.4, this.el.L, dt, null, true, true) }
+    k.uzak = dt => { const p = this.kediP.get(i); if (!p) return; kediUygula(k, p, dt); carpis({ x: k.x, y: k.y, z: k.z, hiz: k.hiz, temas: k.temas }, KEDI_R, 0.4, this.el.L, dt, null, true, true) }
   }
   private yurut(s: Saklanan, dt: number): void {
     const e = s.esya, h = this.hedef.get(s.no); this.sus.set(s.no, Math.max(0, (this.sus.get(s.no) ?? 0) - dt))
-    if (!h) { e.hiz = 0; e.yuruyor = Math.max(0, e.yuruyor - dt * 6); this.el.otur(e, dt); return } // yeni kondu, karşıdan haber gelene kadar gerçek eşya gibi oturur
+    if (!h) { e.hiz = 0; e.yuruyor = Math.max(0, e.yuruyor - dt * 6); this.el.otur(e, dt); if (e.yerde) this.tepe.delete(s.no); return } // yeni kondu, karşıdan haber gelene kadar gerçek eşya gibi oturur
     const q = this.itis.get(s.no), p = [...h.p]
     if (q) { q.yolda = q.yolda.filter(i => i.n > h.p[7]! && this.saat - i.t < ONAY_SURE); for (const i of q.yolda) { p[0]! += i.x; p[2]! += i.z } p[0]! += q.gidecek[0]; p[2]! += q.gidecek[1] }
     h.t += dt; uygula(e, p, dt, h.t > 0.6)
@@ -145,7 +145,7 @@ export class Hakem {
       v: EVRE.indexOf(o.evre), h: y3(o.hazirlik), z: y3(o.sure), c: o.civi, y: o.yuklenen, l: o.liste.map(l => (l.tamam ? 1 : 0)),
       n: [n.x, n.z, n.yon, n.hiz, n.donHiz, n.comel, n.tut, n.kaldirma, n.itme, n.geril, n.nisan].map(y3).concat(n.yuk ? n.yuk.id : -1, y3(n.kor)),
       B: o.L.filter(e => e.kurum > 0).map(e => [e.id, y3(e.kurum)]),
-      E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0, s.donus, s.sefer, s.zarCep, s.esya.git ? 0 : y3(s.karar), s.gorev, s.gorevOldu ? 1 : 0, s.gorevCep, s.aceleCep]),
+      E, S: o.saklananlar.map(s => [DURUM.indexOf(s.durum), TURLER.indexOf(s.esya.tur.kod), s.esya.tur.gor.indexOf(s.esya.gor), y3(s.zarT), y3(s.sesT), s.kacinci, y3(s.metre), y3(s.bakildi), s.cesaret ? 1 : 0, s.donus, s.sefer, s.zarCep, s.esya.git ? 0 : y3(s.karar), s.gorev, s.gorevOldu ? 1 : 0, s.gorevCep, s.aceleCep, this.itis.get(s.no)?.sira ?? 0]),
       ...(o.acele ? { A: [TURLER.indexOf(o.acele.tur), y3(o.acele.t)] } : {}),
       K: o.kediler.map(k => [k.x, k.y, k.z, k.yon, k.hiz, k.yerde ? 1 : 0, k.sahip].map(y3)),
     } })
@@ -203,7 +203,7 @@ export class UzakEl extends El {
   al(m: Mesaj): void {
     if (m.t == 'durum') this.goruntu(m.d)
     else if (m.t == 'olay') this.olayGeldi(m.o)
-    else if (m.t == 'itis') { const s = this.saklananlar[m.no]; if (s && this.benimMi(m.no) && s.durum == 'serbest') { s.esya.x += m.d[0]; s.esya.z += m.d[1]; this.itisNo = m.n } }
+    else if (m.t == 'itis') { const s = this.saklananlar[m.no]; if (s && this.benimMi(m.no) && s.durum == 'serbest' && s.esya.serbest) { s.esya.x += m.d[0]; s.esya.z += m.d[1]; this.itisNo = m.n } }
     else if (m.t == 'h' && !this.benimMi(m.no)) this.hed.set(this.saklananlar[m.no]?.esya.id ?? -1, m.p)
   }
   private benimMi(no: number): boolean { return this.saklananlar[no]?.kim == KIM }
@@ -215,13 +215,13 @@ export class UzakEl extends El {
     g.S.forEach((a, i) => {
       const s = this.saklananlar[i]!, e = s.esya, t = TURLER[a[1]!]!, gor = TUR[t]!.gor[a[2]!]!
       if (e.gor != gor) e.donus(t, gor)
-      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]; s.donus = a[9] ?? 0; s.sefer = a[10] ?? 0; s.zarCep = a[11] ?? 0; s.karar = a[12] ?? 0; s.gorev = a[13] ?? -1; s.gorevOldu = !!a[14]; s.gorevCep = a[15] ?? 0; s.aceleCep = a[16] ?? 0
+      s.durum = DURUM[a[0]!]!; e.donuk = s.durum == 'yakalandi'; if (Math.abs(s.zarT - a[3]!) > 0.4) s.zarT = a[3]!; if (Math.abs(s.sesT - a[4]!) > 0.4) s.sesT = a[4]!; s.kacinci = a[5]!; s.metre = a[6]!; s.bakildi = a[7]!; s.cesaret = !!a[8]; s.donus = a[9] ?? 0; s.sefer = a[10] ?? 0; s.zarCep = a[11] ?? 0; s.karar = a[12] ?? 0; s.gorev = a[13] ?? -1; s.gorevOldu = !!a[14]; s.gorevCep = a[15] ?? 0; s.aceleCep = a[16] ?? 0; if (this.esitle && s.kim == KIM) this.itisNo = a[17] ?? 0 // hakemdeki yer bu itişleri zaten içerir
     })
     this.kediP = g.K; while (this.kediler.length < g.K.length) { this.kediler.push(this.yeniKedi()); this.kediBagla(this.kediler.length - 1) }
-    g.K.forEach((a, i) => { const k = this.kediler[i]!; if (a[6]! >= 0 && k.sahip != a[6]) { k.yonet(a[6]!); if (this.benimMi(a[6]!)) { k.uzak = null; k.x = a[0]!; k.y = a[1]!; k.z = a[2]!; this.dinle({ t: 'kedi', s: this.saklananlar[a[6]!]!, kedi: i }) } } })
+    g.K.forEach((a, i) => { const k = this.kediler[i]!; if (a[6]! >= 0 && k.sahip != a[6]) { k.yonet(a[6]!); if (this.benimMi(a[6]!)) { k.uzak = null; k.x = a[0]!; k.y = a[1]!; k.z = a[2]!; this.dinle({ t: 'kedi', s: this.saklananlar[a[6]!]!, kedi: i }) } } else if (this.esitle && this.benimMi(a[6]!)) { k.x = a[0]!; k.y = a[1]!; k.z = a[2]! } }) // kopukken botun yürüttüğü kediyi bıraktığı yerden al
     const yuk = g.n[11]!, n = this.nak; n.kor = g.n[12] ?? 0; for (const [i, k] of g.B) this.L[i!]!.kurum = k!
     for (const a of g.E) {
-      const e = this.L[a[0]!]!, f = a[5]!, s = this.sahip(e); e.tasiniyor = !!(f & 1); e.kamyonda = !!(f & 2); e.kirik = !!(f & 4); e.tutus = a[8]!; e.tasYon = a[9]!
+      const e = this.L[a[0]!]!, f = a[5]!, s = this.sahip(e); if (f & 1 && !e.tasiniyor) e.tutuldu(); e.tasiniyor = !!(f & 1); e.kamyonda = !!(f & 2); e.kirik = !!(f & 4); e.tutus = a[8]!; e.tasYon = a[9]!
       if (!s) { const t = TURLER[a[10]!]!, gor = TUR[t]!.gor[a[11]!]!; if (e.gor != gor) e.donus(t, gor) }
       if (s && s.kim == KIM && s.durum == 'serbest') { if (this.esitle) { e.x = a[1]!; e.y = a[2]!; e.z = a[3]!; e.yon = a[4]! } continue }
       this.hed.set(e.id, [a[1]!, a[2]!, a[3]!, a[4]!, a[6]!, a[7]!, f & 8 ? 1 : f & 16 ? 2 : 0])
@@ -246,7 +246,7 @@ export class UzakEl extends El {
     if (m.t == 'geri' && s && m.g && m.p) { const q = s.esya, t = TURLER[m.g[0]]!; q.kamyonda = false; q.git = null; q.yalpa = null; q.donus(t, TUR[t]!.gor[m.g[1]]); q.x = m.p[0]!; q.y = m.p[1]!; q.z = m.p[2]!; q.yon = m.p[3]!; q.vy = 0; q.kurum = KURAL.kurum; s.durum = 'serbest'; s.tepki = 'yok'; this.hed.delete(q.id) }
     if (m.t == 'degisti' && e && m.g) { const t = TURLER[m.g[0]]!; e.donus(t, TUR[t]!.gor[m.g[1]]) }
     if (m.t == 'donustu' && s && m.g) { const t = TURLER[m.g[0]]!; s.esya.donus(t, TUR[t]!.gor[m.g[1]]) }
-    if (e && m.t == 'indi') { const q = this.sahip(e); e.tasiniyor = false; e.yalpa = null; if (this.nak.yuk === e) this.nak.yuk = null; if (q) { q.durum = 'serbest'; q.tepki = 'yok' } if (m.p) { e.x = m.p[0]!; e.y = m.p[1]!; e.z = m.p[2]!; e.yon = m.p[3]!; this.hed.delete(e.id) } e.kondu(); this.itisNo = 0 }
+    if (e && m.t == 'indi') { const q = this.sahip(e); e.tasiniyor = false; e.yalpa = null; if (this.nak.yuk === e) this.nak.yuk = null; if (q) { q.durum = 'serbest'; q.tepki = 'yok' } if (m.p) { e.x = m.p[0]!; e.y = m.p[1]!; e.z = m.p[2]!; e.yon = m.p[3]!; this.hed.delete(e.id) } e.kondu() }
     if (e && m.t == 'kalkti') { const q = this.sahip(e); if (q) q.durum = 'kucakta' }
     if (e && m.t == 'yuklendi') { e.kamyonda = true; const q = this.sahip(e); if (q) { q.durum = 'kamyonda'; q.sefer++; q.zarCep = q.donus; if (q.gorevOldu) { q.gorevCep++; q.gorev = -1; q.gorevOldu = false } } } // puan hemen görünsün; kesini görüntüyle gelir
     if (e && m.t == 'civi' && m.isabet) { const q = this.sahip(e); if (q) q.durum = 'yakalandi'; e.donuk = true }
@@ -289,7 +289,7 @@ export class UzakEl extends El {
     n.yukuTasi()
     if (this.evre != 'bitti') this.kediler.forEach((k, i) => { k.adim(dt, this.L, n); if (ben && k.sahip == ben.no && !k.uzak && (this.kediT += dt) > 0.05) { this.kediT = 0; this.bag.yolla({ t: 'kedi', i, p: [k.x, k.y, k.z, k.yon, k.hiz].map(y3).concat(k.yerde ? 1 : 0) }) } })
     if (!ben || this.evre == 'bitti') return
-    ben.zarT = Math.max(0, ben.zarT - dt); if (this.evre == 'tasi' && ben.durum == 'serbest') ben.sesT -= dt
+    ben.zarT = Math.max(0, ben.zarT - dt); if (this.evre == 'tasi' && ben.durum == 'serbest' && ben.esya.serbest) ben.sesT -= dt
     const e = ben.esya
     ben.bot?.adim(dt)
     if (ben.durum == 'serbest' && !e.tasiniyor) {

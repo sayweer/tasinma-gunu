@@ -145,7 +145,8 @@ export class El {
   private aceleT: number = KURAL.aceleIlk
   private yetisen = 0
   private sonT = 0
-  private gercekSes = 6
+  /** Gerçeklerin sıradaki sesine kalan süre; ilki her elde başka andadır, yoksa erken ses canlıyı ele verirdi. */
+  private gercekSes: number
   private retT = 0
   /** Cesaret gösterene gerçek eşyalardan gelen karşılıklar. */
   private yanit: { t: number; e: Esya }[] = []
@@ -154,7 +155,7 @@ export class El {
   k: Kurulum
   private ol: (o: Olay) => void
   constructor(k: Kurulum, ol: (o: Olay) => void) {
-    this.k = k; this.r3 = tohumla(k.tohum ^ 0x5bd1); this.ol = o => { this.gorevOlay(o); ol(o) } // önce görev: yükleme yazısındaki puan onu da saysın
+    this.k = k; this.r3 = tohumla(k.tohum ^ 0x5bd1); this.gercekSes = 1 + tohumla(k.tohum ^ 0x2c7)() * 7; this.ol = o => { this.gorevOlay(o); ol(o) } // önce görev: yükleme yazısındaki puan onu da saysın
     this.r = tohumla(k.tohum); this.zor = k.zor ?? 0; this.sure = k.sure ?? KURAL.sure; this.hazirlik = k.hazirlik ?? KURAL.hazirlik
     const n = k.liste ?? KURAL.liste, tur = karistir(TURLER, this.r), listeTur: string[] = []
     // Listede 5-6 tür: bazısı iki kez; her listelenen türden evde fazladan bir gerçek eşya vardır.
@@ -248,8 +249,10 @@ export class El {
         this.ol({ t: 'civi', e, isabet: true, kalan: this.civi })
         if (s.kim && this.tekOyuncu < 0) this.ol({ t: 'kedi', s, kedi: this.kediOl(s) })
       } else if (!s && e.serbest && gorunur) {
+        e.kirik = true
         if (++this.kirilan == 1) this.topluDonus() // ilk yanlış çivi salonu karıştırır
-        e.kirik = true; this.sure = Math.max(1, this.sure - KURAL.kirCeza)
+        else for (const t of this.eksikler(this.gercekler())) { const a = this.degisebilir(); if (a.length) this.baskalastir(sec(a, this.r), t, {}) } // kırılan listedeyse yerine yenisi çıkar, liste bitirilebilir kalır
+        this.sure = Math.max(1, this.sure - KURAL.kirCeza)
         this.ol({ t: 'civi', e, isabet: false, kalan: this.civi })
       } else this.ol({ t: 'uyari', yazi: 'Iskaladın' })
     }))
@@ -303,11 +306,21 @@ export class El {
   /** Zar çıldırdı: salondaki her eşya dönüşür. Biri bile aynı kalsa gerçek olduğu, listedeyken değişse canlı olduğu anlaşılırdı. */
   private topluDonus(): void {
     this.ol({ t: 'dalga', kalan: 0 })
-    for (const s of this.saklananlar) if (s.durum == 'serbest' && s.esya.serbest) this.donustur(s, 'dalga')
-    // gerçekler türlerini aralarında değişir: listedekilerin sayısı korunur, liste taşınabilir kalır
-    const k = this.kalanTurler(), G = karistir(this.gercekler(), this.r), T = G.map(e => e.tur.kod)
-    for (let i = 0; i < G.length; i++) if (T[i] == G[i]!.tur.kod) { const j = G.findIndex((e, j) => T[j] != G[i]!.tur.kod && e.tur.kod != T[i]); if (j >= 0) [T[i], T[j]] = [T[j]!, T[i]!] }
-    G.forEach((e, i) => { const t = T[i]!; this.baskalastir(e, !k.includes(t) && this.r() < 0.4 ? sec(TURLER.filter(q => q != e.tur.kod), this.r) : t, { dalga: true }) })
+    const k = this.kalanTurler(), tek = k.length == 1 ? k[0]! : null, isler: (() => void)[] = []
+    for (const s of this.saklananlar) if (s.durum == 'serbest' && s.esya.serbest) isler.push(() => this.donustur(s, 'dalga'))
+    // Gerçekler türlerini aralarında değişir, listede eksik kalan tür tamamlanır. Listede tek tür kaldıysa canlılar ondan çıkamaz; o türün gerçekleri de yerinde kalır.
+    const G = karistir(this.gercekler(), this.r), sabit = G.filter(e => e.tur.kod == tek), D = G.filter(e => e.tur.kod != tek), T = D.map(e => e.tur.kod)
+    for (const t of this.eksikler(G)) { const j = T.findIndex(q => !k.includes(q)); if (j >= 0) T[j] = t }
+    for (let i = 0; i < D.length; i++) if (T[i] == D[i]!.tur.kod) { const j = D.findIndex((e, j) => T[j] != D[i]!.tur.kod && e.tur.kod != T[i]); if (j >= 0) [T[i], T[j]] = [T[j]!, T[i]!] }
+    for (const e of sabit) isler.push(() => this.baskalastir(e, e.tur.kod, { dalga: true }))
+    D.forEach((e, i) => { const t = T[i]!, y = !k.includes(t) && this.r() < 0.4 ? sec(TURLER.filter(q => q != e.tur.kod), this.r) : t; isler.push(() => this.baskalastir(e, y, { dalga: true })) })
+    for (const f of karistir(isler, this.r)) f() // karışık sırayla: önce değişen canlıdır denemesin
+  }
+  /** Listede kalıp da salonda yeterince gerçeği bulunmayan türler; eksik kadar yinelenir. */
+  private eksikler(G: readonly Esya[]): string[] {
+    const stok = new Map<string, number>(), l: string[] = []; for (const e of G) stok.set(e.tur.kod, (stok.get(e.tur.kod) ?? 0) + 1)
+    for (const q of this.liste) if (!q.tamam) { const n = stok.get(q.tur) ?? 0; if (n > 0) stok.set(q.tur, n - 1); else l.push(q.tur) }
+    return l
   }
   private gercekler(): Esya[] { return this.L.filter(e => e.serbest && e.kacak < 0 && !e.kirik) }
   /** Dönüşse de liste taşınabilir kalan gerçek eşyalar: listede olmayanlar ve listedekilerin fazlası. */
@@ -315,7 +328,7 @@ export class El {
     const G = this.gercekler(), gerek = (t: string) => this.liste.filter(l => !l.tamam && l.tur == t).length
     return G.filter(e => G.filter(q => q.tur === e.tur).length > gerek(e.tur.kod))
   }
-  private baskalastir(e: Esya, t: string, ek: { s: Saklanan } | { dalga: true }): void { e.donus(t, sec(TUR[t]!.gor, this.r)); this.ol({ t: 'degisti', e, ...ek }) }
+  private baskalastir(e: Esya, t: string, ek: { s?: Saklanan; dalga?: true }): void { e.donus(t, sec(TUR[t]!.gor, this.r)); this.ol({ t: 'degisti', e, ...ek }) }
   private kararda(s: Saklanan): boolean { return this.evre == 'tasi' && s.durum == 'kamyonda' && s.karar > 0 && this.sure > KURAL.geriSon && this.kalanTurler().length > 0 }
   geriOlur(s: Saklanan): boolean { return this.kararda(s) && !s.esya.git }
   /** Kamyondan bacaya: yeni bir eşya olarak şöminenin yanına düşer. Yeni sefer daha çok puandır, yakalanan hepsini yakar. */
@@ -444,7 +457,7 @@ export class El {
     if (this.evre == 'bitti' || (s.durum != 'serbest' && s.durum != 'kucakta')) return
     if (s.durum == 'serbest' && e.serbest) {
       if (s.uzak) s.uzak(dt)
-      else { s.bot?.adim(dt); e.yuru(s.istek.x, s.istek.z, dt); if (e.hiz > 0) this.esyayaCarp(e, dt) }
+      else { s.bot?.adim(dt); e.yuru(s.istek.x, s.istek.z, dt); if (e.hiz > 0) this.itisle(() => this.esyayaCarp(e, dt)) }
       if (this.evre == 'tasi') {
         s.sesT -= dt; if (s.sesT <= 0) this.sesCikar(s, true)
         if (gorur(this.nak, e, this.L)) s.bakildi += dt
@@ -479,7 +492,7 @@ export class El {
   }
   /** Gerçek eşyalar da arada ses çıkarır: ses tek başına kanıt değildir. */
   private gercekSesler(dt: number): void {
-    for (const y of this.yanit) if ((y.t -= dt) <= 0 && y.e.serbest && !y.e.donuk) { const s = this.sahip(y.e); if (s) s.sesT = KURAL.ses; this.sesVer(this.agiz(y.e), true, false) }
+    for (const y of this.yanit) if ((y.t -= dt) <= 0 && y.e.serbest && !y.e.donuk) { const s = this.sahip(y.e); if (s) s.sesT = KURAL.ses; this.sesVer(this.agiz(y.e), true, false, s ?? undefined) }
     this.yanit = this.yanit.filter(y => y.t > 0)
     if (this.evre != 'tasi' || (this.gercekSes -= dt) > 0) return
     this.gercekSes = 7 + this.r() * 8
@@ -509,6 +522,6 @@ const TEMAS = new WeakMap<Esya, Map<number, number>>()
 function kaydirici(e: Esya) {
   let t = TEMAS.get(e)
   if (!t) TEMAS.set(e, (t = new Map()))
-  return { x: e.x, y: e.y, z: e.z, temas: t }
+  return { x: e.x, y: e.y, z: e.z, hiz: e.hiz, temas: t }
 }
 export { kis }

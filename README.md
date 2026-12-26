@@ -53,7 +53,7 @@ Tek başına oyun yedi gündür: her günün kendi nakliyecisi, havası ve hâli
 ## Günün hâli
 Haftanın bazı günleri, nakliyeciyken ve çok oyunculuda da ara ara gelir:
 - **Günün saati:** Aynı salon sabah serin, gün batımında turuncu, yağmurda loştur; oynanışı değiştirmez.
-- **Zar çıldırdı:** Her 16 saniyede bir saklananlar ve gerçek eşyaların bir bölümü birden dönüşür.
+- **Zar çıldırdı:** Her 16 saniyede bir salondaki bütün eşyalar birden dönüşür.
 - **İstila:** Oda tek bir eşyayla dolar (kitap, ördek, tuvalet pompası…), herkes onlardan biridir.
 - **Kedi baskını:** Beş kedi her şeyi devirir. Nakliyeci, kedinin dibinde kıpırdayanı kediden bilir.
 - **Elektrik kesildi:** Işık yalnız nakliyecinin kafa lambasından ve şömineden gelir. Lambanın dışındaki gözler arada parlar.
