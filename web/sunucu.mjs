@@ -22,18 +22,21 @@ const s = http.createServer((q, r) => {
   if (q.method == 'HEAD') r.end(); else fs.createReadStream(f).pipe(r)
 })
 
-/** oda kodu -> Map(kimlik -> {ad, ws, sil}); ilk bağlı kişi odanın kurucusudur. */
+/** oda kodu -> Map(kimlik -> {ad, cift, ws, sil}); ilk bağlı kişi odanın kurucusudur. */
 const odalar = new Map()
 const w = new WebSocketServer({ server: s, path: '/es', maxPayload: 32768 })
 const yolla = (c, m) => { if (c?.readyState == 1) c.send(JSON.stringify(m)) }
-const duyur = oda => { const m = { t: 'kisiler', L: [...oda].map(([kim, k]) => ({ kim, ad: k.ad, bagli: !!k.ws })) }; for (const k of oda.values()) yolla(k.ws, m) }
+const duyur = oda => { const m = { t: 'kisiler', L: [...oda].map(([kim, k]) => ({ kim, ad: k.ad, cift: k.cift, bagli: !!k.ws })) }; for (const k of oda.values()) yolla(k.ws, m) }
+
+/** Aynı odada iki kişi aynı adı taşımasın: ikincisi numara alır. */
+const tekAd = (oda, kim, ad) => { const var_ = new Set([...oda].filter(([k]) => k != kim).map(([, k]) => k.ad)); let y = ad; for (let i = 2; var_.has(y); i++) y = `${[...ad].slice(0, 10).join('')} ${i}`; return y }
 
 w.on('connection', (c, q) => {
-  const u = new URL(q.url, 'http://x').searchParams, kod = (u.get('oda') || '').toUpperCase(), kim = u.get('kim') || '', ad = [...(u.get('ad') || 'Oyuncu').replace(/[\p{C}<>&"]/gu, '').trim()].slice(0, 12).join('') || 'Oyuncu'
+  const u = new URL(q.url, 'http://x').searchParams, kod = (u.get('oda') || '').toUpperCase(), kim = u.get('kim') || '', istenen = [...(u.get('ad') || 'Oyuncu').replace(/[\p{C}<>&"]/gu, '').trim()].slice(0, 12).join('') || 'Oyuncu'
   if (!/^[A-Z0-9]{4}$/.test(kod) || !/^[a-z0-9]{8,16}$/.test(kim)) { c.close(4000, 'kod'); return }
-  const oda = odalar.get(kod) ?? new Map(), eski = oda.get(kim)
+  const oda = odalar.get(kod) ?? new Map(), eski = oda.get(kim), ad = tekAd(oda, kim, istenen), cift = Math.min(99, Math.max(0, parseInt(u.get('cift') || '0', 10) || 0))
   if (!eski && oda.size >= EN_COK) { yolla(c, { t: 'dolu' }); c.close(4001, 'dolu'); return }
-  if (eski) { clearTimeout(eski.sil); const o = eski.ws; eski.ws = c; eski.ad = ad; if (o && o !== c) o.terminate() } else oda.set(kim, { ad, ws: c, sil: 0 })
+  if (eski) { clearTimeout(eski.sil); const o = eski.ws; eski.ws = c; eski.ad = ad; eski.cift = cift; if (o && o !== c) o.terminate() } else oda.set(kim, { ad, cift, ws: c, sil: 0 })
   odalar.set(kod, oda); c.canli = true; c.on('pong', () => { c.canli = true }); c.on('error', () => {}); duyur(oda)
   c.on('message', m => { const k = oda.get(kim); if (k?.ws !== c) return; const d = `{"k":"${kim}","m":${m.toString()}}`; for (const [b, o] of oda) if (b != kim && o.ws?.readyState == 1) o.ws.send(d) })
   c.on('close', kapanis => {

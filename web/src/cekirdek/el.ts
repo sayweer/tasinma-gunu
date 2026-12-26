@@ -83,7 +83,7 @@ export const GUNLER: Record<GunHali, { ad: string; soz: string }> = {
   istila: { ad: 'İstila', soz: 'Oda tek bir eşyayla doldu. Aralarına karış.' },
   gece: { ad: 'Elektrik kesildi', soz: 'Nakliyeci yalnız lambasının vurduğu yeri görür.' },
 }
-export interface Kurulum { gun?: GunHali; nakAd: string; nakKim: string | null; saklananlar: { ad: string; kim: string | null }[]; tohum: number; zor?: number; liste?: number; sure?: number; hazirlik?: number }
+export interface Kurulum { gun?: GunHali; nakAd: string; nakKim: string | null; saklananlar: { ad: string; kim: string | null; cift?: number }[]; tohum: number; zor?: number; liste?: number; sure?: number; hazirlik?: number }
 
 /** Saklananın puan dökümü. Yakalanan hepsini yakar; evde kalan, kamyona bindiği seferleri korur. */
 export function puanla(s: Saklanan): { ad: string; p: number }[] {

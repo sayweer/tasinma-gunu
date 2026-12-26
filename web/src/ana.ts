@@ -19,6 +19,8 @@ import { Bag, Hakem, KIM, UzakEl, kodUret, type Mesaj } from './ag.ts'
 import { Kamera, type SabitGorunum } from './kamera.ts'
 import { oku, yazD } from './depo.ts'
 import { albumeYaz, kayit, sakla } from './kayit.ts'
+import { ayakkabiDagit, CIFTLER } from './cekirdek/ayakkabi.ts'
+import { ayakkabi } from './gorunum/ayakkabi-gorunum.ts'
 import { tamEkran } from './uyanik.ts'
 import { Lamba } from './gorunum/lamba.ts'
 import { Solan } from './gorunum/solan.ts'
@@ -56,6 +58,7 @@ function elKur(k: Kurulum, huy: number): void {
     if (bag && mod != 'acilis') hakem = new Hakem(el, bag)
   }
   for (const e of el.L) gorunum.set(e, new EsyaGorunum(e))
+  const cift = ayakkabiDagit(k.saklananlar.map(s => s.cift ?? null), k.tohum); el.saklananlar.forEach((s, i) => { gorunum.get(s.esya)!.cift = cift[i]! })
   nakG.bagla(el.nak); nakG.gorunur = true
   nakG.adimda = a => { ses.adim(a, mod == 'acilis' ? null : el!.nak); if (mod == 'acilis') return }
 }
@@ -73,18 +76,28 @@ function gunSec(el: number): GunHali | undefined {
 const tohum = (): number => Math.floor(Math.random() * 2 ** 31)
 const botAdlari = (n: number): string[] => [...BOT_AD].sort(() => Math.random() - 0.5).slice(0, n)
 
+/** Kaçışı albüme işler; ilk kez kaçtığı eşya ve açılan ayakkabı için sonuç yazısı döner. */
+function kacisYaz(kod: string, ad: string): string {
+  if (!albumeYaz(kod, 'kac')) return ''
+  const n = kacti(), i = CIFTLER.findIndex(c => c.esik == n)
+  if (i < 0) return ` Albüme yeni eşya: ${ad}!`
+  if (!kayit.ciftSecti) { kayit.cift = i; sakla() }
+  return ` Yeni ayakkabı kazandın: ${CIFTLER[i]!.ad}!`
+}
+/** Kaç ayrı eşya olarak kaçtı. */
+function kacti(): number { return TURLER.filter(t => kayit.album[t]?.kac).length }
 function acilis(): void {
   mod = 'acilis'; ben = null; document.body.dataset.mod = mod
   elKur({ nakAd: '', nakKim: null, saklananlar: botAdlari(4).map(ad => ({ ad, kim: null })), tohum: tohum(), hazirlik: 0.1, sure: 600 }, Math.floor(Math.random() * 4))
   for (const s of el!.saklananlar) s.zarT = 0
   kam.gec('acilis', true); goster('hud', false); goster('sonuc', false); goster('album', false); goster('acilis', true)
-  const n = TURLER.filter(t => kayit.album[t]?.kac).length; yaz('albumB', `Albüm ${n}/${TURLER.length}`)
+  const n = kacti(); yaz('albumB', `Albüm ${n}/${TURLER.length}`)
   muzik(0.5)
 }
 function basla(r: Rol): void {
   mod = 'el'; kayit.el++; sakla()
   const huy = kayit.gun % HUYLAR.length, zor = Math.min(4, Math.floor(kayit.gun / HUYLAR.length)), ad = botAdlari(3)
-  elKur({ nakAd: r == 'nak' ? 'Sen' : HUYLAR[huy]!.ad, nakKim: r == 'nak' ? 'ben' : null, saklananlar: ad.map((a, i) => (r == 'sak' && i == 0 ? { ad: 'Sen', kim: 'ben' } : { ad: a, kim: null })), tohum: tohum(), zor, hazirlik: r == 'nak' ? 6 : KURAL.hazirlik, gun: gunSec(kayit.el) }, huy)
+  elKur({ nakAd: r == 'nak' ? 'Sen' : HUYLAR[huy]!.ad, nakKim: r == 'nak' ? 'ben' : null, saklananlar: ad.map((a, i) => (r == 'sak' && i == 0 ? { ad: 'Sen', kim: 'ben', cift: kayit.cift } : { ad: a, kim: null })), tohum: tohum(), zor, hazirlik: r == 'nak' ? 6 : KURAL.hazirlik, gun: gunSec(kayit.el) }, huy)
   sahneAc(r, r == 'sak' ? el!.saklananlar[0]! : null)
   if (ben) el!.tekOyuncu = 0
 }
@@ -109,11 +122,11 @@ function lobi(kod?: string): void {
   const link = (): void => { yaz('lobiLink', u.href.replace(/^https?:\/\//, '')); $('#lobiLink').dataset.u = u.href; $('#lobiQr').innerHTML = renderSVG(u.href, { ecc: 'M', border: 2, whiteColor: '#fffaf0', blackColor: '#2a1a10' }) }
   link(); if (/^(localhost|127\.)/.test(location.hostname)) fetch('/adres').then(r => r.json()).then((a: string[]) => { if (a[0]) { u.hostname = a[0]; link() } }).catch(() => {})
   yaz('lobiY', 'Bağlanıyor…'); goster('acilis', false); goster('sonuc', false); goster('lobi', true); lobiCiz()
-  bag = new Bag(k, adim_(), bagMesaj)
+  bag = new Bag(k, adim_(), kayit.cift, bagMesaj)
 }
 function lobiCiz(): void {
   const L = bag?.kisiler ?? [], b = L.filter(k => k.bagli).length, kur = !!bag?.kurucu
-  $('#lobiKisi').replaceChildren(...L.map(k => { const s = document.createElement('span'); s.textContent = k.ad; s.className = (k.kim == KIM ? 'ben' : '') + (k.bagli ? '' : ' bos'); return s }))
+  $('#lobiKisi').replaceChildren(...L.map(k => { const s = document.createElement('span'), im = document.createElement('img'); im.src = ikon(`ayak-${Math.min(k.cift, CIFTLER.length - 1)}`); im.alt = ''; s.append(im, k.ad); s.className = (k.kim == KIM ? 'ben' : '') + (k.bagli ? '' : ' bos'); return s }))
   goster('lobiBasla', kur); etkin('lobiBasla', b > 1)
   if (L.length) yaz('lobiY', b < 2 ? 'Arkadaşların linki açsın. Aynı Wi-Fi’da olun.' : kur ? `${b} kişi hazır. Boş yerleri botlar doldurur.` : 'Kurucunun başlatması bekleniyor…')
 }
@@ -130,7 +143,7 @@ function elKurAg(): void {
   for (const k of bagli) puan[k.kim] ??= 0
   yapan = [...yapan, nak.kim]
   const diger = bagli.filter(s => s !== nak), bot = botAdlari(Math.max(0, 3 - diger.length))
-  const kur: Kurulum = { nakAd: nak.ad, nakKim: nak.kim, saklananlar: [...diger.map(d => ({ ad: d.ad, kim: d.kim as string | null })), ...bot.map(ad => ({ ad, kim: null }))], tohum: tohum(), liste: diger.length > 3 ? 10 : 8, gun: gunSec(++odaEl) }
+  const kur: Kurulum = { nakAd: nak.ad, nakKim: nak.kim, saklananlar: [...diger.map(d => ({ ad: d.ad, kim: d.kim as string | null, cift: d.cift })), ...bot.map(ad => ({ ad, kim: null }))], tohum: tohum(), liste: diger.length > 3 ? 10 : 8, gun: gunSec(++odaEl) }
   const m: Mesaj = { t: 'el', kur, yapan, puan, mac: macNo }
   bag!.yolla(m); agEl(m)
 }
@@ -140,7 +153,7 @@ function agEl(m: Extract<Mesaj, { t: 'el' }>): void {
   elKur(m.kur, 0); const b = el!.saklananlar.find(s => s.kim == KIM) ?? null
   sahneAc(m.kur.nakKim == KIM ? 'nak' : b ? 'sak' : 'izle', b)
 }
-function bagMesaj(m: Parameters<ConstructorParameters<typeof Bag>[2]>[0]): void {
+function bagMesaj(m: Parameters<ConstructorParameters<typeof Bag>[3]>[0]): void {
   if (m.t == 'dolu') { yaz('lobiY', 'Bu oda dolu (en çok 6 kişi).'); return }
   if (m.t == 'koptu') { if (mod == 'el') { if (el instanceof UzakEl) el.esitle = true; bekletKopan('Bağlantın koptu, yeniden deneniyor…') } else yaz('lobiY', 'Bağlanamadı, yeniden deniyor…'); return }
   if (m.t == 'kisiler') {
@@ -303,7 +316,7 @@ function sonucGoster(): void {
   if (rol == 'sak') {
     const k = ben!, e = k.esya.tur.ad
     iyi = k.durum == 'kamyonda' || (k.durum == 'evde' && k.sefer > 0); const p = topla(k)
-    if (k.durum == 'evde' && k.sefer) { b = 'Kıl payı!'; a = `Süre bitti, son seferin yarım kaldı. Önceki ${k.sefer > 1 ? 'seferlerin' : 'seferin'} cebinde.` } else if (iyi) { b = k.sefer > 1 ? `${k.sefer} kez kaçtın!` : 'Kaçtın!'; a = `${o.k.nakAd} seni ${Math.max(1, Math.round(k.metre))} metre taşıdı${k.bakildi > 3 ? `, ${Math.round(k.bakildi)} saniye baktı` : ''}, ruhu duymadı.`; const ilk = albumeYaz(k.esya.tur.kod, 'kac'); if (ilk) a += ` Albüme yeni eşya: ${e}!` } else if (k.durum == 'yakalandi') { b = 'Çivilendin!'; a = k.sefer ? `${k.sefer} seferin puanı yandı. ${e} biraz fazla canlıydı.` : `${o.k.nakAd} seni tanıdı. ${e} biraz fazla canlıydı.` } else { b = 'Evde unutuldun'; a = 'Kamyon sensiz gitti. Listedeki eşyaya dönüşüp görünür bir yerde dur.' }
+    if (k.durum == 'evde' && k.sefer) { b = 'Kıl payı!'; a = `Süre bitti, son seferin yarım kaldı. Önceki ${k.sefer > 1 ? 'seferlerin' : 'seferin'} cebinde.` } else if (iyi) { b = k.sefer > 1 ? `${k.sefer} kez kaçtın!` : 'Kaçtın!'; a = `${o.k.nakAd} seni ${Math.max(1, Math.round(k.metre))} metre taşıdı${k.bakildi > 3 ? `, ${Math.round(k.bakildi)} saniye baktı` : ''}, ruhu duymadı.`; a += kacisYaz(k.esya.tur.kod, e) } else if (k.durum == 'yakalandi') { b = 'Çivilendin!'; a = k.sefer ? `${k.sefer} seferin puanı yandı. ${e} biraz fazla canlıydı.` : `${o.k.nakAd} seni tanıdı. ${e} biraz fazla canlıydı.` } else { b = 'Evde unutuldun'; a = 'Kamyon sensiz gitti. Listedeki eşyaya dönüşüp görünür bir yerde dur.' }
     puanYaz(p, puanla(k).map(q => `${q.ad} ${q.p}`).join(' + ') || 'Puan yok', 'rekor'); for (const n of [5, 9, 13]) y.push([`${n} puan`, p >= n])
     if (iyi) { kayit.gun++; kayit.enIyi = Math.max(kayit.enIyi, kayit.gun) } else kayit.gun = Math.floor(kayit.gun / HUYLAR.length) * HUYLAR.length
     sakla()
@@ -333,7 +346,7 @@ function sonucAg(): void {
     d.className = q.kim == KIM ? 'ben' : ''; im.alt = ''; im.src = q.im ? ikon(q.im) : '/ikon.svg'; a.textContent = q.ad; n.textContent = `${q.ne} · +${q.p}`; b.textContent = String(puan[q.kim!] ?? 0); d.append(im, a, n, b); return d
   }))
   goster('sonuc', true); goster('degis', false); sonucDugme(); const b = o.saklananlar.find(q => q.kim == KIM); if (b ? b.durum == 'kamyonda' : s.kacak == 0) ses.kazan(); else ses.kaybet()
-  if (b) { if (b.durum == 'kamyonda') albumeYaz(b.esya.tur.kod, 'kac') }
+  if (b?.durum == 'kamyonda') { const y = kacisYaz(b.esya.tur.kod, b.esya.tur.ad); if (y) yaz('sonY', y.trim()) }
 }
 let sayildi = false
 function sonucDugme(): void { if (!bag) return; const k = bag.kurucu; goster('tekrar', k); yaz('tekrar', macBitti() ? 'Yeni maç' : 'Sonraki el'); if (!k) yaz('sonY', 'Kurucu sonraki eli başlatacak…') }
@@ -369,10 +382,19 @@ uzerine('paylas', async () => {
 })
 uzerine('ses', () => { const a = sesDegis(); $('#sesB').setAttribute('aria-pressed', String(!a)) }); $('#sesB').setAttribute('aria-pressed', String(!sesAcik))
 uzerine('album', () => {
-  ses.dugme(); const n = TURLER.filter(t => kayit.album[t]?.kac).length
-  yaz('albumY', `${n} eşya olarak kaçtın. ${TURLER.length - n} tane kaldı.`)
-  $('#albumI').innerHTML = TURLER.map(t => { const a = kayit.album[t]; return `<div class="${a?.kac ? '' : 'yk'}"><img src="${ikon(t)}" alt="" loading="lazy">${a?.gor ? TUR[t]!.ad : '???'}${a?.kac ? `<i>${a.kac}</i>` : ''}</div>` }).join(''); goster('album', true)
+  ses.dugme(); const n = kacti()
+  const yeni = CIFTLER.find(c => c.esik > n); yaz('albumY', `${n} eşyayla kaçtın. ${yeni ? `${yeni.esik - n} eşya sonra yeni ayakkabı.` : 'Hepsi tamam!'}`)
+  $('#albumI').innerHTML = TURLER.map(t => { const a = kayit.album[t]; return `<div class="${a?.kac ? '' : 'yk'}"><img src="${ikon(t)}" alt="" loading="lazy">${a?.gor ? TUR[t]!.ad : '???'}${a?.kac ? `<i>${a.kac}</i>` : ''}</div>` }).join(''); goster('album', true); ayakkabiCiz(); $('#albumK').scrollTop = 0; $('#ayakI .secili')?.scrollIntoView({ block: 'nearest', inline: 'center' })
 })
+/** Ayakkabı rafı: açılan çiftler seçilir, kilitliler kaç eşya kaldığını söyler. */
+function ayakkabiCiz(): void {
+  const n = kacti()
+  $('#ayakI').replaceChildren(...CIFTLER.map((c, i) => {
+    const b = document.createElement('button'), acik = n >= c.esik; b.type = 'button'; b.className = acik ? (i == kayit.cift ? 'secili' : '') : 'yk'; b.disabled = !acik; b.setAttribute('aria-pressed', String(i == kayit.cift))
+    b.innerHTML = `<img src="${ikon(`ayak-${i}`)}" alt=""><span>${acik ? c.ad : `${c.esik} eşya`}</span>`
+    b.addEventListener('click', e => { e.stopPropagation(); ses.dugme(); kayit.cift = i; kayit.ciftSecti = true; sakla(); ayakkabiCiz() }); return b
+  }))
+}
 uzerine('albumKapat', () => goster('album', false))
 
 // ---------- kare ----------
@@ -488,8 +510,10 @@ function resimCek(): Record<string, string> {
   const resim: Record<string, string> = {}, n = 192, rt = new T.WebGLRenderTarget(n, n, { type: T.HalfFloatType, samples: 4 }), s = new T.Scene(), k = new T.PerspectiveCamera(26, 1, 0.05, 20), l = new T.DirectionalLight('#fff2dd', 5)
   s.environment = S.environment; s.environmentIntensity = 1.6; l.position.set(-2, 3, 3); s.add(l)
   const b = new Uint16Array(n * n * 4), c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!; R.setClearColor(0, 0)
-  for (const t of TURLER) {
-    const g = kalipler[TUR[t]!.gor[0]!]!.clone(true); g.visible = true; g.position.set(0, 0, 0); g.traverse(o => { if (o.name == 'golge') o.visible = false }); g.rotation.y = -0.45; s.add(g); g.updateMatrixWorld(true)
+  const L: [string, T.Object3D][] = TURLER.map(t => { const g = kalipler[TUR[t]!.gor[0]!]!.clone(true); g.visible = true; g.position.set(0, 0, 0); g.traverse(o => { if (o.name == 'golge') o.visible = false }); g.rotation.y = -0.45; return [t, g] })
+  CIFTLER.forEach((_, i) => { const g = new T.Group(); for (const y of [-1, 1]) { const a = ayakkabi(i); a.position.set(y * 0.075, 0, y * 0.04); a.rotation.y = 0.75 + y * 0.12; g.add(a) } L.push([`ayak-${i}`, g]) })
+  for (const [t, g] of L) {
+    s.add(g); g.updateMatrixWorld(true)
     const q = new T.Box3(); g.traverse(o => { if ((o as T.Mesh).isMesh && o.name != 'golge') q.expandByObject(o) })
     const m = q.getCenter(V()), y = V(0, 0.34, 1).normalize(), sag = V(1, 0, 0), ust = V().crossVectors(y, sag)
     let e = 0; for (const dx of [q.min.x, q.max.x]) for (const dy of [q.min.y, q.max.y]) for (const dz of [q.min.z, q.max.z]) { const p = V(dx, dy, dz).sub(m); e = Math.max(e, Math.abs(p.dot(sag)), Math.abs(p.dot(ust))) }

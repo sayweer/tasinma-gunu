@@ -6,6 +6,7 @@ import { Solan } from './solan.ts'
 import { TUR, TURLER } from '../cekirdek/katalog.ts'
 import { zemin } from '../cekirdek/oda.ts'
 import { aci, kis, sonum, yum } from '../cekirdek/sayi.ts'
+import { ayakkabi } from './ayakkabi-gorunum.ts'
 import { S, esya as kalip, yan } from './dunya.js'
 
 const GOZ = olculer as unknown as Record<string, { goz: [number, number, number, number] }>
@@ -71,6 +72,8 @@ export class EsyaGorunum {
   golge: T.Mesh | null = null
   private gozler: Gozler | null = null
   private ayaklar: T.Group[] = []
+  /** Giydiği ayakkabı çifti (CIFTLER sırası); canlanmadan önce verilir. */
+  cift = 0
   private gor = ''
   private es = 0
   private esH = 0
@@ -112,7 +115,7 @@ export class EsyaGorunum {
   private canliKur(): void {
     if (this.gozler) return
     this.gozler = new Gozler(); this.gozler.yerlestir(this.gor); this.govde.add(this.gozler.kok)
-    for (let i = 0; i < 2; i++) { const a = modelKopya('ayak').g; this.kok.add(a); this.ayaklar.push(a) }
+    for (let i = 0; i < 2; i++) { const a = ayakkabi(this.cift); this.kok.add(a); this.ayaklar.push(a) }
   }
   /** Slot gösterisi: eşya sırayla başka eşyalara benzer, sonra yerine oturur. */
   donusGoster(sn: number): void { this.donT = this.donS = sn; this.slotT = 0; this.canliKur() }

@@ -8,7 +8,7 @@ import { oku, yazD } from './depo.ts'
 import { TUR, TURLER } from './cekirdek/katalog.ts'
 import { aci, sonum, uzaklik } from './cekirdek/sayi.ts'
 
-export interface Kisi { kim: string; ad: string; bagli: boolean }
+export interface Kisi { kim: string; ad: string; cift: number; bagli: boolean }
 export type Mesaj =
   | { t: 'el'; kur: Kurulum; yapan: string[]; puan: Record<string, number>; mac: number }
   | { t: 'durum'; d: Goruntu }
@@ -33,10 +33,11 @@ export class Bag {
   kod: string
   private ad: string
   private f: (m: Gelen) => void
-  constructor(kod: string, ad: string, f: (m: Gelen) => void) { this.kod = kod; this.ad = ad; this.f = f; this.ac() }
+  private cift: number
+  constructor(kod: string, ad: string, cift: number, f: (m: Gelen) => void) { this.kod = kod; this.ad = ad; this.cift = cift; this.f = f; this.ac() }
   /** Kilit ekranı, Wi-Fi sıçraması: aynı odaya kendiliğinden döner. */
   private ac(): void {
-    const w = (this.w = new WebSocket(`${location.protocol == 'https:' ? 'wss' : 'ws'}://${location.host}/es?oda=${this.kod}&kim=${KIM}&ad=${encodeURIComponent(this.ad)}`))
+    const w = (this.w = new WebSocket(`${location.protocol == 'https:' ? 'wss' : 'ws'}://${location.host}/es?oda=${this.kod}&kim=${KIM}&ad=${encodeURIComponent(this.ad)}&cift=${this.cift}`))
     w.onmessage = e => {
       let d: any
       try { d = JSON.parse(e.data as string) } catch { return }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { El, KURAL, puanla, type GunHali, type Olay, type Saklanan } from '../src/cekirdek/el.ts'
 import { Esya } from '../src/cekirdek/esya.ts'
+import { ayakkabiDagit, CIFTLER } from '../src/cekirdek/ayakkabi.ts'
 import { gorur } from '../src/cekirdek/gorus.ts'
 import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
 import { DUZLUKLER, SINIR } from '../src/cekirdek/oda.ts'
@@ -159,4 +160,12 @@ test('karar süresi dolan, başkası oynarken de geri sızamaz', () => {
 
 test('el bitince yürüyen nakliyeci durur, duvardan geçip gitmez', () => {
   const { o, ilerle } = kur(8, 1); o.nak.yerlestir(0.9, 0.5, Math.PI); ilerle(0.6, () => { o.nak.gir.z = -1 }); assert.ok(o.nak.hiz > 1); o.bitir('sure'); const z = o.nak.z; ilerle(4); assert.ok(z - o.nak.z < 0.5, `${(z - o.nak.z).toFixed(2)} m`)
+})
+
+test('herkesin ayakkabısı ayrı; isteyen önce alır, bozuk istek düz renge düşer', () => {
+  for (let t = 0; t < 40; t++) {
+    const d = ayakkabiDagit([8, 0, 0, null, null], t); assert.equal(d[0], 8); assert.equal(d[1], 0); assert.equal(new Set(d).size, 5); assert.ok(d.slice(2).every(k => k < 6))
+    assert.deepEqual(ayakkabiDagit([8, 0, 0, null, null], t), d, 'her cihazda aynı')
+  }
+  assert.ok(ayakkabiDagit([99, -3, 5], 7).every(k => k >= 0 && k < CIFTLER.length)); assert.equal(CIFTLER.at(-1)!.esik, TURLER.length)
 })
