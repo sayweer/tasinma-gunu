@@ -55,13 +55,13 @@ def yer_golgesi(o,ad,n=128):
 def disa(o,ad,**ek):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o
     for k,v in ek.pop('oz',{}).items(): o[k]=v
-    bpy.ops.export_scene.gltf(filepath=os.path.join(C,ad+'.glb'),export_format='GLB',use_selection=True,export_extras=True,export_materials='PLACEHOLDER',export_yup=True,**ek)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(C,ad+'.glb'),export_format='GLB',use_selection=True,export_extras=True,export_materials='EXPORT',export_yup=True,**ek)
 def sadelestir(o,hedef):
     n=sum(len(p.vertices)-2 for p in o.data.polygons)
     if n>hedef: m=o.modifiers.new('d','DECIMATE'); m.ratio=hedef/n; bpy.context.view_layer.objects.active=o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.object.modifier_apply(modifier='d')
     return o
-def kaydet(ad,R,O,N,nq=1024):
-    kucult=lambda a:a.reshape(a.shape[0]//2,2,a.shape[1]//2,2,-1).mean((1,3)); yaz(ad+'-renk.webp',srgbe(R),90); yaz(ad+'-orm.webp',kucult(O),82)
+def kaydet(ad,R,O,N,nq=1024):                                                   # R zaten sRGB kodlu gelir (8 bit resim)
+    kucult=lambda a:a.reshape(a.shape[0]//2,2,a.shape[1]//2,2,-1).mean((1,3)); yaz(ad+'-renk.webp',R,90); yaz(ad+'-orm.webp',kucult(O),82)
     if N is not None: yaz(ad+'-nor.webp',N,90)
 YUM={'berjer':lambda:koltuk('berjer',.92,kadife('sari','#dc9c12','#f3b822'),birles=False),'berjer2':lambda:koltuk('berjer2',.92,kadife('mavi','#17479c','#2360c4'),birles=False),'kanepe':lambda:koltuk('kanepe',2.05,kadife('kirmizi','#940f20','#b51a2c'),2,False,.34,.13,birles=False)}
 if __name__=='__main__':
@@ -71,10 +71,10 @@ if __name__=='__main__':
         for p in P:
             if '-civi' in p.name: continue
             q=p.copy(); q.data=p.data.copy(); bpy.context.collection.objects.link(q); L.append(q)
-        ust=tekle('ust',P); alt=sadelestir(tekle(ad,L),11000 if ad=='kanepe' else 8000); uv_ac(alt); R,O,N=pisir(ust,alt,ad); ust.hide_render=True
+        [q.data.uv_layers.remove(u) for q in L for u in list(q.data.uv_layers)]; ust=tekle('ust',P); alt=sadelestir(tekle(ad,L),11000 if ad=='kanepe' else 8000); uv_ac(alt); R,O,N=pisir(ust,alt,ad); ust.hide_render=True
     else:
         o=esyalar.HEPSI[ad]()
-        if ad=='hali': alt=o; u=o.data.uv_layers[0]; m=o.data; g=yer_golgesi; bpy.ops.object.select_all(action='DESELECT'); disa(alt,ad); print('BITTI',ad,len(m.polygons)); sys.exit()
+        if ad=='hali': alt=o; [setattr(alt.material_slots[i],'material',bpy.data.materials.new('w-'+alt.material_slots[i].material.name)) for i in range(len(alt.material_slots))]; u=o.data.uv_layers[0]; m=o.data; g=yer_golgesi; bpy.ops.object.select_all(action='DESELECT'); disa(alt,ad); print('BITTI',ad,len(m.polygons)); sys.exit()
         for u in list(o.data.uv_layers): o.data.uv_layers.remove(u)
         alt=o; uv_ac(alt); R,O,N=pisir(o,alt,ad,1024 if ad in('saat','sifonyer','sehpa','bitki') else 512)
     kaydet(ad,R,O,N); oz=yer_golgesi(alt,ad); b=[Vector(c) for c in alt.bound_box]; oz.update(en=max(v.x for v in b)-min(v.x for v in b),derin=max(v.y for v in b)-min(v.y for v in b),boy=max(v.z for v in b))

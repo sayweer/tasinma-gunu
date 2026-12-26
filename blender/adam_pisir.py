@@ -33,7 +33,7 @@ for p in P:
             if d>.01: g.add(np.nonzero(x==d)[0].tolist(),float(d),'REPLACE')
     n=sum(len(f.vertices)-2 for f in q.data.polygons); h={'kafa':1700,'sakal':900,'sac':500,'kep':700,'kep-on':200,'siper':500,'gomlek':2600,'yelek':1700,'serit':1100,'kot':2200,'eldiven':2400,'bot':1300,'taban':400,'kemer':350,'canta':350,'kapak':120,'manset':350,'biyik':160,'kas':120,'bagcik':90}.get(ad)
     if h: sadelestir(q,h)
-    L.append(q)
+    [q.data.uv_layers.remove(u) for u in list(q.data.uv_layers)]; L.append(q)
 ust=tekle('ust',P); alt=tekle('nakliyeci',L); uv_ac(alt,pay=.003); print('ALT',sum(len(p.vertices)-2 for p in alt.data.polygons),round(time.time()-t,1)); R,O,N=pisir(ust,alt,'nakliyeci',1024 if '--hizli' in sys.argv else 1536,48,.010); ust.hide_render=True
 kaydet('nakliyeci',R,O,N); bpy.data.objects.remove(ust); alt.data.materials.clear(); alt.data.materials.append(bpy.data.materials.new('nakliyeci'))
 ar=bpy.data.armatures.new('iskelet'); ao=bpy.data.objects.new('iskelet',ar); bpy.context.collection.objects.link(ao); bpy.ops.object.select_all(action='DESELECT'); ao.select_set(True); bpy.context.view_layer.objects.active=ao; bpy.ops.object.mode_set(mode='EDIT')
@@ -42,5 +42,5 @@ for ad,a,b,u in KE: kemik(ad,E_[a],E_[b],u)
 for ek,sg in(('.p',1),('.n',-1)):
     for ad,a,b,u in YA: kemik(ad+ek,E_[a],E_[b],u if u in('gogus','kalca') else u+ek,sg)
 bpy.ops.object.mode_set(mode='OBJECT'); alt.parent=ao; m=alt.modifiers.new('a','ARMATURE'); m.object=ao; bpy.ops.object.select_all(action='DESELECT'); ao.select_set(True); alt.select_set(True); bpy.context.view_layer.objects.active=ao
-bpy.ops.export_scene.gltf(filepath=os.path.join(C,'nakliyeci.glb'),export_format='GLB',use_selection=True,export_materials='PLACEHOLDER',export_yup=True,export_skins=True,export_animations=False,export_def_bones=False,export_influence_nb=4)
+bpy.ops.export_scene.gltf(filepath=os.path.join(C,'nakliyeci.glb'),export_format='GLB',use_selection=True,export_materials='EXPORT',export_yup=True,export_skins=True,export_animations=False,export_def_bones=False,export_influence_nb=4)
 print('BITTI nakliyeci',round(time.time()-t,1))

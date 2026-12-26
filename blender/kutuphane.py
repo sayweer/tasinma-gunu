@@ -77,6 +77,7 @@ def torna(ad,prof,mat,m=(0,0,0),seg=28,yon=None):
     n=len(prof); v=[]; q=[]
     for r,z in prof: v+=[(r*math.cos(2*math.pi*i/seg),r*math.sin(2*math.pi*i/seg),z) for i in range(seg)]
     for j in range(n-1): q+=[(j*seg+i,j*seg+(i+1)%seg,(j+1)*seg+(i+1)%seg,(j+1)*seg+i) for i in range(seg)]
+    if sum((prof[i+1][1]-prof[i][1])*(prof[i+1][0]+prof[i][0]) for i in range(n-1))<0: q=[f[::-1] for f in q]     # yüz hep dışa baksın
     o=ag(ad,v,q,mat); o.location=m
     if yon is not None: o.rotation_mode='QUATERNION'; o.rotation_quaternion=Vector((0,0,1)).rotation_difference(Vector(yon))
     return o

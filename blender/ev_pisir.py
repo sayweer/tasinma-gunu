@@ -17,6 +17,8 @@ VK=[]                                                                        # g
 for o in P:
     if o.name.split('.')[0] in('sol','on','arka','tavan','cd','cy','kayit','dik','perde','kiris') and not(o.name.startswith('dik') and o.location.x>X0_+.3): q=o.copy(); q.data=o.data.copy(); q.modifiers.clear(); bpy.context.collection.objects.link(q); VK.append(q)
 vk=tekle('vekil',VK); vk.hide_render=True; vk.data.materials.clear(); vk.data.materials.append(bpy.data.materials.new('vekil')); [vk.data.uv_layers.remove(u) for u in list(vk.data.uv_layers)]
+for o in P:                                                                 # yalnız uv0 kalsın (eğriler kendi katmanını getiriyor)
+    for u in [u for u in o.data.uv_layers if u.name!='uv0']: o.data.uv_layers.remove(u)
 e=tekle('ev',P); E.uvler(e); e.data.uv_layers.active=e.data.uv_layers['uv0']; uv_ac(e,'uv1',66,.0012); print('EV',sum(len(p.vertices)-2 for p in e.data.polygons),round(time.time()-t,1),flush=True)
 w=bpy.data.worlds.new('w'); s.world=w; bg=w.node_tree.nodes.get('Background'); bg.inputs[1].default_value=0
 s.cycles.max_bounces=8; s.cycles.diffuse_bounces=6; s.cycles.sample_clamp_indirect=6; s.cycles.use_denoising=False

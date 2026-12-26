@@ -40,7 +40,7 @@ def profil(P,a,b,ic,kesit,mat):
     a,b=Vector(a),Vector(b); n=Vector(ic); v=[]; 
     for p in(a,b): v+=[tuple(p+n*k+Vector((0,0,z))) for k,z in kesit]
     m=len(kesit); q=[(i,i+1,m+i+1,m+i) for i in range(m-1)]; t=(b-a).normalized()
-    if t.cross(Vector((0,0,1))).dot(n)<0: q=[f[::-1] for f in q]
+    if t.cross(Vector((0,0,1))).dot(n)>0: q=[f[::-1] for f in q]
     P.append(ag('profil',v,q,mat,True))
 SUP=[(.030,0),(.030,.13),(.022,.15),(.012,.165),(0,.17)]
 KOR=[(0,-.20),(.018,-.195),(.022,-.165),(.05,-.12),(.085,-.085),(.115,-.045),(.122,-.02),(.14,-.015),(.14,0)]
@@ -147,7 +147,7 @@ def ev():
         d=Vector((x-c,zz-z)) if zz>z else Vector((x-c,0)); d.normalize(); v+=[(x+d[0]*a,Y1-b,zz+d[1]*a) for a,b in kes]
     P.append(ag('kemer-perv',v,[(i*nn+j,(i+1)*nn+j,(i+1)*nn+j+1,i*nn+j+1) for i in range(len(yol)-1) for j in range(nn-1)],w)); P.append(kutu_ag('kilit',(c,Y1-.035,KEM[2]+.065),(.055,.030,.095),w,.010,2))
     hy=Y1+2.6; hd=malzeme('hol-duvar','#e2cfa8',.9)
-    P.append(duz('h1',[(KEM[0]-.25,Y1+.2,0),(KEM[0]-.25,hy,0),(KEM[0]-.25,hy,2.9),(KEM[0]-.25,Y1+.2,2.9)][::-1],hd)); P.append(duz('h2',[(KEM[1]+.25,Y1+.2,0),(KEM[1]+.25,hy,0),(KEM[1]+.25,hy,2.9),(KEM[1]+.25,Y1+.2,2.9)],hd)); P.append(duz('h3',[(KEM[0]-.25,hy,0),(KEM[1]+.25,hy,0),(KEM[1]+.25,hy,2.9),(KEM[0]-.25,hy,2.9)],hd)); P.append(duz('h4',[(KEM[0]-.25,Y1+.2,2.9),(KEM[1]+.25,Y1+.2,2.9),(KEM[1]+.25,hy,2.9),(KEM[0]-.25,hy,2.9)][::-1],hd)); P.append(duz('h5',[(KEM[0]-.25,Y1,0),(KEM[1]+.25,Y1,0),(KEM[1]+.25,hy,0),(KEM[0]-.25,hy,0)],ZEM())); P[-1].location.z=-.001
+    P.append(duz('h1',[(KEM[0]-.25,Y1+.2,0),(KEM[0]-.25,hy,0),(KEM[0]-.25,hy,2.9),(KEM[0]-.25,Y1+.2,2.9)],hd)); P.append(duz('h2',[(KEM[1]+.25,Y1+.2,0),(KEM[1]+.25,hy,0),(KEM[1]+.25,hy,2.9),(KEM[1]+.25,Y1+.2,2.9)][::-1],hd)); P.append(duz('h3',[(KEM[0]-.25,hy,0),(KEM[1]+.25,hy,0),(KEM[1]+.25,hy,2.9),(KEM[0]-.25,hy,2.9)],hd)); P.append(duz('h4',[(KEM[0]-.25,Y1+.2,2.9),(KEM[1]+.25,Y1+.2,2.9),(KEM[1]+.25,hy,2.9),(KEM[0]-.25,hy,2.9)][::-1],hd)); P.append(duz('h5',[(KEM[0]-.25,Y1,0),(KEM[1]+.25,Y1,0),(KEM[1]+.25,hy,0),(KEM[0]-.25,hy,0)],ZEM())); P[-1].location.z=-.001
     kx=c; P.append(kutu_ag('kapi',(kx,hy-.02,1.03),(.44,.025,1.03),malzeme('kapi','#3f7f7c',.45),.008,2))   # holün sonunda turkuaz kapı
     for s in(-1,1): P.append(kutu_ag('kp',(kx+s*.49,hy-.02,1.05),(.05,.035,1.08),w,.008,2))
     P.append(kutu_ag('kpu',(kx,hy-.02,2.14),(.56,.04,.06),w,.008,2)); 
