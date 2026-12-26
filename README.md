@@ -22,7 +22,7 @@ Telefon açamıyorsa macOS güvenlik duvarı Node'a izin istiyordur: çıkan pen
 Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhone'da tam ekran için Safari'de Paylaş › Ana Ekrana Ekle; Android oyuna girince kendiliğinden tam ekran olur. Saklanırken ekran kilitlenmez.
 
 ## Kurallar
-- **Saklanan:** El başında rastgele bir eşyaya dönüşürsün. 13 saniyede yerini al. Durunca gerçek bir eşya gibi odaya dönersin. Nakliyeci bakarken kıpırdama.
+- **Saklanan:** El başında rastgele bir eşyaya dönüşürsün. 13 saniyede yerini al. Durunca gerçek bir eşya gibi odaya dönersin. Nakliyeci bakarken kıpırdama; ekranda yoksa turuncu şapka nereden geldiğini, kırmızıysa seni gördüğünü söyler.
 - **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. **Attığın her zar, kaçabilirsen +1 puandır (en çok 3).** Nakliyeci dönüştüğünü görürse peşine düşer. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
 - **Boy:** Küçük eşya hızlıdır, masaya ve şömineye zıplar. Büyük eşya yavaştır ama sallanınca az yalpalar.
 - **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Dibinde ses çıkarınca yakındaki iki gerçek eşya da cevap verir. Gerçek eşyalar arada kendiliğinden de öter.
