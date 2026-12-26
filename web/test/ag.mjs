@@ -40,7 +40,7 @@ try {
   }
   if (process.env.KOPMA) { // kamyona binen, salondaki bir eşyayı kamyondan dönüştürür
     const h = (await Promise.all(T.map(t => t.de('__o.hakem!=null')))).indexOf(true), k = h == 1 ? 0 : 1, no = await T[k].de('__o.ben.no'), gor = t => t.de('__o.el.L.map(e=>e.gor).join()')
-    await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.durum='kamyonda'; s.esya.kamyonda=true; s.esya.x=0; s.esya.z=8.6; s.esya.y=.967; s.zarT=0; o.sure=90; o.bildir({t:'yuklendi',e:s.esya,sira:1}) })()`)
+    await T[h].de(`(()=>{ const o=__o.el, s=o.saklananlar[${no}]; s.durum='kamyonda'; s.esya.kamyonda=true; s.esya.x=0; s.esya.z=8.6; s.esya.y=.967; s.zarT=0; s.karar=60; o.sure=90; o.bildir({t:'yuklendi',e:s.esya,sira:1}) })()`)
     await T[k].bekle(`__o.ben.durum=='kamyonda'&&__o.kam.bakis=='izle'&&!document.querySelector('#bZar').classList.contains('yok')&&document.querySelector('#bZip').classList.contains('yok')`, 7000); const once = await gor(T[h]); if (process.env.FOTO) await T[k].foto(process.env.FOTO + '-kamyon.jpg')
     await T[k].de(`document.querySelector('#bZar').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await uyu(900); const [x, y] = [await gor(T[h]), await gor(T[k])]; say('kamyondan zar iki cihazda da aynı eşyayı dönüştürdü', x != once && x == y)
     // bacadan geri sızar: iki cihazda da aynı yeni eşya, aynı yerde; puanı cebinde durur
