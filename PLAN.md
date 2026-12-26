@@ -1,12 +1,23 @@
-# Taşınma Günü: tek odalık görüntü denemesi
+# Taşınma Günü: durum ve plan
 
-Hedef: referans 5'teki salonun ışığını ve rengini telefon tarayıcısında veren tek oda. Oynanış yok.
-Cihazlar: iPhone 16 Pro, Realme C55 (zayıf olan ölçüt), MacBook Air M2. Tarayıcıdan açılır.
+Güncelleme: 2026-12-26 gecesi. Kullanıcı uyurken tam yetkiyle ilerliyor. Oyun kuralları: `../research_notes/Taşınma Günü/ortak-karar.md`.
+Cihazlar: iPhone 16 Pro, Realme C55 (en zayıf ölçüt), MacBook Air M2. Tarayıcıdan, linkle.
 
-- [ ] Blender kur; komut satırından betikle çalıştığını doğrula
-- [ ] Salon: parke, duvar, süpürgelik, kornişler, pencereler, şömine, kitaplık. Doğrula: Blender karesi referansla yan yana
-- [ ] Eşyalar: sarı berjer, kırmızı kanepe, sehpa, abajur, sarkaçlı saat, bitki, halı. Doğrula: her biri uzaktan tanınıyor
-- [ ] Nakliyeci: şapka, kareli gömlek, turuncu yelek, eldiven, kemer; iskelet ve taşıma yürüyüşü. Doğrula: 4 açıdan kare
-- [ ] Işığı pişir (sabit ev), hareketli eşyaya canlı gölge
-- [ ] three.js sayfası: kamera, yürüyen nakliyeci, telefon ve bilgisayar. Doğrula: konsol hatası yok, kare süresi ve dosya boyu ölçüldü
+## 1. Görüntü denemesi
+- [x] Blender betikle çalışıyor (5.3.1)
+- [x] Salon, eşyalar, nakliyeci: referans 5'in ışığı ve renkleri, "pahalı oyuncak" stili
+- [x] Işık haritası + canlı güneş gölgesi, parkede gerçek yansıma
+- [x] Yürüyüş (ayak kaymıyor), koltuğu kavrayıp taşıma, "arkanı dönünce koltuk kıpırdıyor" sahnesi
+- [x] Ön duvar, açık kapı, dışarıda kamyon
+- [ ] Zayıf telefon yolu: güneş haritada, yansıma kapalı, dokular yarım
+- [ ] Son kalite ışık pişirmesi (tek başına çalışmalı; Chrome açıkken bellek yetmiyor)
 - [ ] Kullanıcı kendi telefonlarında açar ve karar verir
+
+## 2. Oynanabilir ilk deneme (aynı oda)
+Codex ile netleşiyor; ayrıntı aşağıya.
+
+## Bilinen tuzaklar
+- İki Blender aynı anda pişirirse ekran kartı belleği biter, doku siyah çıkar. `hepsi.sh` sırayla çalışır ve hatada durur.
+- Blender'da 8 bit resmin pikselleri sRGB kodlu gelir; ikinci kez kodlama rengi soldurur.
+- `dedup()` aynı görünen malzemeleri birleştirir; yalnız accessor ve texture için aç.
+- Başsız Chrome'un kare/sn değeri büyük pencerede yanıltıcı; `?kare` ile `__olc()` kullan.
