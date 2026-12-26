@@ -11,6 +11,7 @@ import { TUR, TURLER } from '../src/cekirdek/katalog.ts'
 import { DUZLUKLER, SINIR, odayaBak } from '../src/cekirdek/oda.ts'
 import { aci, uzaklik } from '../src/cekirdek/sayi.ts'
 import { Kedi } from '../src/cekirdek/kedi.ts'
+import { Yazilar, okuma } from '../src/mesaj.ts'
 import { gunlukEl, gunlukIsle, tarihYaz } from '../src/gunluk.ts'
 import { acikGun, gunBitti, gunu, zorluk, type Yol } from '../src/hafta.ts'
 import { lig } from './lig.ts'
@@ -363,4 +364,13 @@ test('nakliyecinin seçtiği sipariş ilk acele yük olur', () => {
 test('usta bot, insan nakliyecinin ekranındayken yürümez; acemi yürür', () => {
   const yol = (usta: number, ekranda: boolean): number => { const { o, ilerle } = kur(9, 2), s = o.saklananlar[1]!; o.kediler.length = 0; new BotSaklanan(o, s, usta); o.nak.yerlestir(3.6, 2.4, 0); let m = 0, x = s.esya.x, z = s.esya.z; ilerle(20, () => { s.ekranda = ekranda; m += Math.hypot(s.esya.x - x, s.esya.z - z); x = s.esya.x; z = s.esya.z }); return m }
   assert.ok(yol(1, false) > 0.5); assert.ok(yol(1, true) < 0.05); assert.ok(yol(0, true) > 0.5)
+})
+test('yazılar: haber dersi silemez, uyarı her şeyin önüne geçer, okunmayan ders sayılmaz', () => {
+  const geri: string[] = [], y = new Yazilar(d => geri.push(d)), gec = (sn: number, mesgul = false): void => { for (let i = 0; i < sn * 60; i++) y.adim(1 / 60, mesgul) }
+  y.ekle('Solda sürükle: yürü. Sağda sürükle: çevrene bak.', 3, 1, 'yuru'); gec(0.3); y.ekle('Badem yakalandı', 1.6); assert.match(y.simdi!.metin, /yürü/); gec(3.2); assert.equal(y.simdi, null, 'bekleyen haber eskir'); assert.deepEqual(geri, [])
+  y.ekle('Halka bitince ses çıkarırsın', 3, 1, 'ses'); gec(0.2); y.ekle('Ok çıkınca o yöne KAYDIR!', 3, 2); assert.match(y.simdi!.metin, /KAYDIR/); assert.deepEqual(geri, ['ses'], 'okunmadan silinen ders geri verilir')
+  y.ekle('Badem kamyondan zar attı', 1.6); assert.match(y.simdi!.metin, /KAYDIR/); y.ekle('Dengeni korudun!', 1.3, 2); assert.match(y.simdi!.metin, /korudun/); gec(2)
+  y.ekle('Nakliyeci dışarıda: ZAR AT!', 3, 1, 'zar'); y.duyuru(); assert.match(y.simdi!.metin, /ZAR/); gec(4); y.sil()
+  y.ekle('Bir haber', 2); y.duyuru(); assert.equal(y.simdi, null); y.ekle('Uyarı', 1, 2); y.ekle('Ders metni burada', 2, 1, 'd'); gec(2, true); assert.equal(y.simdi, null, 'ders büyük duyurunun bitmesini bekler'); gec(0.1); assert.match(y.simdi!.metin, /Ders/)
+  assert.ok(okuma('tek') < 1 && okuma('Solda sürükle: yürü. Sağda sürükle: çevrene bak.') > 2)
 })

@@ -2,6 +2,7 @@
 import { HUNER, type Huner } from './cekirdek/katalog.ts'
 import { sesAc } from './ses.ts'
 import { uyanikTut } from './uyanik.ts'
+import { Yazilar, type Onem } from './mesaj.ts'
 
 export const $ = <E extends HTMLElement = HTMLElement>(s: string): E => document.querySelector<E>(s)!
 export const gir = { x: 0, z: 0, bakDX: 0, bakDY: 0 }
@@ -81,10 +82,15 @@ for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, () => { 
 export const yaz = (id: string, t: string | number): void => { const e = $('#' + id), s = String(t); if (e.textContent !== s) e.textContent = s }
 export const goster = (id: string, v: boolean): void => { $('#' + id).classList.toggle('yok', !v) }
 export const etkin = (id: string, v: boolean): void => { $('#' + id).toggleAttribute('data-kapali', !v) }
-let ipT = 0, afT = 0
-export function ipucu(t: string, s = 3): void { const e = $('#ipucu'); e.textContent = t; e.classList.add('gor'); clearTimeout(ipT); ipT = window.setTimeout(() => e.classList.remove('gor'), s * 1000) }
-export function afis(b: string, y = '', s = 1.8): void { yaz('afisB', b); yaz('afisY', y); $('#afis').classList.add('gor'); $('#ipucu').classList.remove('gor'); clearTimeout(afT); afT = window.setTimeout(() => $('#afis').classList.remove('gor'), s * 1000) }
-export const yaziSil = (): void => { $('#ipucu').classList.remove('gor'); $('#afis').classList.remove('gor') }
+let afT = 0, dersGeri: (ad: string) => void = () => {}
+const yazilar = new Yazilar(ad => dersGeri(ad))
+/** Okunamadan silinen dersi geri alan işlev. */
+export const dersGeriAl = (f: (ad: string) => void): void => { dersGeri = f }
+/** Her karede: sıradaki yazıyı gösterir. */
+export function yaziAdim(dt: number): void { yazilar.adim(dt, $('#afis').classList.contains('gor')); const y = yazilar.simdi, e = $('#ipucu'); if (y && e.textContent != y.metin) e.textContent = y.metin; e.classList.toggle('gor', !!y) }
+export function ipucu(t: string, s = 3, onem: Onem = 0, ders: string | null = null): void { yazilar.ekle(t, s, onem, ders) }
+export function afis(b: string, y = '', s = 1.8): void { yaz('afisB', b); yaz('afisY', y); $('#afis').classList.add('gor'); yazilar.duyuru(); clearTimeout(afT); afT = window.setTimeout(() => $('#afis').classList.remove('gor'), s * 1000) }
+export const yaziSil = (): void => { yazilar.sil(); $('#ipucu').classList.remove('gor'); $('#afis').classList.remove('gor') }
 /** Hüner simgeleri: hem rozette hem ses düğmesinde. */
 const HUNER_IM: Record<Huner, string> = {
   hizli: '<path d="M4 5l7 7-7 7M12 5l7 7-7 7"/>', yayli: '<path d="M6 21l12-3-12-3 12-3-12-3M12 9V2.5M8.5 5.5 12 2l3.5 3.5"/>', yanki: '<path d="M4.5 12h.01M9 8a6 6 0 0 1 0 8M13.5 5a10.5 10.5 0 0 1 0 14M18 2.5a15 15 0 0 1 0 19"/>',

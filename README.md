@@ -26,6 +26,7 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 
 ## Kurallar
 - **Saklanan:** El başında rastgele bir eşyaya dönüşürsün. 13 saniyede yerini al. Durunca gerçek bir eşya gibi odaya dönersin. Nakliyeci bakarken kıpırdama; ekranda yoksa turuncu şapka nereden geldiğini, kırmızıysa seni gördüğünü söyler.
+- **İlk el:** Yalnız yürümek, zıplamak ve durmak vardır; zar ve hünerler ikinci elde açılır. İlk iki sallanma ağır çekimdir, oku görüp kaydırmayı öğrenirsin.
 - **Göz işareti:** Nakliyeci sana bakıyorsa "Seni görüyor" yazar. Nakliyeci bir arkadaşınsa sana dönük olmasa da kamerasına girebilirsin: o zaman "Ekranında" yazar.
 - **Zar:** 14 saniyede bir yeniden dönüşebilirsin; ne çıkarsa o. **Zar, kaçabilirsen puandır: hazırlıkta +1, nakliyeci geldikten sonra her biri +2 (en çok 5).** Nakliyeci dönüştüğünü görürse peşine düşer. Bulunduğun türün son yükü kamyona giderse kendiliğinden dönüşürsün.
 - **Boy:** Küçük eşya hızlıdır, masaya ve şömineye zıplar. Büyük eşya yavaştır ama sallanınca az yalpalar.

@@ -12,6 +12,7 @@ async function telefon() {
   await t.dokun(bx, by); await t.bekle(`__o.mod=='el'&&__o.ben`); say('telefon: "Eşyaya dönüş" düğmesi eli açtı', true); await uyu(1500)
   await t.de(`__o.ben.esya.donus('ordek'); __karsi(__o.ben.esya,2.4)`); const a = await t.de('[__o.ben.esya.x,__o.ben.esya.z]'); await t.sur(90, 560, 90, 480, 0.7); const b = await t.de('[__o.ben.esya.x,__o.ben.esya.z]'); say('telefon: sürükleyince yürüyor', Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.4, Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2) + ' m')
   await t.dokun(...await orta('bZip')); await uyu(120); say('telefon: zıplıyor', await t.de('!__o.ben.esya.yerde')); await uyu(900)
+  say('telefon: ilk elde zar düğmesi yok, ikincide var', await t.de(`document.querySelector('#bZar').classList.contains('yok')`)); await t.de('__o.kayit.el=2'); await uyu(80)
   await t.de('__o.ben.zarT=0'); const k = await t.de('__o.ben.esya.tur.kod'); await uyu(80); await t.dokun(...await orta('bZar')); await uyu(150); say('telefon: zar başka eşyaya çeviriyor', k != await t.de('__o.ben.esya.tur.kod'))
   await t.de(`__o.el.hazirlik=.01; __o.el.nakBot.adim=()=>{}`); await t.bekle(`__o.el.evre=='tasi'`); await uyu(900); await t.de(`__karsi(__o.ben.esya); __o.el.kaldir(__o.ben.esya)`); await t.bekle(`__o.ben.durum=='kucakta'&&!__o.el.nak.mesgul`)
 // Tepki süresi kural testlerinde ölçülür; burada makine yükünden bağımsız olarak kaydırmanın doğru yönde oyuna vardığına bakılır.
