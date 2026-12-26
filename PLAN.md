@@ -9,14 +9,17 @@ Cihazlar: iPhone 16 Pro, Realme C55 (en zayıf ölçüt), MacBook Air M2. Taray�
 - [x] Dört huylu nakliyeci: yelek rengi, konuşma balonu, mırıltı
 - [x] Günün hâli: zar çıldırdı, istila, elektrik kesildi
 - [x] Ev kedisi; çok oyunculuda yakalanan oyuncu kedi olur, kaçan oyuncu kamyondan zar atar
+- [x] Bacadan geri sızma: "kal ya da risk al" kararı, puan dökümü, rekor, puana bağlı üç yıldız (5 / 9 / 13)
 - [x] Her zar kaçana +1 puan: ustalaşan da dönüşmeye devam etsin (el başına dönüş 3'ten 4,5'e çıktı)
 - [x] Telefon: karekodla katılma, ekran kilidini engelleme, tam ekran, ana ekran simgesi
 - [x] 2-6 cihaz: oda kodu, sırayla nakliyeci, kopma ve geri dönme, ortada giren izler
 - [x] Codex: tasarım eleştirisi ve kod incelemesi (14 bulgu, hepsi kapandı)
 - [x] Sınama: `pnpm sina` (kurallar, dokunma, 3 cihaz, kopma, yarıda giren, her kalitede görüntü)
 
-## Ölçülen (bot-bot, tür başına 50 el; insanla henüz oynanmadı)
-Kamyona varan saklanan, acemi / orta / usta: Cemal %66/66/82, Nuri %33/51/79, Recep %36/50/73, Şaban %33/49/58. Yakalanmaların çoğu sallama düellosundan gelir.
+## Ölçülen (bot-bot, tür başına 60 el; insanla henüz oynanmadı)
+El sonunda kamyonda olan saklanan, acemi / orta / usta: Cemal %54/65/78, Nuri %30/43/60, Recep %27/43/63, Şaban %31/44/53 (geri sızan botlar dahil). Yakalanmaların çoğu sallama düellosundan gelir.
+
+Geri sızma kararı, hep kalan ile hep geri sızanın ortalama puanı: acemi kaybeder (Nuri'de 1,9 → 1,2), orta seviye başa baş (Cemal dışında), usta kazanır (Recep'te 4,1 → 5,5). Ek sefer 3 puanken orta seviye hep kaybediyordu, 5 puanken usta için kalmanın anlamı yoktu.
 
 ## Bekleyen
 - [ ] **Kullanıcı kendi telefonlarında oynar.** Realme'de kare hızı ölçülmedi, sesleri kimse dinlemedi
@@ -24,6 +27,8 @@ Kamyona varan saklanan, acemi / orta / usta: Cemal %66/66/82, Nuri %33/51/79, Re
 - [ ] İnternetten oynamak için sunucuya koymak (yayın kullanıcı onayı ister)
 
 ## Bilinen tuzaklar
+- Bacadan düşen eşya kapıdan görülünce anında yakalanıyordu (geri sızanların yarısı, yaşandı). Kurum bulutu 1,6 sn görüşü örter: `Esya.kurum`.
+- Zar puanı kamyona binerken sabitlenir (`zarCep`); yoksa geri sızıp zar atan evde kalsa da kazanır.
 - Başsız Chrome her açılışta ~50 MB profil bırakır; 700 açılış diski doldurdu (yaşandı). `test/tarayici.mjs` profili kendisi siler, yeni betikler de `chrome()` kullansın.
 - iPhone'da ekranı açık tutan video `loop` ile çalışmaz; başa elle sarılır (`src/uyanik.ts`).
 - İki Blender ya da Blender+Chrome aynı anda pişirirse ekran kartı belleği biter, doku siyah çıkar. `hepsi.sh` sırayla çalışır ve hatada durur.

@@ -22,9 +22,9 @@ Arkadaşların, lobideki karekodu telefon kamerasıyla okutup odaya girer. iPhon
 - **Boy:** Küçük eşya hızlıdır, masaya ve şömineye zıplar. Büyük eşya yavaştır ama sallanınca az yalpalar.
 - **Ses:** 24 saniyede bir istemsizce kendi sesini çıkarırsın. Önce davranıp uzaktayken çıkarabilir, ya da nakliyecinin dibinde çıkarıp +1 alabilirsin. Dibinde ses çıkarınca yakındaki iki gerçek eşya da cevap verir. Gerçek eşyalar arada kendiliğinden de öter.
 - **Kucakta:** Nakliyeci seni sallarsa ok yönünde karşılık ver; gecikirsen fazladan yalpalarsın.
-- **Kamyonda:** Çok oyunculuda kaçan oyuncu kamyondan zar atar, salondaki gerçek bir eşyayı dönüştürür.
+- **Kamyonda karar anı:** Puanın cebinde. Kapağı kapatıp bitir ya da 7 saniye içinde **bacadan geri sız**: yeni bir eşya olursun, kamyona yeniden binersen +4. Yakalanırsan bütün puanın yanar; evde kalırsan önceki seferlerin durur. Çok oyunculuda kamyondan zar atıp salondaki gerçek bir eşyayı da dönüştürebilirsin.
 - **Nakliyeci:** Listedeki eşyaları taşır, şüphelendiğini çiviler. Üç çivisi var, iki yükte bir çivi geri gelir. Gerçek eşyayı kırmak 6 saniye götürür; elin ilk yanlış çivisi ayrıca bütün salonu karıştırır.
-- **Puan:** Kamyona binen saklanan +5 (ve zarları), dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
+- **Puan:** Kamyona binen saklanan +5 (ve zarları), her ek sefer +4, dibinde ses çıkaran +1. Nakliyeciye gerçek yük +1, yakalama +3, kırık −1, kaçaksız tam liste +3. Evde kalan taşınma puanı alamaz.
 
 ## Günün hâli
 İlk iki elden sonra eller ara ara özel bir günle gelir:
