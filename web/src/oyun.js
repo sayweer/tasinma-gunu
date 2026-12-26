@@ -6,7 +6,8 @@ import { TUR, SABIT, YERLER, LISTE, EV, SURE, CIVI, KASA, KAPI_X, sinirla, disar
 const uz=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z), kar=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a }
 export class Oyun{
   // rol: 'nak' oyuncu nakliyeci, 'sak' oyuncu koltuk
-  constructor(nak,rol,ol){ this.nak=nak; this.rol=rol; this.ol=ol; this.sure=SURE; this.basladi=false; this.bitti=false; this.civi=CIVI; this.ceza=0; this.kasa=0; this.liste=LISTE().map(t=>({tur:t,ad:TUR[t].ad,tamam:false})); this.L=[]; this.zaman=0; this.sarsim=0; this.tasima=0
+  constructor(nak,rol,ol,kur){ this.nak=nak; this.rol=rol; this.ol=ol; this.sure=SURE; this.basladi=false; this.bitti=false; this.civi=CIVI; this.ceza=0; this.kasa=0; this.liste=(kur?kur.liste:LISTE()).map(t=>({tur:t,ad:TUR[t].ad,tamam:false})); this.L=[]; this.zaman=0; this.sarsim=0; this.tasima=0
+    if(kur){ kur.L.forEach(([t,g,x,z,a,A,k],i)=>this.L.push(new Esya(t,x,z,a,g,{A,k,sahte:i==kur.s}))); this.sahte=this.L[kur.s]; nak.yerlestir(KAPI_X,2.35,Math.PI); nak.adimF=a=>ol('adim',a,nak); this.bot={adim(){}}; return }
     for(const [t,x,z,a] of SABIT) this.L.push(new Esya(t,x,z,a)); const y=kar([...YERLER]), T=EV
     for(const [t,g] of T){ const [x,z,a]=y.pop(); this.L.push(new Esya(t,x,z,a+(Math.random()-.5)*.3,g)) }
     for(const e of this.L) if(Math.random()<.25){ e.A=13*Math.PI/180; e.k=2.3 }                       // gevşek eşya: gerçek ama şüpheli sallanır
@@ -32,7 +33,7 @@ export class Oyun{
       if(!s.tasiyan&&!s.kamyonda){ carpis(s,s.tanim.yar*.92,this.L,dt,(x,z)=>{s.x=x;s.z=z}); const u=Math.hypot(s.x-n.x,s.z-n.z),m=.27+s.tanim.yar*.9; if(u<m&&!n.mesgul){ s.x=n.x+(s.x-n.x)/u*m; s.z=n.z+(s.z-n.z)/u*m } sinirla(s,s.tanim.yar*.9,false) } }
     if(n.yuk&&n.z>6.45&&!n.mesgul&&!this.bitti){ if(this.kalanTurler().has(n.yuk.tur)) n.yap(this.yukle(n.yuk)); else { P.z=6.45; if(!(this.retT>0)){ this.retT=2.5; this.ol('uyari',n.yuk.tanim.ad+' listede yok') } } } this.retT=Math.max(0,(this.retT||0)-dt); if(!n.yuk&&n.z>6.9&&!n.mesgul) P.z=6.9
     // karşılık vermeyen oyuncunun fazladan yalpası
-    if(s.yalpa&&s.tepkisiz&&s.yalpa.t>.62){ s.tepkisiz=false; s.yalpa.ek.push({t:s.yalpa.t,s:.55,A:7*Math.PI/180,yon:s.yalpa.yon}); this.ol('denge','gec') }
+    if(s.yalpa&&s.tepkisiz&&s.yalpa.t>.62&&!(this.bot.bekle>0)){ s.tepkisiz=false; s.yalpa.ek.push({t:s.yalpa.t,s:.55,A:7*Math.PI/180,yon:s.yalpa.yon}); this.ol('denge','gec') }
     if(s.tasiyan) this.tasima+=Math.abs(n.Y.hiz)*dt
     if(s.kamyonda&&this.rol=='sak'&&!this.bitti&&(this.kamT=(this.kamT||0)+dt)>2.6) this.son('kacti') }   // oyuncu kamyondaysa beklemesin
   ciz(dt){ this.nak.ciz(); for(const e of this.L) e.ciz(dt) }

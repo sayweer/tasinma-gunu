@@ -11,6 +11,9 @@ importers:
       three:
         specifier: ^0.188.0
         version: 0.188.0
+      ws:
+        specifier: ^8.23.4
+        version: 8.23.4
     devDependencies:
       '@gltf-transform/core':
         specifier: ^4.5.1
@@ -537,6 +540,18 @@ packages:
       yaml:
         optional: true
 
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
 snapshots:
 
   '@emnapi/runtime@1.11.3':
@@ -916,3 +931,5 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
+
+  ws@8.23.4: {}
